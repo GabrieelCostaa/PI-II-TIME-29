@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/demanda-detalhes.html
+     Autor: Gabriel Costa (@GabrieelCostaa)
+     Descrição: Tela de Detalhes da Demanda. Apresenta todos os campos da demanda
+                (escopo 2.2.5), a lista de comentários (2.2.6) e o histórico de
+                alterações (2.2.7), além do ponto atual no ciclo de vida (2.2.4).
+
+                Os dados abaixo são fixos: a Reunião 2 (item 9) não exige
+                integração com API ou banco. O comportamento das transições de
+                status é simulado em assets/js/demanda-detalhes.js, respeitando as
+                mesmas regras de backend/src/domain/transicoes.ts.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demanda #1 — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- Cabeçalho padrão do grupo - idêntico em todas as telas (Reunião 2, item 4) -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link">Dashboard</a>
+        <a href="demandas.html" class="menu__link menu__link--ativo">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <nav class="trilha" aria-label="Trilha de navegação">
+      <a href="dashboard.html">Dashboard</a>
+      <span class="trilha__separador" aria-hidden="true">/</span>
+      <a href="demandas.html">Demandas</a>
+      <span class="trilha__separador" aria-hidden="true">/</span>
+      <span class="trilha__atual">#1</span>
+    </nav>
+
+    <!-- Identificação da demanda + ações permitidas ao perfil -->
+    <div class="demanda__topo">
+      <div>
+        <div class="demanda__identificacao">
+          <span class="demanda__numero">#1</span>
+          <!-- O badge de status é atualizado pelo JS a cada transição -->
+          <span class="badge badge--andamento" id="badge-status">Em andamento</span>
+          <span class="badge badge--critica">Crítica</span>
+          <span class="badge badge--tipo">Defeito</span>
+        </div>
+        <h1 class="demanda__titulo">Corrigir erro ao exportar histórico em PDF</h1>
+      </div>
+
+      <div class="demanda__acoes">
+        <a href="demanda-form.html" class="botao botao--secundario">Editar</a>
+        <!-- Aparece só quando a demanda está Em revisão (escopo 2.2.4:
+             Em revisão pode voltar para Em andamento) -->
+        <button type="button" class="botao botao--secundario" id="btn-devolver" hidden>
+          Devolver para Em andamento
+        </button>
+        <button type="button" class="botao botao--primario" id="btn-avancar">
+          Mover para Em revisão
+        </button>
+      </div>
+    </div>
+
+    <div class="grade-detalhe">
+
+      <!-- ============ Coluna principal ============ -->
+      <div>
+
+        <section class="card mb-5">
+          <h2 class="card__titulo">Descrição</h2>
+          <p>
+            Ao clicar em "Exportar histórico" na tela de detalhes da demanda, o sistema
+            retorna erro 500 e o PDF não é gerado. O problema ocorre apenas em demandas
+            com mais de 50 registros de histórico. Afeta a emissão de documentos oficiais
+            do Portal do Aluno.
+          </p>
+        </section>
+
+        <!-- Comentários - escopo 2.2.6: cada comentário guarda autor, data e horário -->
+        <section class="card mb-5">
+          <h2 class="card__titulo">
+            Comentários <span class="card__contador" id="contador-comentarios">(2)</span>
+          </h2>
+
+          <ul class="linha-tempo" id="lista-comentarios">
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Diego Membro</span>
+                <span>24/08/2026 às 14:30</span>
+              </div>
+              <p>Consegui reproduzir o erro no ambiente de homologação.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Bruno Líder</span>
+                <span>24/08/2026 às 16:05</span>
+              </div>
+              <p>Prioridade elevada para crítica: afeta a emissão de documentos oficiais.</p>
+            </li>
+          </ul>
+
+          <form class="comentario-form" id="form-comentario">
+            <label class="sr-apenas" for="novo-comentario">Novo comentário</label>
+            <textarea class="campo__area" id="novo-comentario"
+                      placeholder="Escreva um comentário…" required></textarea>
+            <div class="comentario-form__acoes">
+              <button type="submit" class="botao botao--secundario">Comentar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Histórico - escopo 2.2.7: registro automático, nunca apagado -->
+        <section class="card">
+          <h2 class="card__titulo">Histórico de alterações</h2>
+          <ul class="linha-tempo" id="lista-historico">
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Bruno Líder</span>
+                <span>24/08/2026 às 16:05</span>
+              </div>
+              <p class="texto-sm">Alterou a prioridade de Alta para Crítica.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Diego Membro</span>
+                <span>24/08/2026 às 14:28</span>
+              </div>
+              <p class="texto-sm">Alterou o status de Aberta para Em andamento.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Ana Administradora</span>
+                <span>22/08/2026 às 09:12</span>
+              </div>
+              <p class="texto-sm">Atribuiu a demanda a Diego Membro.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Bruno Líder</span>
+                <span>21/08/2026 às 17:40</span>
+              </div>
+              <p class="texto-sm">Criou a demanda.</p>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- ============ Coluna lateral ============ -->
+      <div>
+
+        <!-- Campos mínimos da demanda - escopo 2.2.5 -->
+        <section class="card mb-5">
+          <h2 class="card__titulo">Informações</h2>
+
+          <div class="dado">
+            <p class="dado__rotulo">Projeto</p>
+            <p>Portal do Aluno</p>
+          </div>
+          <div class="dado">
+            <p class="dado__rotulo">Responsável</p>
+            <p>Diego Membro</p>
+          </div>
+          <div class="dado">
+            <p class="dado__rotulo">Criada por</p>
+            <p>Bruno Líder</p>
+          </div>
+          <div class="dado">
+            <p class="dado__rotulo">Criada em</p>
+            <p>21/08/2026</p>
+          </div>
+          <div class="dado">
+            <p class="dado__rotulo">Prazo de finalização</p>
+            <p>04/09/2026</p>
+          </div>
+          <div class="dado">
+            <p class="dado__rotulo">Última atualização</p>
+            <p id="ultima-atualizacao">24/08/2026</p>
+          </div>
+        </section>
+
+        <!-- Ciclo de vida - escopo 2.2.4 -->
+        <section class="card">
+          <h2 class="card__titulo">Ciclo de vida</h2>
+          <p class="texto-suave texto-xs mb-4">
+            A demanda só avança pelas transições previstas.
+          </p>
+
+          <ol class="ciclo" id="ciclo">
+            <li class="ciclo__etapa ciclo__etapa--concluida">
+              <span class="ciclo__marca" aria-hidden="true"></span>Aberta
+            </li>
+            <li class="ciclo__etapa ciclo__etapa--atual">
+              <span class="ciclo__marca" aria-hidden="true"></span>Em andamento
+            </li>
+            <li class="ciclo__etapa">
+              <span class="ciclo__marca" aria-hidden="true"></span>Em revisão
+            </li>
+            <li class="ciclo__etapa">
+              <span class="ciclo__marca" aria-hidden="true"></span>Concluída
+            </li>
+          </ol>
+
+          <button type="button" class="botao botao--perigo botao--bloco mt-4" id="btn-cancelar">
+            Cancelar demanda
+          </button>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/demanda-detalhes.js"></script>
+</body>
+</html>

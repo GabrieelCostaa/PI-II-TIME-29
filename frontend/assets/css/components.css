@@ -1,6 +1,9 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/css/components.css
  * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - correção do seletor dos
+ *          cabeçalhos ordenáveis e do sublinhado em link com classe .botao,
+ *          encontrados ao desenvolver a tela de Listagem de Demandas.
  * Descrição: Componentes visuais compartilhados pelas cinco telas - botões,
  *            formulários, tabelas, cards, badges de status/prioridade e alertas.
  *
@@ -27,6 +30,12 @@
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
+}
+
+/* Link usado como botão (<a class="botao">) não deve receber o sublinhado que a
+   regra a:hover de base.css aplica em toda a aplicação. */
+.botao:hover {
+  text-decoration: none;
 }
 
 .botao:disabled {
@@ -193,6 +202,23 @@
   margin-top: var(--esp-1);
 }
 
+/* O indicador também funciona como link para a Listagem já filtrada.
+   Sem isto ele herdaria a cor e o sublinhado padrão dos links. */
+a.indicador {
+  color: var(--cor-texto);
+  display: block;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.indicador:hover {
+  text-decoration: none;
+  box-shadow: var(--sombra-media);
+}
+
+a.indicador:hover .indicador__rotulo {
+  color: var(--cor-primaria);
+}
+
 /* Cores da barra lateral, para diferenciar os indicadores do Dashboard. */
 .indicador--aberta       { border-left-color: var(--cor-info); }
 .indicador--andamento    { border-left-color: var(--cor-atencao); }
@@ -245,13 +271,15 @@
   background-color: var(--cor-primaria-clara);
 }
 
-/* Cabeçalho clicável para ordenar os resultados (escopo 2.3). */
-.tabela th--ordenavel {
+/* Cabeçalho clicável para ordenar os resultados (escopo 2.3). O seletor precisa
+   do ponto em "th.th--ordenavel": sem ele o CSS procura uma TAG chamada
+   th--ordenavel, que não existe, e a regra nunca chega a ser aplicada. */
+.tabela th.th--ordenavel {
   cursor: pointer;
   user-select: none;
 }
 
-.tabela th--ordenavel:hover {
+.tabela th.th--ordenavel:hover {
   color: var(--cor-primaria);
 }
 
@@ -351,4 +379,292 @@
   letter-spacing: 0.04em;
   color: var(--cor-texto-suave);
   margin-bottom: var(--esp-1);
+}
+
+/* ========================================================================
+   Trilha de navegação (breadcrumb)
+   ======================================================================== */
+.trilha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-4);
+}
+
+.trilha__separador {
+  color: var(--cor-borda);
+}
+
+.trilha__atual {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+/* ========================================================================
+   Cabeçalho de uma demanda (identificação + ações)
+   ======================================================================== */
+.demanda__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  flex-wrap: wrap;
+}
+
+/* Linha com o número da demanda e os badges de status, prioridade e tipo. */
+.demanda__identificacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+
+.demanda__numero {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.demanda__titulo {
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  margin: 0;
+  max-width: 62ch;   /* linha longa demais cansa a leitura */
+}
+
+.demanda__acoes {
+  display: flex;
+  gap: var(--esp-2);
+  flex-shrink: 0;
+}
+
+/* ========================================================================
+   Ciclo de vida da demanda (escopo 2.2.4)
+   Mostra em que ponto do fluxo a demanda está e o que já ficou para trás.
+   ======================================================================== */
+.ciclo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.ciclo__etapa {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.ciclo__marca {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--cor-borda);
+  flex-shrink: 0;
+}
+
+/* Etapas já percorridas. */
+.ciclo__etapa--concluida .ciclo__marca {
+  background-color: var(--cor-sucesso);
+}
+
+/* Etapa atual - a única em destaque. */
+.ciclo__etapa--atual {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.ciclo__etapa--atual .ciclo__marca {
+  background-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--cor-primaria-clara);
+}
+
+/* Demanda cancelada: o fluxo inteiro fica apagado e o cancelamento em destaque. */
+.ciclo--cancelado .ciclo__marca {
+  background-color: var(--cor-borda);
+}
+
+.ciclo__etapa--cancelada {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.ciclo__etapa--cancelada .ciclo__marca {
+  background-color: var(--cor-erro);
+}
+
+/* ========================================================================
+   Formulário de comentário
+   ======================================================================== */
+.comentario-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.comentario-form__acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Contador ao lado do título do card ("Comentários (2)"). */
+.card__contador {
+  color: var(--cor-texto-suave);
+  font-weight: 400;
+}
+
+/* ========================================================================
+   Barras de distribuição (Dashboard - quantidade por prioridade e por tipo)
+   Rótulo à esquerda, barra proporcional no meio, quantidade à direita.
+   ======================================================================== */
+.barra {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2rem;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-3);
+}
+
+.barra:last-child {
+  margin-bottom: 0;
+}
+
+.barra__rotulo {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.barra__trilho {
+  height: 8px;
+  background-color: var(--cor-fundo);
+  border-radius: var(--raio-pill);
+  overflow: hidden;
+}
+
+.barra__preenchimento {
+  height: 100%;
+  border-radius: var(--raio-pill);
+  background-color: var(--cor-texto-suave);
+  transition: width 0.2s ease;
+}
+
+.barra__valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Cores da escala de prioridade */
+.barra__preenchimento--critica { background-color: var(--cor-prio-critica); }
+.barra__preenchimento--alta    { background-color: var(--cor-prio-alta); }
+.barra__preenchimento--media   { background-color: var(--cor-prio-media); }
+.barra__preenchimento--baixa   { background-color: var(--cor-prio-baixa); }
+
+/* ========================================================================
+   Painel com lista de ponta a ponta (Dashboard - críticas e próximas do prazo)
+   Diferente de .card: o conteúdo encosta nas bordas, para que cada linha
+   inteira seja clicável.
+   ======================================================================== */
+.painel {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.painel__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-4) var(--esp-5);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.painel__titulo {
+  font-size: var(--texto-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ---------- Itens da lista ---------- */
+.lista-demandas__item {
+  display: block;
+  padding: var(--esp-3) var(--esp-5);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.lista-demandas__item:last-child {
+  border-bottom: none;
+}
+
+.lista-demandas__item:hover {
+  background-color: var(--cor-primaria-clara);
+  text-decoration: none;
+}
+
+.lista-demandas__linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--esp-3);
+}
+
+.lista-demandas__titulo {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.lista-demandas__meta {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-top: var(--esp-1);
+}
+
+.lista-demandas__prazo {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+/* Prazo apertado (3 dias ou menos) ganha destaque. */
+.lista-demandas__prazo--urgente {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.lista-demandas__prazo--atencao {
+  color: var(--cor-atencao);
+  font-weight: 600;
+}
+
+/* Mensagem quando o painel não tem nenhum item. */
+.painel__vazio {
+  padding: var(--esp-5);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* ========================================================================
+   Grade de duas colunas iguais (blocos do Dashboard)
+   ======================================================================== */
+.grade-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-5);
+}
+
+@media (max-width: 860px) {
+  .grade-dupla {
+    grid-template-columns: 1fr;
+  }
 }
