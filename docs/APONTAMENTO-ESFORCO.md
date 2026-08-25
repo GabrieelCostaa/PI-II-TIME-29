@@ -28,8 +28,20 @@ O item 6 da Reunião 2 lista cinco informações obrigatórias. No nosso quadro:
 | tempo efetivamente gasto | campo **Tempo Gasto (h)** |
 | observações sobre o desenvolvimento | campo **Observações** |
 
-Mais dois campos nossos, para organizar o quadro: **Etapa** (a qual reunião a atividade
+Mais três campos nossos: **Tempo Estimado (h)**, **Etapa** (a qual reunião a atividade
 pertence) e **Categoria** (Frontend, Backend, Banco, Documentação, Infra).
+
+### Estimado x Gasto — para que servem os dois
+
+| Campo | Quando preencher | Para que serve |
+|---|---|---|
+| **Tempo Estimado (h)** | ao criar o card, **antes** de começar | distribuir o trabalho entre os cinco e enxergar se a carga do semestre fecha |
+| **Tempo Gasto (h)** | ao **concluir** a atividade | é o número que o escopo cobra e que alimenta a Ficha de Atividades Autônomas |
+
+O estimado é um palpite e pode errar — inclusive é útil que erre, porque comparar os
+dois mostra onde o grupo subestima o próprio trabalho. **O que vale nota é o gasto.**
+Nunca copie o estimado para o gasto por preguiça: o escopo chama isso de mascarar o
+trabalho.
 
 ## Status — o que cada um significa
 
@@ -80,8 +92,33 @@ Consequência prática: se você apontar as horas ao longo do semestre, preenche
 é copiar os cards. Se não apontar, vai inventar 38 horas no fim — e a diferença entre
 os cards e a ficha fica visível.
 
-Um jeito rápido de conferir seu total: no quadro, agrupe por **Assignee** e some a
-coluna **Tempo Gasto (h)**.
+### Qual é a meta
+
+**38 horas por integrante** — a ficha é de *Atividades Autônomas*, individual. Com cinco
+integrantes, isso significa cerca de 190 horas de cards ao longo do projeto.
+
+> Confirme esse entendimento com o orientador na próxima reunião. Se as 38 horas forem
+> do grupo e não de cada um, a meta individual cai para cerca de 8 horas e o
+> planejamento muda bastante.
+
+### Como conferir o seu total
+
+Pelo navegador: no quadro, abra o menu da view → **Group by** → *Assignee*. O GitHub
+mostra o subtotal de **Tempo Gasto (h)** de cada pessoa no cabeçalho do grupo.
+
+Pelo terminal, com o [GitHub CLI](https://cli.github.com):
+
+```bash
+gh project item-list 1 --owner GabrieelCostaa --limit 100 --format json \
+  | python3 -c "import json,sys,collections; d=json.load(sys.stdin); t=collections.Counter(); [t.update({(','.join(i.get('assignees',[])) or '(sem responsável)'): i.get('tempo Gasto (h)') or 0}) for i in d['items']]; [print(f'{k:<24} {v:>6.2f} h') for k,v in t.most_common()]"
+```
+
+### O que fazer se faltar muito para 38 h
+
+Não invente horas nos cards existentes. Provavelmente falta **card**, não hora: estudo
+da tecnologia, reuniões do grupo, testes, correção de defeitos, revisão de código dos
+colegas e preparação da apresentação para a banca são atividades reais que quase sempre
+ficam fora do quadro. Crie o card e aponte o tempo de verdade.
 
 ## Exemplo de card bem preenchido
 

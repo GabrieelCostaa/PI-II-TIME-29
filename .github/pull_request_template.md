@@ -9,7 +9,8 @@ Closes #
 ## Tempo gasto
 
 **Horas nesta atividade:** ___ h
-*(atualize também o campo **Tempo Gasto (h)** no card do GitHub Projects)*
+*(atualize também o campo **Tempo Gasto (h)** no card do GitHub Projects — o tempo real,
+não o que foi estimado)*
 
 ## Checklist do autor
 
