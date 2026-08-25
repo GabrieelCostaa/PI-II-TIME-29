@@ -8,8 +8,9 @@ body:
       value: |
         Todo trabalho do projeto precisa de um card. Depois de criar a issue,
         adicione-a ao quadro **PI-II-TIME-29 — Projeto Integrador II** e preencha
-        **Status**, **Etapa**, **Categoria** e **Tempo Estimado (h)**.
-        O **Tempo Gasto (h)** é preenchido depois, ao concluir a atividade.
+        **Status**, **Etapa**, **Categoria** e **Tempo Estimado**.
+        O **Tempo Gasto** é preenchido depois, ao concluir a atividade.
+        Formato do tempo: `0h30` (nunca `0,5`).
 
         Leia `docs/APONTAMENTO-ESFORCO.md` antes de apontar horas.
 
@@ -40,9 +41,9 @@ body:
   - type: input
     id: estimativa
     attributes:
-      label: Tempo estimado (horas)
-      placeholder: "4"
-      description: Palpite antes de começar. Copie para o campo Tempo Estimado (h) do card.
+      label: Tempo estimado
+      placeholder: "4h00"
+      description: "Palpite antes de comecar, no formato 0h30. Copie para o campo Tempo Estimado do card."
 
   - type: input
     id: branch

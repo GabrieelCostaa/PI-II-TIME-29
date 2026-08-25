@@ -102,7 +102,7 @@ O escopo (4.7) desconta nota de quem comparece sem apresentar o que fez. Confira
 - [ ] Meus commits estão publicados no GitHub (`git push`).
 - [ ] Minha branch aparece em **Branches** no repositório.
 - [ ] Meu card no Projects está no status correto.
-- [ ] O campo **Tempo Gasto (h)** do card está preenchido.
+- [ ] O campo **Tempo Gasto** do card está preenchido, no formato `0h30`.
 - [ ] Consigo abrir a minha tela no navegador e explicar o que fiz.
 
 ## Entrega final

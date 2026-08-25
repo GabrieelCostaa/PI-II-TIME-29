@@ -111,6 +111,7 @@ PI-II-TIME-29/
 │       └── config/        variáveis de ambiente e conexão
 ├── frontend/         as cinco telas + padrão visual compartilhado
 ├── database/         schema.sql e seed.sql
+├── scripts/          utilitários do projeto (soma das horas apontadas)
 ├── docs/             documentação do projeto
 └── docker-compose.yml
 ```
@@ -165,6 +166,15 @@ O planejamento e o apontamento de horas ficam no quadro
 
 Cada card registra a atividade, o responsável, o status, o **tempo efetivamente gasto**
 e as observações do desenvolvimento — conforme exigido pelo componente curricular.
+O tempo é escrito no formato `0h30`.
+
+Para ver quanto cada integrante já apontou e o quanto falta para as 38 horas da Ficha de
+Atividades Autônomas:
+
+```bash
+./scripts/horas.sh
+```
+
 Leia [docs/APONTAMENTO-ESFORCO.md](docs/APONTAMENTO-ESFORCO.md) antes de criar ou
 atualizar um card.
 

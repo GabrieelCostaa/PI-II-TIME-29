@@ -25,18 +25,18 @@ O item 6 da Reunião 2 lista cinco informações obrigatórias. No nosso quadro:
 | nome da atividade | **título** da issue |
 | integrante responsável | **Assignee** |
 | status da atividade | campo **Status** |
-| tempo efetivamente gasto | campo **Tempo Gasto (h)** |
+| tempo efetivamente gasto | campo **Tempo Gasto** |
 | observações sobre o desenvolvimento | campo **Observações** |
 
-Mais três campos nossos: **Tempo Estimado (h)**, **Etapa** (a qual reunião a atividade
+Mais três campos nossos: **Tempo Estimado**, **Etapa** (a qual reunião a atividade
 pertence) e **Categoria** (Frontend, Backend, Banco, Documentação, Infra).
 
 ### Estimado x Gasto — para que servem os dois
 
 | Campo | Quando preencher | Para que serve |
 |---|---|---|
-| **Tempo Estimado (h)** | ao criar o card, **antes** de começar | distribuir o trabalho entre os cinco e enxergar se a carga do semestre fecha |
-| **Tempo Gasto (h)** | ao **concluir** a atividade | é o número que o escopo cobra e que alimenta a Ficha de Atividades Autônomas |
+| **Tempo Estimado** | ao criar o card, **antes** de começar | distribuir o trabalho entre os cinco e enxergar se a carga do semestre fecha |
+| **Tempo Gasto** | ao **concluir** a atividade | é o número que o escopo cobra e que alimenta a Ficha de Atividades Autônomas |
 
 O estimado é um palpite e pode errar — inclusive é útil que erre, porque comparar os
 dois mostra onde o grupo subestima o próprio trabalho. **O que vale nota é o gasto.**
@@ -63,7 +63,8 @@ trabalho.
    displicência.
 3. **Some, não substitua.** Se a atividade voltou para você depois da revisão, some as
    horas novas ao valor já registrado e explique em **Observações**.
-4. **Use decimais**: 30 min = `0.5`, 45 min = `0.75`, 1 h 20 min ≈ `1.3`.
+4. **Escreva no formato `0h30`** — horas, a letra `h`, e os minutos com dois dígitos.
+   Nada de `0,5` ou `0.5`: meia hora se escreve `0h30`.
 5. **Se não fez, não aponte.** Card sem trabalho real é a definição de "card apenas
    para dizer que está usando a ferramenta".
 
@@ -94,24 +95,50 @@ os cards e a ficha fica visível.
 
 ### Qual é a meta
 
-**38 horas por integrante** — a ficha é de *Atividades Autônomas*, individual. Com cinco
-integrantes, isso significa cerca de 190 horas de cards ao longo do projeto.
+**38 horas por integrante** — confirmado com a orientação. A ficha é de *Atividades
+Autônomas*, individual. Com cinco integrantes, são cerca de **190 horas** de cards
+registrados ao longo do projeto.
 
-> Confirme esse entendimento com o orientador na próxima reunião. Se as 38 horas forem
-> do grupo e não de cada um, a meta individual cai para cerca de 8 horas e o
-> planejamento muda bastante.
+Isso equivale, num semestre de aproximadamente 16 semanas, a algo em torno de **2h30 por
+semana para cada um**. É pouco se distribuído desde já — e impossível de reconstruir de
+memória na véspera da entrega.
+
+### Formato do tempo
+
+Os campos são de **texto**, no formato `0h30` — escolhido para ser legível por qualquer
+pessoa que abra o quadro, inclusive a banca.
+
+| Duração | Escreva |
+|---|---|
+| 15 minutos | `0h15` |
+| meia hora | `0h30` |
+| 45 minutos | `0h45` |
+| 1 hora | `1h00` |
+| 1 hora e meia | `1h30` |
+| 4 horas | `4h00` |
+
+Sempre **dois dígitos nos minutos**: `1h05`, e não `1h5`.
 
 ### Como conferir o seu total
 
-Pelo navegador: no quadro, abra o menu da view → **Group by** → *Assignee*. O GitHub
-mostra o subtotal de **Tempo Gasto (h)** de cada pessoa no cabeçalho do grupo.
-
-Pelo terminal, com o [GitHub CLI](https://cli.github.com):
+Como o campo é de texto, o GitHub não soma sozinho. Quem soma é o script do repositório:
 
 ```bash
-gh project item-list 1 --owner GabrieelCostaa --limit 100 --format json \
-  | python3 -c "import json,sys,collections; d=json.load(sys.stdin); t=collections.Counter(); [t.update({(','.join(i.get('assignees',[])) or '(sem responsável)'): i.get('tempo Gasto (h)') or 0}) for i in d['items']]; [print(f'{k:<24} {v:>6.2f} h') for k,v in t.most_common()]"
+./scripts/horas.sh
 ```
+
+```
+PI-II-TIME-29 - Tempo GASTO    (meta: 38h00 por integrante)
+
+  Integrante               Total    Falta   Progresso
+  ------------------------------------------------------------
+  GabrieelCostaa            2h30    35h30   [..........]   7%
+```
+
+Para ver o previsto em vez do realizado: `./scripts/horas.sh estimado`.
+
+O script também avisa quando alguém digita o tempo num formato que ele não consegue
+somar. Rode depois de preencher os cards.
 
 ### O que fazer se faltar muito para 38 h
 
@@ -126,11 +153,12 @@ ficam fora do quadro. Crie o card e aponte o tempo de verdade.
 Título:      Desenvolver Dashboard em HTML/CSS
 Assignee:    @GabrieelCostaa
 Status:      Concluído
+Tempo Est.:  4h00
 Etapa:       Reunião 2
 Categoria:   Frontend
-Tempo Gasto: 4.5
-Observações: Estrutura HTML e cards de indicadores levaram 3h. Mais 1h ajustando
-             a grade responsiva em telas menores que 640px e 0.5h revisando o
+Tempo Gasto: 4h30
+Observações: Estrutura HTML e cards de indicadores levaram 3h00. Mais 1h00 ajustando
+             a grade responsiva em telas menores que 640px e 0h30 revisando o
              contraste dos badges. Branch feature/tela-dashboard-gabriel, PR #12.
 ```
 
