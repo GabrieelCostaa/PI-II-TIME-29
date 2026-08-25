@@ -1,0 +1,151 @@
+/* PI-II-TIME-29 - Projeto Integrador II
+ * Arquivo: frontend/assets/css/layout.css
+ * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Descrição: Estrutura de página do padrão visual do grupo - cabeçalho, menu de
+ *            navegação, container e grades. As cinco telas do sistema devem
+ *            reaproveitar exatamente este cabeçalho, garantindo a unidade visual.
+ */
+
+/* ---------- Cabeçalho fixo com o menu principal ---------- */
+.cabecalho {
+  height: var(--altura-cabecalho);
+  background-color: var(--cor-primaria);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  box-shadow: var(--sombra-media);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.cabecalho__interno {
+  width: 100%;
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 0 var(--esp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--esp-5);
+}
+
+.cabecalho__marca {
+  font-size: var(--texto-md);
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.cabecalho__marca:hover {
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  gap: var(--esp-1);
+  flex: 1;
+}
+
+.menu__link {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--texto-sm);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--raio);
+}
+
+.menu__link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Marca a tela em que o usuário está. */
+.menu__link--ativo {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 600;
+}
+
+.cabecalho__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+}
+
+/* ---------- Corpo da página ---------- */
+.container {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: var(--esp-5) var(--esp-4) var(--esp-7);
+}
+
+/* Centraliza o conteúdo na vertical - usado pela tela de Login. */
+.container--centralizado {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 400px;
+}
+
+.pagina__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  flex-wrap: wrap;
+}
+
+/* ---------- Grades reutilizáveis ---------- */
+
+/* Cartões de indicador do Dashboard. */
+.grade-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--esp-4);
+}
+
+/* Campos de formulário lado a lado. */
+.grade-formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--esp-4);
+}
+
+/* Conteúdo principal + coluna lateral (tela de Detalhes da Demanda). */
+.grade-detalhe {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--esp-5);
+  align-items: start;
+}
+
+/* ---------- Responsividade ---------- */
+@media (max-width: 860px) {
+  .grade-detalhe {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cabecalho {
+    height: auto;
+    position: static;
+  }
+
+  .cabecalho__interno {
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    padding: var(--esp-3) var(--esp-4);
+  }
+
+  .menu {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+}

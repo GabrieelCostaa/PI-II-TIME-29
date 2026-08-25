@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+# Build
+backend/dist/
+# Variáveis de ambiente (nunca versionar credenciais)
+.env
+.env.local
+backend/.env
+# Volumes/dados do MySQL gerados pelo Docker
+database/data/
+# Logs
+*.log
+npm-debug.log*
+# Sistema operacional
+.DS_Store
+Thumbs.db
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/

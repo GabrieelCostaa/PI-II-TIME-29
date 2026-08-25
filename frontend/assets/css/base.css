@@ -1,0 +1,148 @@
+/* PI-II-TIME-29 - Projeto Integrador II
+ * Arquivo: frontend/assets/css/base.css
+ * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Descrição: Fundação do padrão visual do grupo (Reunião 2, item 4) - variáveis
+ *            de cor, tipografia, espaçamento e estilos base dos elementos HTML.
+ *
+ *            IMPORTANTE PARA A EQUIPE: as cinco telas devem usar SOMENTE as
+ *            variáveis declaradas aqui. Nenhum arquivo de tela deve conter um
+ *            código de cor escrito à mão - é isso que garante a unidade visual
+ *            exigida pela Reunião 2.
+ */
+
+/* ========================================================================
+   1. Variáveis do padrão visual (design tokens)
+   ======================================================================== */
+:root {
+  /* --- Cores de marca --- */
+  --cor-primaria: #2b4c7e;          /* azul institucional - ações principais */
+  --cor-primaria-escura: #1e3a63;   /* hover/foco das ações principais */
+  --cor-primaria-clara: #eaf0f8;    /* fundos sutis, linhas selecionadas */
+
+  /* --- Cores neutras --- */
+  --cor-fundo: #f4f6f9;             /* fundo da página */
+  --cor-superficie: #ffffff;        /* cards, tabelas, formulários */
+  --cor-borda: #d9dfe7;
+  --cor-texto: #1f2933;             /* texto principal */
+  --cor-texto-suave: #64748b;       /* rótulos, textos de apoio */
+
+  /* --- Cores de significado --- */
+  --cor-sucesso: #1b7f4f;
+  --cor-sucesso-fundo: #e3f4ec;
+  --cor-atencao: #b26a00;
+  --cor-atencao-fundo: #fdf1de;
+  --cor-erro: #b3261e;
+  --cor-erro-fundo: #fbe9e8;
+  --cor-info: #1c6ea4;
+  --cor-info-fundo: #e5f1f9;
+  --cor-neutra: #52606d;
+  --cor-neutra-fundo: #eceff3;
+
+  /* --- Tipografia --- */
+  --fonte-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --texto-xs: 0.75rem;    /* 12px - badges, legendas */
+  --texto-sm: 0.875rem;   /* 14px - tabelas, rótulos */
+  --texto-md: 1rem;       /* 16px - corpo */
+  --texto-lg: 1.25rem;    /* 20px - título de card */
+  --texto-xl: 1.5rem;     /* 24px - título de página */
+  --texto-2xl: 2rem;      /* 32px - números do dashboard */
+
+  /* --- Espaçamento (escala de 4px) --- */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  /* --- Bordas e sombras --- */
+  --raio: 6px;
+  --raio-pill: 999px;
+  --sombra: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --sombra-media: 0 4px 12px rgba(15, 23, 42, 0.10);
+
+  /* --- Layout --- */
+  --largura-max: 1200px;
+  --altura-cabecalho: 60px;
+}
+
+/* ========================================================================
+   2. Reset leve
+   ======================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1, h2, h3, h4,
+p, figure, ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ========================================================================
+   3. Elementos base
+   ======================================================================== */
+body {
+  font-family: var(--fonte-base);
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: var(--texto-xl); font-weight: 600; }
+h2 { font-size: var(--texto-lg); font-weight: 600; }
+h3 { font-size: var(--texto-md); font-weight: 600; }
+
+a {
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Indicador de foco visível em toda a aplicação - acessibilidade por teclado. */
+:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+/* ========================================================================
+   4. Utilitários
+   ======================================================================== */
+
+/* Conteúdo lido por leitores de tela, invisível na tela. */
+.sr-apenas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.texto-suave  { color: var(--cor-texto-suave); }
+.texto-sm     { font-size: var(--texto-sm); }
+.texto-xs     { font-size: var(--texto-xs); }
+.texto-direita{ text-align: right; }
+.mt-4 { margin-top: var(--esp-4); }
+.mb-4 { margin-bottom: var(--esp-4); }
+.mb-5 { margin-bottom: var(--esp-5); }

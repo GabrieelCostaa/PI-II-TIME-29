@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/_template.html
+     Autor: Gabriel Costa (@GabrieelCostaa)
+     Descrição: Modelo de referência do padrão visual do grupo (Reunião 2, item 4).
+                NÃO é uma das cinco telas do sistema: serve para (a) fixar o
+                cabeçalho/menu que todas as telas reaproveitam e (b) mostrar como
+                cada componente deve ser escrito.
+
+     COMO USAR: copie este arquivo, renomeie para a sua tela, troque o cabeçalho
+     de autoria pelo SEU nome e apague as seções que não usar.
+     O escopo (4.5) exige que cada arquivo tenha um autor exclusivo identificado.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo do padrão visual — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- ==================================================================
+       CABEÇALHO - copie este bloco exatamente igual em todas as telas.
+       Troque apenas qual link recebe a classe .menu__link--ativo.
+       =================================================================== -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link menu__link--ativo">Dashboard</a>
+        <a href="demandas.html" class="menu__link">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="pagina__topo">
+      <div>
+        <h1>Modelo do padrão visual</h1>
+        <p class="texto-suave texto-sm">
+          Referência dos componentes que as cinco telas devem reutilizar.
+        </p>
+      </div>
+      <button type="button" class="botao botao--primario">Ação principal</button>
+    </div>
+
+    <!-- ---------------- Indicadores (usados no Dashboard) ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Indicadores</h2>
+      <div class="grade-indicadores">
+        <div class="indicador">
+          <p class="indicador__rotulo">Total de demandas</p>
+          <p class="indicador__valor">12</p>
+        </div>
+        <div class="indicador indicador--aberta">
+          <p class="indicador__rotulo">Abertas</p>
+          <p class="indicador__valor">4</p>
+        </div>
+        <div class="indicador indicador--andamento">
+          <p class="indicador__rotulo">Em andamento</p>
+          <p class="indicador__valor">3</p>
+        </div>
+        <div class="indicador indicador--revisao">
+          <p class="indicador__rotulo">Em revisão</p>
+          <p class="indicador__valor">2</p>
+        </div>
+        <div class="indicador indicador--concluida">
+          <p class="indicador__rotulo">Concluídas</p>
+          <p class="indicador__valor">2</p>
+        </div>
+        <div class="indicador indicador--cancelada">
+          <p class="indicador__rotulo">Canceladas</p>
+          <p class="indicador__valor">1</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Badges ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Badges de status, prioridade e tipo</h2>
+      <div class="card">
+        <p class="dado__rotulo">Status (escopo 2.2.3)</p>
+        <p class="mb-4">
+          <span class="badge badge--aberta">Aberta</span>
+          <span class="badge badge--andamento">Em andamento</span>
+          <span class="badge badge--revisao">Em revisão</span>
+          <span class="badge badge--concluida">Concluída</span>
+          <span class="badge badge--cancelada">Cancelada</span>
+        </p>
+
+        <p class="dado__rotulo">Prioridade (escopo 2.2.2)</p>
+        <p class="mb-4">
+          <span class="badge badge--critica">Crítica</span>
+          <span class="badge badge--alta">Alta</span>
+          <span class="badge badge--media">Média</span>
+          <span class="badge badge--baixa">Baixa</span>
+        </p>
+
+        <p class="dado__rotulo">Tipo (escopo 2.2.1)</p>
+        <p>
+          <span class="badge badge--tipo">Tarefa</span>
+          <span class="badge badge--tipo">Defeito</span>
+          <span class="badge badge--tipo">Melhoria</span>
+          <span class="badge badge--tipo">Documentação</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ---------------- Filtros + tabela (tela de Listagem) ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Filtros e tabela</h2>
+
+      <form class="filtros">
+        <div class="campo">
+          <label class="campo__rotulo" for="f-busca">Buscar</label>
+          <input class="campo__entrada" type="search" id="f-busca" placeholder="Título ou descrição">
+        </div>
+        <div class="campo">
+          <label class="campo__rotulo" for="f-status">Status</label>
+          <select class="campo__selecao" id="f-status">
+            <option value="">Todos</option>
+            <option value="ABERTA">Aberta</option>
+            <option value="EM_ANDAMENTO">Em andamento</option>
+            <option value="EM_REVISAO">Em revisão</option>
+            <option value="CONCLUIDA">Concluída</option>
+            <option value="CANCELADA">Cancelada</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="campo__rotulo" for="f-prioridade">Prioridade</label>
+          <select class="campo__selecao" id="f-prioridade">
+            <option value="">Todas</option>
+            <option value="CRITICA">Crítica</option>
+            <option value="ALTA">Alta</option>
+            <option value="MEDIA">Média</option>
+            <option value="BAIXA">Baixa</option>
+          </select>
+        </div>
+        <button type="submit" class="botao botao--secundario">Filtrar</button>
+      </form>
+
+      <div class="tabela-envolucro">
+        <table class="tabela">
+          <caption class="sr-apenas">Demandas cadastradas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Título</th>
+              <th scope="col">Tipo</th>
+              <th scope="col" class="tabela th--ordenavel">Prioridade</th>
+              <th scope="col">Status</th>
+              <th scope="col">Projeto</th>
+              <th scope="col">Responsável</th>
+              <th scope="col">Prazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="demanda-detalhes.html">Corrigir erro ao exportar histórico em PDF</a></td>
+              <td><span class="badge badge--tipo">Defeito</span></td>
+              <td><span class="badge badge--critica">Crítica</span></td>
+              <td><span class="badge badge--aberta">Aberta</span></td>
+              <td>Portal do Aluno</td>
+              <td>Diego Membro</td>
+              <td>04/09/2026</td>
+            </tr>
+            <tr>
+              <td><a href="demanda-detalhes.html">Implementar filtro por semestre na tela de notas</a></td>
+              <td><span class="badge badge--tipo">Tarefa</span></td>
+              <td><span class="badge badge--alta">Alta</span></td>
+              <td><span class="badge badge--andamento">Em andamento</span></td>
+              <td>Portal do Aluno</td>
+              <td>Diego Membro</td>
+              <td>10/09/2026</td>
+            </tr>
+            <tr>
+              <td><a href="demanda-detalhes.html">Escrever manual de uso para a equipe comercial</a></td>
+              <td><span class="badge badge--tipo">Documentação</span></td>
+              <td><span class="badge badge--baixa">Baixa</span></td>
+              <td><span class="badge badge--concluida">Concluída</span></td>
+              <td>Aplicativo de Vendas</td>
+              <td>Carla Líder</td>
+              <td>14/08/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- Formulário (tela de Cadastro/Edição) ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Formulário</h2>
+      <form class="card">
+        <div class="campo">
+          <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-titulo">Título</label>
+          <input class="campo__entrada" type="text" id="c-titulo" maxlength="160" required>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="c-descricao">Descrição</label>
+          <textarea class="campo__area" id="c-descricao"></textarea>
+        </div>
+
+        <div class="grade-formulario">
+          <div class="campo">
+            <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-tipo">Tipo</label>
+            <select class="campo__selecao" id="c-tipo" required>
+              <option value="TAREFA">Tarefa</option>
+              <option value="DEFEITO">Defeito</option>
+              <option value="MELHORIA">Melhoria</option>
+              <option value="DOCUMENTACAO">Documentação</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-prioridade">Prioridade</label>
+            <select class="campo__selecao" id="c-prioridade" required>
+              <option value="BAIXA">Baixa</option>
+              <option value="MEDIA" selected>Média</option>
+              <option value="ALTA">Alta</option>
+              <option value="CRITICA">Crítica</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="c-prazo">Prazo de finalização</label>
+            <input class="campo__entrada" type="date" id="c-prazo">
+            <!-- Escopo 2.2.5: o prazo é verificado contra a API de feriados
+                 nacionais; se cair em feriado, o cadastro é impedido. -->
+            <span class="campo__ajuda">Não é permitido informar um feriado nacional.</span>
+            <span class="campo__erro">
+              O prazo não pode ser um feriado nacional (Independência do Brasil).
+            </span>
+          </div>
+        </div>
+
+        <div class="pagina__topo mt-4">
+          <button type="button" class="botao botao--secundario">Cancelar</button>
+          <button type="submit" class="botao botao--primario">Salvar demanda</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ---------------- Alertas ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Alertas</h2>
+      <div class="alerta alerta--sucesso">Demanda cadastrada com sucesso.</div>
+      <div class="alerta alerta--erro">E-mail ou senha inválidos.</div>
+      <div class="alerta alerta--atencao">Esta demanda vence em 2 dias.</div>
+      <div class="alerta alerta--info">
+        A demanda precisa passar por Em revisão antes de ser concluída.
+      </div>
+    </section>
+
+    <!-- ---------------- Linha do tempo (comentários e histórico) ---------------- -->
+    <section>
+      <h2 class="mb-4">Comentários e histórico</h2>
+      <div class="grade-detalhe">
+        <div class="card">
+          <h3 class="card__titulo">Comentários</h3>
+          <ul class="linha-tempo">
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Diego Membro</span>
+                <span>24/08/2026 às 14:30</span>
+              </div>
+              <p>Consegui reproduzir o erro no ambiente de homologação.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Bruno Líder</span>
+                <span>24/08/2026 às 16:05</span>
+              </div>
+              <p>Prioridade elevada para crítica: afeta a emissão de documentos oficiais.</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card__titulo">Histórico de alterações</h3>
+          <ul class="linha-tempo">
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Bruno Líder</span>
+                <span>24/08/2026 às 16:05</span>
+              </div>
+              <p class="texto-sm">Alterou a prioridade de Alta para Crítica.</p>
+            </li>
+            <li class="linha-tempo__item">
+              <div class="linha-tempo__cabecalho">
+                <span class="linha-tempo__autor">Diego Membro</span>
+                <span>24/08/2026 às 14:28</span>
+              </div>
+              <p class="texto-sm">Alterou o status de Aberta para Em andamento.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+name: Defeito
+description: Registra um problema encontrado no sistema
+title: "[Defeito] "
+labels: ["defeito"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que está acontecendo
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Acessar ...
+        2. Clicar em ...
+        3. O erro aparece
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: [Crítica, Alta, Média, Baixa]
+    validations:
+      required: true

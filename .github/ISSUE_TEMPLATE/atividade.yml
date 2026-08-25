@@ -1,0 +1,53 @@
+name: Atividade do projeto
+description: Registra uma atividade no GitHub Projects (Reunião 2, item 6)
+title: "[Atividade] "
+labels: ["atividade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Todo trabalho do projeto precisa de um card. Depois de criar a issue,
+        adicione-a ao quadro **PI-II-TIME-29 — Projeto Integrador II** e preencha
+        os campos **Status**, **Etapa**, **Categoria** e **Tempo Gasto (h)**.
+
+        Leia `docs/APONTAMENTO-ESFORCO.md` antes de apontar horas.
+
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que precisa ser feito
+      placeholder: Descreva a atividade e o resultado esperado.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options: [Frontend, Backend, Banco, Documentação, Infra]
+    validations:
+      required: true
+
+  - type: dropdown
+    id: etapa
+    attributes:
+      label: Etapa
+      options: [Reunião 1, Reunião 2, Reunião 3, Reunião 4, Entrega Final]
+    validations:
+      required: true
+
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      placeholder: feature/tela-dashboard-gabriel
+
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de conclusão
+      placeholder: |
+        - [ ] Funciona conforme descrito
+        - [ ] Cabeçalho de autoria no topo de cada arquivo criado
+        - [ ] Código comentado
+        - [ ] Tempo gasto apontado no card

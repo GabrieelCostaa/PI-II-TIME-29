@@ -1,0 +1,32 @@
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: docker-compose.yml
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Sobe o MySQL 8 do projeto já com o schema e a carga inicial aplicados.
+#            Os arquivos de database/ são executados em ordem alfabética na PRIMEIRA
+#            subida do container (quando o volume ainda está vazio).
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pi2_time29_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pi2_time29
+      MYSQL_USER: pi2
+      MYSQL_PASSWORD: pi2
+    ports:
+      # 3307 no host para não conflitar com um MySQL já instalado localmente
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:

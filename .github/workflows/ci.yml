@@ -1,0 +1,61 @@
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: .github/workflows/ci.yml
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Verificação automática a cada push e Pull Request. Impede que código
+#            que não compila chegue às branches develop e main - a banca exige o
+#            projeto funcionando, sem correções de última hora (escopo 5.9).
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    name: Backend - compilação TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: backend
+        run: npm ci
+
+      - name: Verificar tipos
+        working-directory: backend
+        run: npm run typecheck
+
+  banco:
+    name: Banco - validar schema e seed
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Executa os scripts em um MySQL limpo: se algum erro de sintaxe ou de
+      # chave estrangeira for introduzido, o CI falha antes do merge.
+      - name: Aplicar schema.sql e seed.sql
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -proot < database/seed.sql
+
+      - name: Conferir as tabelas criadas
+        run: mysql -h 127.0.0.1 -uroot -proot -e "USE pi2_time29; SHOW TABLES; SELECT COUNT(*) AS demandas FROM demandas;"

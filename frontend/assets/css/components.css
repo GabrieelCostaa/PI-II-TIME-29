@@ -1,0 +1,354 @@
+/* PI-II-TIME-29 - Projeto Integrador II
+ * Arquivo: frontend/assets/css/components.css
+ * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Descrição: Componentes visuais compartilhados pelas cinco telas - botões,
+ *            formulários, tabelas, cards, badges de status/prioridade e alertas.
+ *
+ *            As classes .badge--* cobrem TODOS os status (escopo 2.2.3) e TODAS
+ *            as prioridades (2.2.2). Use-as como estão: é o que faz uma demanda
+ *            crítica parecer igual em todas as telas.
+ */
+
+/* ========================================================================
+   Botões
+   ======================================================================== */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  font-family: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  line-height: 1;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.botao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ação principal da tela - apenas UMA por tela. */
+.botao--primario {
+  background-color: var(--cor-primaria);
+  color: #fff;
+}
+
+.botao--primario:hover:not(:disabled) {
+  background-color: var(--cor-primaria-escura);
+}
+
+/* Ações secundárias. */
+.botao--secundario {
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+}
+
+.botao--secundario:hover:not(:disabled) {
+  background-color: var(--cor-primaria-clara);
+  border-color: var(--cor-primaria);
+}
+
+/* Ações destrutivas - no sistema, apenas "Cancelar demanda". */
+.botao--perigo {
+  background-color: var(--cor-superficie);
+  color: var(--cor-erro);
+  border-color: var(--cor-erro);
+}
+
+.botao--perigo:hover:not(:disabled) {
+  background-color: var(--cor-erro-fundo);
+}
+
+.botao--bloco { width: 100%; }
+.botao--pequeno { padding: var(--esp-2) var(--esp-3); font-size: var(--texto-xs); }
+
+/* ========================================================================
+   Formulários
+   ======================================================================== */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-4);
+}
+
+.campo__rotulo {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* Marca visual de campo obrigatório. */
+.campo__rotulo--obrigatorio::after {
+  content: ' *';
+  color: var(--cor-erro);
+}
+
+.campo__entrada,
+.campo__selecao,
+.campo__area {
+  font-family: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  background-color: var(--cor-superficie);
+  padding: var(--esp-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  width: 100%;
+}
+
+.campo__entrada:focus,
+.campo__selecao:focus,
+.campo__area:focus {
+  border-color: var(--cor-primaria);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--cor-primaria-clara);
+}
+
+.campo__area {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Texto de apoio abaixo do campo. */
+.campo__ajuda {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Mensagem de erro do campo - usada, por exemplo, quando o prazo de
+   finalização informado é um feriado nacional (escopo 2.2.5). */
+.campo__erro {
+  font-size: var(--texto-xs);
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+/* Barra de filtros da tela de Listagem (escopo 2.3). */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  align-items: flex-end;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--esp-4);
+  margin-bottom: var(--esp-4);
+}
+
+.filtros .campo {
+  margin-bottom: 0;
+  min-width: 160px;
+  flex: 1;
+}
+
+/* ========================================================================
+   Cards
+   ======================================================================== */
+.card {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: var(--esp-5);
+}
+
+.card__titulo {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  margin-bottom: var(--esp-4);
+}
+
+/* Cartão de indicador do Dashboard (escopo 2.4). */
+.indicador {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-primaria);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: var(--esp-4);
+}
+
+.indicador__rotulo {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+}
+
+.indicador__valor {
+  font-size: var(--texto-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: var(--esp-1);
+}
+
+/* Cores da barra lateral, para diferenciar os indicadores do Dashboard. */
+.indicador--aberta       { border-left-color: var(--cor-info); }
+.indicador--andamento    { border-left-color: var(--cor-atencao); }
+.indicador--revisao      { border-left-color: #7c5cbf; }
+.indicador--concluida    { border-left-color: var(--cor-sucesso); }
+.indicador--cancelada    { border-left-color: var(--cor-neutra); }
+.indicador--critica      { border-left-color: var(--cor-erro); }
+
+/* ========================================================================
+   Tabelas (telas de Listagem de Demandas e Histórico)
+   ======================================================================== */
+.tabela-envolucro {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  overflow-x: auto;   /* a tabela rola sozinha em telas estreitas */
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabela th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+  font-size: var(--texto-xs);
+  letter-spacing: 0.04em;
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo);
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabela tbody tr:hover {
+  background-color: var(--cor-primaria-clara);
+}
+
+/* Cabeçalho clicável para ordenar os resultados (escopo 2.3). */
+.tabela th--ordenavel {
+  cursor: pointer;
+  user-select: none;
+}
+
+.tabela th--ordenavel:hover {
+  color: var(--cor-primaria);
+}
+
+/* Mensagem exibida quando nenhum resultado atende aos filtros. */
+.tabela-vazia {
+  padding: var(--esp-6);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* ========================================================================
+   Badges de status e prioridade
+   ======================================================================== */
+.badge {
+  display: inline-block;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  line-height: 1;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--raio-pill);
+  white-space: nowrap;
+}
+
+/* --- Status (escopo 2.2.3) --- */
+.badge--aberta       { background-color: var(--cor-info-fundo);    color: var(--cor-info); }
+.badge--andamento    { background-color: var(--cor-atencao-fundo); color: var(--cor-atencao); }
+.badge--revisao      { background-color: #f0ebfa;                  color: #6a4bab; }
+.badge--concluida    { background-color: var(--cor-sucesso-fundo); color: var(--cor-sucesso); }
+.badge--cancelada    { background-color: var(--cor-neutra-fundo);  color: var(--cor-neutra); }
+
+/* --- Prioridade (escopo 2.2.2) --- */
+.badge--critica { background-color: var(--cor-erro);        color: #fff; }
+.badge--alta    { background-color: var(--cor-erro-fundo);  color: var(--cor-erro); }
+.badge--media   { background-color: var(--cor-atencao-fundo); color: var(--cor-atencao); }
+.badge--baixa   { background-color: var(--cor-neutra-fundo); color: var(--cor-neutra); }
+
+/* --- Tipo de demanda (escopo 2.2.1) --- */
+.badge--tipo {
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  border: 1px solid var(--cor-borda);
+}
+
+/* ========================================================================
+   Alertas
+   ======================================================================== */
+.alerta {
+  display: flex;
+  gap: var(--esp-3);
+  font-size: var(--texto-sm);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  margin-bottom: var(--esp-4);
+}
+
+.alerta--erro     { background-color: var(--cor-erro-fundo);    color: var(--cor-erro);     border-color: #f2c9c6; }
+.alerta--sucesso  { background-color: var(--cor-sucesso-fundo); color: var(--cor-sucesso);  border-color: #bfe3d1; }
+.alerta--atencao  { background-color: var(--cor-atencao-fundo); color: var(--cor-atencao);  border-color: #f0d9b0; }
+.alerta--info     { background-color: var(--cor-info-fundo);    color: var(--cor-info);     border-color: #c3ddee; }
+
+/* ========================================================================
+   Listas de comentários e histórico (telas de Detalhes da Demanda)
+   ======================================================================== */
+.linha-tempo__item {
+  padding: var(--esp-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.linha-tempo__item:last-child {
+  border-bottom: none;
+}
+
+.linha-tempo__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-1);
+}
+
+.linha-tempo__autor {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* Par rótulo/valor da tela de Detalhes. */
+.dado {
+  margin-bottom: var(--esp-4);
+}
+
+.dado__rotulo {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-1);
+}
