@@ -193,6 +193,23 @@
   margin-top: var(--esp-1);
 }
 
+/* O indicador também funciona como link para a Listagem já filtrada.
+   Sem isto ele herdaria a cor e o sublinhado padrão dos links. */
+a.indicador {
+  color: var(--cor-texto);
+  display: block;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.indicador:hover {
+  text-decoration: none;
+  box-shadow: var(--sombra-media);
+}
+
+a.indicador:hover .indicador__rotulo {
+  color: var(--cor-primaria);
+}
+
 /* Cores da barra lateral, para diferenciar os indicadores do Dashboard. */
 .indicador--aberta       { border-left-color: var(--cor-info); }
 .indicador--andamento    { border-left-color: var(--cor-atencao); }
@@ -491,4 +508,152 @@
 .card__contador {
   color: var(--cor-texto-suave);
   font-weight: 400;
+}
+
+/* ========================================================================
+   Barras de distribuição (Dashboard - quantidade por prioridade e por tipo)
+   Rótulo à esquerda, barra proporcional no meio, quantidade à direita.
+   ======================================================================== */
+.barra {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2rem;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-3);
+}
+
+.barra:last-child {
+  margin-bottom: 0;
+}
+
+.barra__rotulo {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.barra__trilho {
+  height: 8px;
+  background-color: var(--cor-fundo);
+  border-radius: var(--raio-pill);
+  overflow: hidden;
+}
+
+.barra__preenchimento {
+  height: 100%;
+  border-radius: var(--raio-pill);
+  background-color: var(--cor-texto-suave);
+  transition: width 0.2s ease;
+}
+
+.barra__valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Cores da escala de prioridade */
+.barra__preenchimento--critica { background-color: var(--cor-prio-critica); }
+.barra__preenchimento--alta    { background-color: var(--cor-prio-alta); }
+.barra__preenchimento--media   { background-color: var(--cor-prio-media); }
+.barra__preenchimento--baixa   { background-color: var(--cor-prio-baixa); }
+
+/* ========================================================================
+   Painel com lista de ponta a ponta (Dashboard - críticas e próximas do prazo)
+   Diferente de .card: o conteúdo encosta nas bordas, para que cada linha
+   inteira seja clicável.
+   ======================================================================== */
+.painel {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.painel__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-4) var(--esp-5);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.painel__titulo {
+  font-size: var(--texto-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ---------- Itens da lista ---------- */
+.lista-demandas__item {
+  display: block;
+  padding: var(--esp-3) var(--esp-5);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.lista-demandas__item:last-child {
+  border-bottom: none;
+}
+
+.lista-demandas__item:hover {
+  background-color: var(--cor-primaria-clara);
+  text-decoration: none;
+}
+
+.lista-demandas__linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--esp-3);
+}
+
+.lista-demandas__titulo {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.lista-demandas__meta {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-top: var(--esp-1);
+}
+
+.lista-demandas__prazo {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+/* Prazo apertado (3 dias ou menos) ganha destaque. */
+.lista-demandas__prazo--urgente {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.lista-demandas__prazo--atencao {
+  color: var(--cor-atencao);
+  font-weight: 600;
+}
+
+/* Mensagem quando o painel não tem nenhum item. */
+.painel__vazio {
+  padding: var(--esp-5);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* ========================================================================
+   Grade de duas colunas iguais (blocos do Dashboard)
+   ======================================================================== */
+.grade-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-5);
+}
+
+@media (max-width: 860px) {
+  .grade-dupla {
+    grid-template-columns: 1fr;
+  }
 }

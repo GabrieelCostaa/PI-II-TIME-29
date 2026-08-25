@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/dashboard.html
+     Autor: Gabriel Costa (@GabrieelCostaa)
+     Descrição: Tela inicial do sistema. Apresenta o resumo das demandas
+                cadastradas, com todas as informações exigidas pelo escopo, seção
+                2.4: total, quantidade por status, por prioridade e por tipo,
+                demandas críticas em aberto e demandas próximas do prazo.
+
+                Os números são calculados em assets/js/dashboard.js a partir de
+                uma cópia dos dados de database/seed.sql - a Reunião 2 (item 9)
+                não exige integração com API. Quando o backend existir, a mesma
+                tela consome GET /api/dashboard/resumo (ver docs/API.md).
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- Cabeçalho padrão do grupo - idêntico em todas as telas (Reunião 2, item 4) -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link menu__link--ativo">Dashboard</a>
+        <a href="demandas.html" class="menu__link">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="pagina__topo">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="texto-suave texto-sm">Visão geral das demandas de desenvolvimento</p>
+      </div>
+
+      <!-- Filtro por projeto: recalcula todos os blocos da tela -->
+      <div class="campo" style="margin-bottom:0">
+        <label class="sr-apenas" for="filtro-projeto">Filtrar por projeto</label>
+        <select class="campo__selecao" id="filtro-projeto">
+          <option value="">Todos os projetos</option>
+          <option value="Portal do Aluno">Portal do Aluno</option>
+          <option value="Aplicativo de Vendas">Aplicativo de Vendas</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ============ Total e quantidade por status (escopo 2.4) ============
+         Cada indicador é um link para a Listagem já filtrada por aquele status. -->
+    <section class="grade-indicadores mb-5" id="indicadores" aria-label="Resumo por status">
+      <a class="indicador" href="demandas.html">
+        <p class="indicador__rotulo">Total de demandas</p>
+        <p class="indicador__valor" id="total">0</p>
+      </a>
+      <a class="indicador indicador--aberta" href="demandas.html?status=ABERTA">
+        <p class="indicador__rotulo">Abertas</p>
+        <p class="indicador__valor" id="qtd-aberta">0</p>
+      </a>
+      <a class="indicador indicador--andamento" href="demandas.html?status=EM_ANDAMENTO">
+        <p class="indicador__rotulo">Em andamento</p>
+        <p class="indicador__valor" id="qtd-andamento">0</p>
+      </a>
+      <a class="indicador indicador--revisao" href="demandas.html?status=EM_REVISAO">
+        <p class="indicador__rotulo">Em revisão</p>
+        <p class="indicador__valor" id="qtd-revisao">0</p>
+      </a>
+      <a class="indicador indicador--concluida" href="demandas.html?status=CONCLUIDA">
+        <p class="indicador__rotulo">Concluídas</p>
+        <p class="indicador__valor" id="qtd-concluida">0</p>
+      </a>
+      <a class="indicador indicador--cancelada" href="demandas.html?status=CANCELADA">
+        <p class="indicador__rotulo">Canceladas</p>
+        <p class="indicador__valor" id="qtd-cancelada">0</p>
+      </a>
+    </section>
+
+    <!-- ============ Distribuição por prioridade e por tipo (escopo 2.4) ============ -->
+    <div class="grade-dupla mb-5">
+      <section class="card">
+        <h2 class="card__titulo">Por prioridade</h2>
+        <div id="barras-prioridade"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card__titulo">Por tipo</h2>
+        <div id="barras-tipo"></div>
+      </section>
+    </div>
+
+    <!-- ============ Demandas que exigem ação (escopo 2.4) ============ -->
+    <div class="grade-dupla">
+
+      <section class="painel">
+        <div class="painel__cabecalho">
+          <h2 class="painel__titulo">Críticas em aberto</h2>
+          <span class="badge badge--critica" id="contador-criticas">0</span>
+        </div>
+        <div id="lista-criticas"></div>
+      </section>
+
+      <section class="painel">
+        <div class="painel__cabecalho">
+          <h2 class="painel__titulo">Próximas do prazo</h2>
+          <span class="texto-suave texto-xs">próximos 7 dias</span>
+        </div>
+        <div id="lista-proximas"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

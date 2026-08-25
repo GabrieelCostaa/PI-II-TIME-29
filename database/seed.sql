@@ -41,6 +41,10 @@ INSERT INTO projeto_membros (projeto_id, usuario_id) VALUES
 -- Demandas
 -- Cobrem os 4 tipos (2.2.1), as 4 prioridades (2.2.2) e os 5 status (2.2.3),
 -- incluindo demandas sem responsável e demandas próximas do prazo.
+--
+-- As demandas 6 e 8 têm prazo dentro dos próximos dias de propósito: são elas que
+-- alimentam o bloco "demandas próximas do prazo de finalização" do Dashboard (2.4).
+-- Nenhum prazo aqui cai em feriado nacional - o cadastro seria recusado (2.2.5).
 -- ---------------------------------------------------------------------------
 INSERT INTO demandas
   (id, projeto_id, titulo, descricao, tipo, prioridade, status, responsavel_id, criado_por_id, prazo_finalizacao) VALUES
@@ -61,13 +65,13 @@ INSERT INTO demandas
           'TAREFA', 'BAIXA', 'CANCELADA', NULL, 2, NULL),
   (6,  1, 'Sessão expira antes do tempo configurado',
           'Usuários relatam desconexão após poucos minutos de inatividade.',
-          'DEFEITO', 'ALTA', 'ABERTA', NULL, 1, '2026-09-08'),
+          'DEFEITO', 'ALTA', 'ABERTA', NULL, 1, '2026-08-31'),
   (7,  2, 'Sincronizar pedidos em modo offline',
           'O aplicativo deve enfileirar os pedidos feitos sem internet e sincronizá-los ao reconectar.',
           'TAREFA', 'CRITICA', 'EM_ANDAMENTO', 5, 3, '2026-09-15'),
   (8,  2, 'Cálculo de comissão ignora desconto aplicado',
           'A comissão está sendo calculada sobre o valor cheio, e não sobre o valor com desconto.',
-          'DEFEITO', 'CRITICA', 'EM_REVISAO', 5, 3, '2026-09-02'),
+          'DEFEITO', 'CRITICA', 'EM_REVISAO', 5, 3, '2026-08-28'),
   (9,  2, 'Adicionar leitura de código de barras',
           'Permitir incluir produtos no pedido pela câmera do celular.',
           'MELHORIA', 'MEDIA', 'ABERTA', NULL, 3, '2026-10-09'),
