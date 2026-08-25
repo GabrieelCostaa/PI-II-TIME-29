@@ -668,3 +668,29 @@ a.indicador:hover .indicador__rotulo {
     grid-template-columns: 1fr;
   }
 }
+
+/* ========================================================================
+   Tela de entrada (Login)
+   Única tela sem o cabeçalho de navegação: o usuário ainda não entrou.
+   ======================================================================== */
+.entrada {
+  width: 100%;
+}
+
+/* Marca acima do cartão, substituindo o cabeçalho das demais telas. */
+.entrada__marca {
+  text-align: center;
+  margin-bottom: var(--esp-6);
+}
+
+.entrada__marca-nome {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.entrada__rodape {
+  text-align: center;
+  margin-top: var(--esp-5);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
