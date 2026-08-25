@@ -352,3 +352,143 @@
   color: var(--cor-texto-suave);
   margin-bottom: var(--esp-1);
 }
+
+/* ========================================================================
+   Trilha de navegação (breadcrumb)
+   ======================================================================== */
+.trilha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-4);
+}
+
+.trilha__separador {
+  color: var(--cor-borda);
+}
+
+.trilha__atual {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+/* ========================================================================
+   Cabeçalho de uma demanda (identificação + ações)
+   ======================================================================== */
+.demanda__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+  flex-wrap: wrap;
+}
+
+/* Linha com o número da demanda e os badges de status, prioridade e tipo. */
+.demanda__identificacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+
+.demanda__numero {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.demanda__titulo {
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  margin: 0;
+  max-width: 62ch;   /* linha longa demais cansa a leitura */
+}
+
+.demanda__acoes {
+  display: flex;
+  gap: var(--esp-2);
+  flex-shrink: 0;
+}
+
+/* ========================================================================
+   Ciclo de vida da demanda (escopo 2.2.4)
+   Mostra em que ponto do fluxo a demanda está e o que já ficou para trás.
+   ======================================================================== */
+.ciclo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.ciclo__etapa {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.ciclo__marca {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--cor-borda);
+  flex-shrink: 0;
+}
+
+/* Etapas já percorridas. */
+.ciclo__etapa--concluida .ciclo__marca {
+  background-color: var(--cor-sucesso);
+}
+
+/* Etapa atual - a única em destaque. */
+.ciclo__etapa--atual {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.ciclo__etapa--atual .ciclo__marca {
+  background-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--cor-primaria-clara);
+}
+
+/* Demanda cancelada: o fluxo inteiro fica apagado e o cancelamento em destaque. */
+.ciclo--cancelado .ciclo__marca {
+  background-color: var(--cor-borda);
+}
+
+.ciclo__etapa--cancelada {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.ciclo__etapa--cancelada .ciclo__marca {
+  background-color: var(--cor-erro);
+}
+
+/* ========================================================================
+   Formulário de comentário
+   ======================================================================== */
+.comentario-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.comentario-form__acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Contador ao lado do título do card ("Comentários (2)"). */
+.card__contador {
+  color: var(--cor-texto-suave);
+  font-weight: 400;
+}

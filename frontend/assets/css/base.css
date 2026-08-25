@@ -92,6 +92,13 @@ img {
   display: block;
 }
 
+/* O atributo hidden precisa vencer o display das classes de componente.
+   Sem isto, um .botao[hidden] continua aparecendo, porque .botao define
+   display:inline-flex e tem especificidade maior que o [hidden] do navegador. */
+[hidden] {
+  display: none !important;
+}
+
 /* ========================================================================
    3. Elementos base
    ======================================================================== */
