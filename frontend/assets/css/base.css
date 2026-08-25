@@ -38,6 +38,14 @@
   --cor-neutra: #52606d;
   --cor-neutra-fundo: #eceff3;
 
+  /* --- Escala de prioridade (barras e gráficos do Dashboard) ---
+     Quatro tons distinguíveis entre si, do mais urgente ao menos urgente.
+     Para badges use as classes .badge--critica/alta/media/baixa. */
+  --cor-prio-critica: #b3261e;
+  --cor-prio-alta:    #c2603f;
+  --cor-prio-media:   #b26a00;
+  --cor-prio-baixa:   #8c98a6;
+
   /* --- Tipografia --- */
   --fonte-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --texto-xs: 0.75rem;    /* 12px - badges, legendas */

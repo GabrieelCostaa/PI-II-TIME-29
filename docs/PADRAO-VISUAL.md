@@ -114,6 +114,22 @@ Acrescentados junto com `demanda-detalhes.html` e disponíveis para as demais te
 | `.ciclo` | painel do ciclo de vida (escopo 2.2.4), com `--concluida`, `--atual` e `--cancelada` |
 | `.comentario-form` | formulário de novo comentário, separado da lista por uma linha |
 
+## Componentes do Dashboard
+
+| Classe | Para que serve |
+|---|---|
+| `.barra` | barra de distribuição: rótulo, trilho proporcional e quantidade |
+| `.barra__preenchimento--critica/alta/media/baixa` | escala de cor das prioridades |
+| `.painel` | card com lista de ponta a ponta, para a linha inteira ser clicável |
+| `.lista-demandas__item` | linha da lista, com título, prazo e projeto/responsável |
+| `.painel__vazio` | mensagem quando o painel não tem nenhum item |
+| `.grade-dupla` | duas colunas iguais, viram uma só abaixo de 860px |
+| `a.indicador` | o indicador funcionando como link para a Listagem filtrada |
+
+A escala de prioridade tem tokens próprios (`--cor-prio-critica` … `--cor-prio-baixa`)
+porque as cores dos badges não servem para barras: `.badge--critica` e `.badge--alta`
+usam o mesmo vermelho, e lado a lado num gráfico ficariam indistinguíveis.
+
 ## Ocultar elementos
 
 Use o atributo `hidden` do HTML, nunca `style="display:none"`. O `base.css` já traz
