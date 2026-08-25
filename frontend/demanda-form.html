@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/demanda-form.html
+     Autor: Henrique Monteiro (@HenriqueVMonteiro)
+     Descrição: Tela de Cadastro/Edição de Demanda (Documento de Visão, seção 2.2.5).
+                Formulário com os campos mínimos da demanda: título, descrição, tipo,
+                prioridade, projeto associado, responsável e prazo de finalização.
+
+     DUAS DECISÕES QUE O ESCOPO OBRIGA E QUE SÃO VISÍVEIS AQUI:
+     1. Não existe campo de status. Toda demanda nasce com status Aberta (2.2.3), e as
+        mudanças seguem o ciclo de vida da demanda (2.2.4), feito na tela de detalhes.
+     2. O prazo de finalização é validado contra os feriados nacionais por API externa
+        (2.2.5). O lugar dessa mensagem de erro é o .campo__erro abaixo do campo.
+
+     A mesma tela atende a edição: os campos chegam preenchidos com a demanda atual e o
+     botão passa a salvar a alteração. Data de criação e data da última atualização não
+     entram no formulário - são preenchidas automaticamente pelo sistema (2.2.5).
+
+     LIMITE DESTA ETAPA (Reunião 2, item 9): sem API, banco ou regra de negócio. A
+     verificação do feriado ainda não roda; o formulário só usa a validação nativa do
+     navegador nos campos obrigatórios.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova demanda — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- Cabeçalho copiado de _template.html sem alterações. Muda apenas qual link
+       recebe .menu__link--ativo - aqui, "Nova demanda". -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link">Dashboard</a>
+        <a href="demandas.html" class="menu__link">Demandas</a>
+        <a href="demanda-form.html" class="menu__link menu__link--ativo">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="pagina__topo">
+      <div>
+        <h1>Nova demanda</h1>
+        <p class="texto-suave texto-sm">
+          Cadastro de demanda em um dos projetos acompanhados.
+        </p>
+      </div>
+      <!-- A ação primária desta tela é "Salvar demanda", no fim do formulário.
+           O padrão visual permite apenas uma por tela, então aqui não há botão. -->
+    </div>
+
+    <!-- Explica a ausência do campo de status, exigida por 2.2.3. -->
+    <div class="alerta alerta--info">
+      A demanda é criada com o status <strong>Aberta</strong>. As mudanças de status são
+      feitas depois, na tela de detalhes, seguindo o ciclo de vida da demanda.
+    </div>
+
+    <form class="card">
+
+      <!-- ---------------- Título: obrigatório ---------------- -->
+      <div class="campo">
+        <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-titulo">Título</label>
+        <!-- maxlength 160 é o mesmo limite da coluna titulo em database/schema.sql. -->
+        <input class="campo__entrada" type="text" id="c-titulo" name="titulo"
+               maxlength="160" required aria-describedby="titulo-ajuda"
+               placeholder="Ex.: Corrigir erro ao exportar histórico em PDF">
+        <span class="campo__ajuda" id="titulo-ajuda">
+          Até 160 caracteres. Descreva o problema ou a entrega, não a solução.
+        </span>
+      </div>
+
+      <!-- ---------------- Descrição: opcional ---------------- -->
+      <div class="campo">
+        <label class="campo__rotulo" for="c-descricao">Descrição</label>
+        <textarea class="campo__area" id="c-descricao" name="descricao"
+                  aria-describedby="descricao-ajuda"
+                  placeholder="Contexto, como reproduzir, critérios de aceite…"></textarea>
+        <span class="campo__ajuda" id="descricao-ajuda">
+          A busca da listagem procura tanto no título quanto na descrição.
+        </span>
+      </div>
+
+      <!-- ---------------- Projeto e responsável ----------------
+           Ficam lado a lado porque estão ligados: o responsável precisa ser um
+           membro do projeto escolhido (vínculo projeto_membros, escopo 2.1.2 e
+           2.1.3). Quando a API entrar, a lista de responsáveis passa a ser
+           recarregada a cada troca de projeto. -->
+      <div class="grade-formulario">
+        <div class="campo">
+          <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-projeto">Projeto associado</label>
+          <!-- Toda demanda é obrigatoriamente vinculada a um projeto (2.2). Os
+               projetos são previamente cadastrados no banco (2.1). -->
+          <select class="campo__selecao" id="c-projeto" name="projeto" required>
+            <option value="" selected>Selecione o projeto</option>
+            <option value="1">Portal do Aluno</option>
+            <option value="2">Aplicativo de Vendas</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="c-responsavel">Responsável</label>
+          <!-- 2.2.5: o responsável PODE permanecer em branco na criação, por isso
+               este campo não é obrigatório e já começa sem ninguém escolhido. -->
+          <select class="campo__selecao" id="c-responsavel" name="responsavel"
+                  aria-describedby="responsavel-ajuda">
+            <option value="" selected>Sem responsável</option>
+            <option value="2">Bruno Líder</option>
+            <option value="3">Carla Líder</option>
+            <option value="4">Diego Membro</option>
+            <option value="5">Elisa Membro</option>
+          </select>
+          <span class="campo__ajuda" id="responsavel-ajuda">
+            Pode ficar em branco: a atribuição pode ser feita depois.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------------- Classificação e prazo ---------------- -->
+      <div class="grade-formulario">
+        <div class="campo">
+          <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-tipo">Tipo da demanda</label>
+          <!-- Os quatro tipos da seção 2.2.1. -->
+          <select class="campo__selecao" id="c-tipo" name="tipo" required>
+            <option value="TAREFA" selected>Tarefa</option>
+            <option value="DEFEITO">Defeito</option>
+            <option value="MELHORIA">Melhoria</option>
+            <option value="DOCUMENTACAO">Documentação</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-prioridade">Prioridade</label>
+          <!-- As quatro prioridades da seção 2.2.2. Média é o padrão da coluna
+               prioridade em database/schema.sql. -->
+          <select class="campo__selecao" id="c-prioridade" name="prioridade" required>
+            <option value="BAIXA">Baixa</option>
+            <option value="MEDIA" selected>Média</option>
+            <option value="ALTA">Alta</option>
+            <option value="CRITICA">Crítica</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="c-prazo">Prazo de finalização</label>
+          <!-- ESTADO DEMONSTRADO DE PROPÓSITO: o campo chega preenchido com
+               07/09/2026, que é feriado nacional (Independência do Brasil), para
+               que o lugar da mensagem de erro exigida por 2.2.5 fique visível na
+               apresentação. Para ver o formulário limpo, basta apagar a data.
+               Quando a API de feriados for integrada, o aria-invalid, o value e o
+               .campo__erro passam a ser controlados por script. -->
+          <input class="campo__entrada" type="date" id="c-prazo" name="prazo"
+                 value="2026-09-07" aria-invalid="true"
+                 aria-describedby="prazo-ajuda prazo-erro">
+          <span class="campo__ajuda" id="prazo-ajuda">
+            Opcional. Pode ser definido depois, quando a demanda entrar em andamento.
+          </span>
+          <span class="campo__erro" id="prazo-erro">
+            O prazo não pode ser um feriado nacional (Independência do Brasil — 07/09).
+          </span>
+        </div>
+      </div>
+
+      <div class="pagina__topo mt-4">
+        <!-- Cancelar volta para a listagem, sem salvar nada. -->
+        <a href="demandas.html" class="botao botao--secundario">Cancelar</a>
+        <!-- Única ação primária da tela. Enquanto não há API, quem valida os
+             campos obrigatórios é o próprio navegador, pelo atributo required. -->
+        <button type="submit" class="botao botao--primario">Salvar demanda</button>
+      </div>
+
+    </form>
+
+  </main>
+
+</body>
+</html>
