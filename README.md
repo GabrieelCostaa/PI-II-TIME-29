@@ -13,8 +13,8 @@ preservados.
 
 | Integrante | RA | GitHub | Responsabilidade (Reunião 2) |
 |---|---|---|---|
-| Gabriel Costa | *(preencher)* | [@GabrieelCostaa](https://github.com/GabrieelCostaa) | Login, Dashboard, Detalhes da Demanda |
-| Henrique Monteiro | *(preencher)* | [@henriquevmonteiro](https://github.com/henriquevmonteiro) | Listagem de Demandas, Cadastro/Edição de Demanda |
+| Gabriel Costa | *20123097* | [@GabrieelCostaa](https://github.com/GabrieelCostaa) | Login, Dashboard, Detalhes da Demanda |
+| Henrique Monteiro | *20045324* | [@henriquevmonteiro](https://github.com/henriquevmonteiro) | Listagem de Demandas, Cadastro/Edição de Demanda |
 | *(preencher)* | | | |
 | *(preencher)* | | | |
 | *(preencher)* | | | |
