@@ -18,3 +18,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+# Skills e configuração local de agentes de IA - ferramenta pessoal de cada um,
+# não é artefato do projeto
+.agents/
+.claude/
+skills-lock.json
