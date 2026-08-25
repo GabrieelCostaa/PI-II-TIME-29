@@ -1,6 +1,9 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/css/components.css
  * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - correção do seletor dos
+ *          cabeçalhos ordenáveis e do sublinhado em link com classe .botao,
+ *          encontrados ao desenvolver a tela de Listagem de Demandas.
  * Descrição: Componentes visuais compartilhados pelas cinco telas - botões,
  *            formulários, tabelas, cards, badges de status/prioridade e alertas.
  *
@@ -27,6 +30,12 @@
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
+}
+
+/* Link usado como botão (<a class="botao">) não deve receber o sublinhado que a
+   regra a:hover de base.css aplica em toda a aplicação. */
+.botao:hover {
+  text-decoration: none;
 }
 
 .botao:disabled {
@@ -245,13 +254,15 @@
   background-color: var(--cor-primaria-clara);
 }
 
-/* Cabeçalho clicável para ordenar os resultados (escopo 2.3). */
-.tabela th--ordenavel {
+/* Cabeçalho clicável para ordenar os resultados (escopo 2.3). O seletor precisa
+   do ponto em "th.th--ordenavel": sem ele o CSS procura uma TAG chamada
+   th--ordenavel, que não existe, e a regra nunca chega a ser aplicada. */
+.tabela th.th--ordenavel {
   cursor: pointer;
   user-select: none;
 }
 
-.tabela th--ordenavel:hover {
+.tabela th.th--ordenavel:hover {
   color: var(--cor-primaria);
 }
 
