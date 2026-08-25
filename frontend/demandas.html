@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/demandas.html
+     Autor: Henrique Monteiro (@HenriqueVMonteiro)
+     Descrição: Tela de Listagem de Demandas (Documento de Visão, seções 2.2.9 e 2.3).
+                Apresenta todas as demandas em tabela, com as colunas mínimas exigidas
+                pelo escopo, filtros por vários critérios, busca textual e ordenação.
+
+     LIMITE DESTA ETAPA (Reunião 2, item 9): não há integração com API nem banco.
+     As linhas são fixas no HTML e os filtros ainda não filtram de verdade - os dados
+     abaixo reproduzem a carga de database/seed.sql para que a tela apresentada seja
+     coerente com o resto do projeto.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demandas — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- Cabeçalho copiado de _template.html sem alterações. Muda apenas qual link
+       recebe .menu__link--ativo - aqui, "Demandas". -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link">Dashboard</a>
+        <a href="demandas.html" class="menu__link menu__link--ativo">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="pagina__topo">
+      <div>
+        <h1>Demandas</h1>
+        <p class="texto-suave texto-sm">
+          Todas as demandas cadastradas nos projetos que você acompanha.
+        </p>
+      </div>
+      <!-- Única ação primária da tela (padrão visual: no máximo uma por tela). -->
+      <a href="demanda-form.html" class="botao botao--primario">Nova demanda</a>
+    </div>
+
+    <!-- ==================================================================
+         FILTROS, BUSCA E ORDENAÇÃO (escopo 2.3)
+         O escopo pede filtro por no mínimo dois critérios; os cinco critérios
+         possíveis estão aqui porque a tabela do banco já tem índice para todos
+         (ver database/schema.sql), então habilitá-los depois é só ligar a API.
+         =================================================================== -->
+    <form class="filtros" aria-label="Filtrar demandas">
+      <div class="campo">
+        <label class="campo__rotulo" for="f-busca">Buscar</label>
+        <!-- Busca textual por título OU descrição (2.3). A descrição não aparece
+             na tabela, mas entra na busca - é o índice FULLTEXT do banco. -->
+        <input class="campo__entrada" type="search" id="f-busca" name="busca"
+               placeholder="Título ou descrição">
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-status">Status</label>
+        <select class="campo__selecao" id="f-status" name="status">
+          <option value="">Todos</option>
+          <option value="ABERTA">Aberta</option>
+          <option value="EM_ANDAMENTO">Em andamento</option>
+          <option value="EM_REVISAO">Em revisão</option>
+          <option value="CONCLUIDA">Concluída</option>
+          <option value="CANCELADA">Cancelada</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-prioridade">Prioridade</label>
+        <select class="campo__selecao" id="f-prioridade" name="prioridade">
+          <option value="">Todas</option>
+          <option value="CRITICA">Crítica</option>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Média</option>
+          <option value="BAIXA">Baixa</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-tipo">Tipo</label>
+        <select class="campo__selecao" id="f-tipo" name="tipo">
+          <option value="">Todos</option>
+          <option value="TAREFA">Tarefa</option>
+          <option value="DEFEITO">Defeito</option>
+          <option value="MELHORIA">Melhoria</option>
+          <option value="DOCUMENTACAO">Documentação</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-projeto">Projeto</label>
+        <select class="campo__selecao" id="f-projeto" name="projeto">
+          <option value="">Todos</option>
+          <option value="1">Portal do Aluno</option>
+          <option value="2">Aplicativo de Vendas</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-responsavel">Responsável</label>
+        <select class="campo__selecao" id="f-responsavel" name="responsavel">
+          <option value="">Todos</option>
+          <!-- 2.2.5: o responsável pode ficar em branco, então "não atribuído"
+               precisa ser um valor de filtro, não a ausência de filtro. -->
+          <option value="SEM_RESPONSAVEL">Não atribuído</option>
+          <option value="1">Ana Administradora</option>
+          <option value="2">Bruno Líder</option>
+          <option value="3">Carla Líder</option>
+          <option value="4">Diego Membro</option>
+          <option value="5">Elisa Membro</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="f-ordenar">Ordenar por</label>
+        <!-- As quatro ordenações previstas em 2.3. A opção marcada é a mesma
+             ordem em que as linhas estão escritas na tabela abaixo. -->
+        <select class="campo__selecao" id="f-ordenar" name="ordenar">
+          <option value="PRIORIDADE_DESC" selected>Prioridade (mais urgente)</option>
+          <option value="CRIACAO_DESC">Data de criação (mais recente)</option>
+          <option value="CRIACAO_ASC">Data de criação (mais antiga)</option>
+          <option value="PRAZO_ASC">Prazo de finalização (mais próximo)</option>
+          <option value="STATUS_ASC">Status</option>
+        </select>
+      </div>
+
+      <button type="submit" class="botao botao--secundario">Filtrar</button>
+      <!-- type="reset" devolve os campos ao estado inicial sem depender de script. -->
+      <button type="reset" class="botao botao--secundario">Limpar</button>
+    </form>
+
+    <p class="texto-suave texto-sm mb-4">
+      <strong>12 demandas</strong> encontradas · ordenadas por prioridade
+    </p>
+
+    <!-- ==================================================================
+         TABELA DE DEMANDAS
+         Colunas mínimas da seção 2.2.9: título, tipo, prioridade, status,
+         projeto, responsável, data de criação e prazo de finalização.
+         O título é o link para os detalhes da demanda (2.2.9).
+         =================================================================== -->
+    <div class="tabela-envolucro">
+      <table class="tabela">
+        <caption class="sr-apenas">
+          Demandas cadastradas, ordenadas da prioridade mais urgente para a menos urgente
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Tipo</th>
+            <!-- .th--ordenavel marca as colunas que ordenam a listagem (2.3):
+                 prioridade, status, data de criação e prazo de finalização.
+                 aria-sort informa a leitores de tela qual coluna está ordenando. -->
+            <th scope="col" class="th--ordenavel" aria-sort="descending">
+              Prioridade <span aria-hidden="true">↓</span>
+            </th>
+            <th scope="col" class="th--ordenavel" aria-sort="none">
+              Status <span aria-hidden="true">↕</span>
+            </th>
+            <th scope="col">Projeto</th>
+            <th scope="col">Responsável</th>
+            <th scope="col" class="th--ordenavel" aria-sort="none">
+              Criação <span aria-hidden="true">↕</span>
+            </th>
+            <th scope="col" class="th--ordenavel" aria-sort="none">
+              Prazo <span aria-hidden="true">↕</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- ---------------- Prioridade crítica ---------------- -->
+          <tr>
+            <td><a href="demanda-detalhes.html">Corrigir erro ao exportar histórico em PDF</a></td>
+            <td><span class="badge badge--tipo">Defeito</span></td>
+            <td><span class="badge badge--critica">Crítica</span></td>
+            <td><span class="badge badge--aberta">Aberta</span></td>
+            <td>Portal do Aluno</td>
+            <td>Diego Membro</td>
+            <td><time datetime="2026-08-18">18/08/2026</time></td>
+            <td><time datetime="2026-09-04">04/09/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Sincronizar pedidos em modo offline</a></td>
+            <td><span class="badge badge--tipo">Tarefa</span></td>
+            <td><span class="badge badge--critica">Crítica</span></td>
+            <td><span class="badge badge--andamento">Em andamento</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td>Elisa Membro</td>
+            <td><time datetime="2026-08-11">11/08/2026</time></td>
+            <td><time datetime="2026-09-15">15/09/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Cálculo de comissão ignora desconto aplicado</a></td>
+            <td><span class="badge badge--tipo">Defeito</span></td>
+            <td><span class="badge badge--critica">Crítica</span></td>
+            <td><span class="badge badge--revisao">Em revisão</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td>Elisa Membro</td>
+            <td><time datetime="2026-08-19">19/08/2026</time></td>
+            <td><time datetime="2026-09-02">02/09/2026</time></td>
+          </tr>
+
+          <!-- ---------------- Prioridade alta ---------------- -->
+          <tr>
+            <td><a href="demanda-detalhes.html">Implementar filtro por semestre na tela de notas</a></td>
+            <td><span class="badge badge--tipo">Tarefa</span></td>
+            <td><span class="badge badge--alta">Alta</span></td>
+            <td><span class="badge badge--andamento">Em andamento</span></td>
+            <td>Portal do Aluno</td>
+            <td>Diego Membro</td>
+            <td><time datetime="2026-08-12">12/08/2026</time></td>
+            <td><time datetime="2026-09-10">10/09/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Sessão expira antes do tempo configurado</a></td>
+            <td><span class="badge badge--tipo">Defeito</span></td>
+            <td><span class="badge badge--alta">Alta</span></td>
+            <td><span class="badge badge--aberta">Aberta</span></td>
+            <td>Portal do Aluno</td>
+            <!-- Demanda sem responsável: a atribuição é posterior (2.2.5). -->
+            <td class="texto-suave">Não atribuído</td>
+            <td><time datetime="2026-08-24">24/08/2026</time></td>
+            <td><time datetime="2026-09-08">08/09/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Reduzir tempo de abertura do catálogo</a></td>
+            <td><span class="badge badge--tipo">Melhoria</span></td>
+            <td><span class="badge badge--alta">Alta</span></td>
+            <td><span class="badge badge--andamento">Em andamento</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td>Elisa Membro</td>
+            <td><time datetime="2026-08-07">07/08/2026</time></td>
+            <td><time datetime="2026-09-25">25/09/2026</time></td>
+          </tr>
+
+          <!-- ---------------- Prioridade média ---------------- -->
+          <tr>
+            <td><a href="demanda-detalhes.html">Melhorar contraste das cores do painel</a></td>
+            <td><span class="badge badge--tipo">Melhoria</span></td>
+            <td><span class="badge badge--media">Média</span></td>
+            <td><span class="badge badge--revisao">Em revisão</span></td>
+            <td>Portal do Aluno</td>
+            <td>Diego Membro</td>
+            <td><time datetime="2026-08-05">05/08/2026</time></td>
+            <td><time datetime="2026-09-18">18/09/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Adicionar leitura de código de barras</a></td>
+            <td><span class="badge badge--tipo">Melhoria</span></td>
+            <td><span class="badge badge--media">Média</span></td>
+            <td><span class="badge badge--aberta">Aberta</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td class="texto-suave">Não atribuído</td>
+            <td><time datetime="2026-08-21">21/08/2026</time></td>
+            <td><time datetime="2026-10-09">09/10/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Validar CNPJ do cliente no cadastro do pedido</a></td>
+            <td><span class="badge badge--tipo">Tarefa</span></td>
+            <td><span class="badge badge--media">Média</span></td>
+            <td><span class="badge badge--aberta">Aberta</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td>Elisa Membro</td>
+            <td><time datetime="2026-08-20">20/08/2026</time></td>
+            <td><time datetime="2026-09-30">30/09/2026</time></td>
+          </tr>
+
+          <!-- ---------------- Prioridade baixa ---------------- -->
+          <tr>
+            <td><a href="demanda-detalhes.html">Documentar rotas da API de matrícula</a></td>
+            <td><span class="badge badge--tipo">Documentação</span></td>
+            <td><span class="badge badge--baixa">Baixa</span></td>
+            <td><span class="badge badge--concluida">Concluída</span></td>
+            <td>Portal do Aluno</td>
+            <td>Bruno Líder</td>
+            <td><time datetime="2026-07-30">30/07/2026</time></td>
+            <td><time datetime="2026-08-21">21/08/2026</time></td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Remover tela de avisos legada</a></td>
+            <td><span class="badge badge--tipo">Tarefa</span></td>
+            <td><span class="badge badge--baixa">Baixa</span></td>
+            <!-- Demanda cancelada continua na listagem: o escopo (2.2.8) proíbe
+                 exclusão física de demandas. -->
+            <td><span class="badge badge--cancelada">Cancelada</span></td>
+            <td>Portal do Aluno</td>
+            <td class="texto-suave">Não atribuído</td>
+            <td><time datetime="2026-07-22">22/07/2026</time></td>
+            <!-- O prazo de finalização é opcional (2.2.5). -->
+            <td class="texto-suave">Sem prazo</td>
+          </tr>
+          <tr>
+            <td><a href="demanda-detalhes.html">Escrever manual de uso para a equipe comercial</a></td>
+            <td><span class="badge badge--tipo">Documentação</span></td>
+            <td><span class="badge badge--baixa">Baixa</span></td>
+            <td><span class="badge badge--concluida">Concluída</span></td>
+            <td>Aplicativo de Vendas</td>
+            <td>Carla Líder</td>
+            <td><time datetime="2026-07-24">24/07/2026</time></td>
+            <td><time datetime="2026-08-14">14/08/2026</time></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Estado vazio do padrão visual: quando o filtro não retorna nada, esta
+           mensagem substitui a tabela em vez de deixá-la vazia. Fica com o
+           atributo hidden porque nesta etapa a tabela sempre tem conteúdo; quem
+           integrar os filtros com a API só precisa alternar o hidden entre a
+           <table> e esta <div>. -->
+      <div class="tabela-vazia" hidden>
+        Nenhuma demanda corresponde aos filtros aplicados. Ajuste os critérios ou
+        use o botão <strong>Limpar</strong>.
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>
