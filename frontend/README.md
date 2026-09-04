@@ -31,10 +31,13 @@ troque o cabeçalho de autoria pelo seu nome.
 
 | Arquivo | Tela | Responsável |
 |---|---|---|
-| `index.html` | Login | Gabriel Costa (@GabrieelCostaa) |
-| `dashboard.html` | Dashboard | Gabriel Costa (@GabrieelCostaa) |
-| `demanda-detalhes.html` | Detalhes da Demanda | Gabriel Costa (@GabrieelCostaa) |
-| `demandas.html` | Listagem de Demandas | Henrique Monteiro (@henriquevmonteiro) |
-| `demanda-form.html` | Cadastro/Edição de Demanda | Henrique Monteiro (@henriquevmonteiro) |
+| `demandas.html` | Listagem de Demandas | Henrique Monteiro (@HenriqueVMonteiro) |
+| `demanda-form.html` | Cadastro/Edição de Demanda | Henrique Monteiro (@HenriqueVMonteiro) |
+
+`index.html` (Login), `dashboard.html` (Dashboard) e `demanda-detalhes.html` (Detalhes
+da Demanda) estão em aberto para os três integrantes que entraram no grupo depois da
+Reunião 2 — ver a branch `sem-telas` e as issues #1, #2 e #3. O CSS que essas telas usam
+já existe em `components.css` ("Componentes da tela de Detalhes" e "Componentes do
+Dashboard" em `../docs/PADRAO-VISUAL.md`); falta só o HTML de cada uma.
 
 `_template.html` e os arquivos de `assets/` são artefatos compartilhados do grupo.
