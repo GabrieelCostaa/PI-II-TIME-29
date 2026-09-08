@@ -23,16 +23,22 @@ implementação das regras de negócio.
 
 | Tela | Arquivo | Responsável |
 |---|---|---|
-| Login | `frontend/index.html` | Gabriel Costa (@GabrieelCostaa) |
-| Dashboard | `frontend/dashboard.html` | Gabriel Costa (@GabrieelCostaa) |
-| Detalhes da Demanda | `frontend/demanda-detalhes.html` | Gabriel Costa (@GabrieelCostaa) |
-| Listagem de Demandas | `frontend/demandas.html` | Henrique Monteiro (@henriquevmonteiro) |
-| Cadastro/Edição de Demanda | `frontend/demanda-form.html` | Henrique Monteiro (@henriquevmonteiro) |
+| Login | `frontend/index.html` | A definir — um dos três novos integrantes |
+| Dashboard | `frontend/dashboard.html` | A definir — um dos três novos integrantes |
+| Detalhes da Demanda | `frontend/demanda-detalhes.html` | A definir — um dos três novos integrantes |
+| Listagem de Demandas | `frontend/demandas.html` | Henrique Monteiro (@HenriqueVMonteiro) |
+| Cadastro/Edição de Demanda | `frontend/demanda-form.html` | Henrique Monteiro (@HenriqueVMonteiro) |
 
-> **Pendente:** o grupo tem cinco integrantes e o documento pede **uma tela por
-> integrante**. Assim que os outros três forem adicionados ao repositório, três destas
-> telas devem ser reatribuídas — o item 8 avalia individualmente e não aceita que um
-> integrante desenvolva as telas em nome do grupo.
+> **Atualização:** a professora juntou o grupo com mais três integrantes do primeiro
+> ano do curso. Como o item 8 avalia individualmente e não aceita que alguém desenvolva
+> uma tela em nome do grupo, as três telas que o Gabriel havia feito (Login, Dashboard e
+> Detalhes da Demanda) foram removidas do repositório na branch `sem-telas`, para que os
+> três integrantes novos as construam do zero, cada um a sua — resolvendo a pendência
+> que este documento já registrava antes de o grupo crescer. As issues #1, #2 e #3
+> seguem abertas para autoatribuição. O CSS que essas telas usam continua em
+> `frontend/assets/css/components.css` (seções "Componentes da tela de Detalhes" e
+> "Componentes do Dashboard" de [`../PADRAO-VISUAL.md`](../PADRAO-VISUAL.md)) — falta só
+> o HTML de cada uma.
 
 ## O que cada tela precisa mostrar
 

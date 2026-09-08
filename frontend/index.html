@@ -1,33 +1,73 @@
 <!DOCTYPE html>
 <!-- PI-II-TIME-29 - Projeto Integrador II
      Arquivo: frontend/index.html
-     Autor: Gabriel Costa (@GabrieelCostaa)
-     Descrição: Tela de entrada do sistema. O escopo (seção 2.1) exige que o
-                sistema possua autenticação, e que as funcionalidades disponíveis
-                dependam do perfil de acesso do usuário.
+     Autor: Murilo [Joaquim] (@mu12348])
+     Descrição: Tela de entrada do sistema (Login). O escopo do Documento de
+                Visão, seção 2.1, exige que o sistema possua autenticação e que
+                as funcionalidades disponíveis dependam do perfil do usuário
+                logado.
 
-                É a única tela sem o cabeçalho de navegação: quem ainda não entrou
-                não tem para onde navegar.
+     DECISÃO DE LAYOUT (combinar com o grupo): esta versão inclui o cabeçalho
+     padrão (Reunião 2, item 4) igual às outras telas, por pedido explícito do
+     time. Isso é diferente da primeira versão dessa tela, que não tinha
+     cabeçalho por o usuário ainda não estar autenticado. Como o cabeçalho
+     mostra "Ana Administradora" e o link "Sair", ele só fará sentido de verdade
+     quando existir uma sessão real - por enquanto é só o padrão visual.
 
-     LIMITE DESTA ETAPA (Reunião 2, item 9): não há autenticação real. O
-     comportamento em assets/js/login.js apenas valida o preenchimento e segue
-     para o Dashboard. A verificação de credenciais será
-     POST /api/auth/login (ver docs/API.md).
+     LIMITE DESTA ETAPA: sem JavaScript e sem autenticação real. A validação de
+     preenchimento é feita só pelo navegador, com os atributos "required" e
+     type="email" dos campos abaixo - não existe nenhum script nesta tela. A
+     verificação de credenciais de verdade, e a mensagem de erro dinâmica em
+     caso de e-mail/senha incorretos, ficam para quando o JavaScript e a API
+     forem liberados nas próximas etapas (ver docs/API.md).
 -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar — Demandas TIME 29</title>
+  <!-- Os três arquivos de assets/css/ já existem no repositório (padrão visual
+       do grupo) e não foram alterados por esta tela. -->
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
 </head>
 <body>
 
+  <!-- ==================================================================
+       CABEÇALHO PADRÃO DO GRUPO (Reunião 2, item 4)
+       Copiado exatamente igual ao das outras telas, como manda o
+       frontend/README.md. Nenhum link recebe "menu__link--ativo" aqui porque
+       "Login" não é um destino do menu interno - é a porta de entrada.
+       =================================================================== -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link">Dashboard</a>
+        <a href="demandas.html" class="menu__link">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+        <!-- Link para a tela de Projetos (feita por mim). Se o time ainda não
+             tiver adicionado esse link nas outras telas, avise para
+             sincronizarem. -->
+        <a href="projetos.html" class="menu__link">Projetos</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span>Ana Administradora</span>
+        <a href="index.html" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- container--centralizado (definida em layout.css) centraliza o cartão de
+       login na tela, tanto na vertical quanto na horizontal. -->
   <main class="container container--centralizado">
     <div class="entrada">
 
+      <!-- Nome do sistema, repetido aqui como reforço de identidade visual,
+           mesmo já aparecendo no cabeçalho. -->
       <div class="entrada__marca">
         <p class="entrada__marca-nome">Demandas · TIME 29</p>
         <p class="texto-suave texto-sm">Sistema de Acompanhamento de Demandas</p>
@@ -36,15 +76,17 @@
       <div class="card">
         <h1 class="card__titulo">Entrar</h1>
 
-        <!-- Mensagem de erro. Começa oculta e é preenchida pelo JS - tanto para
-             campo em branco quanto para a recusa que a API devolverá (HTTP 401).
-             role="alert" faz o leitor de tela anunciar assim que ela aparece. -->
-        <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+        <!-- SEM novalidate: como não há JavaScript nesta tela, é o próprio
+             navegador que mostra a mensagem de erro nativa quando o campo
+             obrigatório está vazio ou o e-mail está em formato inválido.
+             Quando o JS for liberado, aqui volta um <p class="alerta
+             alerta--erro"> controlado por script, como nas telas com JS. -->
+        <form id="form-login">
 
-        <!-- novalidate desliga as mensagens do navegador para que o erro apareça
-             no componente .alerta--erro do padrão visual do grupo, e não numa
-             bolha que muda de aparência conforme o navegador. -->
-        <form id="form-login" novalidate>
+          <!-- Campo de e-mail: obrigatório (campo__rotulo--obrigatorio
+               desenha o asterisco). O type="email" já faz o navegador
+               validar o formato sozinho. autocomplete="username" ajuda o
+               gerenciador de senhas do navegador a reconhecer o campo. -->
           <div class="campo">
             <label class="campo__rotulo campo__rotulo--obrigatorio" for="email">E-mail</label>
             <input class="campo__entrada" type="email" id="email" name="email"
@@ -52,12 +94,18 @@
                    autofocus required>
           </div>
 
+          <!-- Campo de senha: mesmo padrão do e-mail, trocando o tipo do input
+               para "password" (esconde os caracteres digitados). -->
           <div class="campo">
             <label class="campo__rotulo campo__rotulo--obrigatorio" for="senha">Senha</label>
             <input class="campo__entrada" type="password" id="senha" name="senha"
                    placeholder="••••••••" autocomplete="current-password" required>
           </div>
 
+          <!-- botao--bloco faz o botão ocupar 100% da largura do formulário.
+               Sem JavaScript, o clique aqui só dispara a validação nativa do
+               navegador; o formulário ainda não envia para lugar nenhum
+               (não há action nem backend nesta etapa). -->
           <button type="submit" class="botao botao--primario botao--bloco">Entrar</button>
         </form>
       </div>
@@ -67,6 +115,5 @@
     </div>
   </main>
 
-  <script src="assets/js/login.js"></script>
 </body>
 </html>
