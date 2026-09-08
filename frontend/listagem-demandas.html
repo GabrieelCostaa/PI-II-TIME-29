@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!--
+    PI-II-TIME-29 - Projeto Integrador II
+    Arquivo: demanda-form.html
+    Autor: Henrique Monteiro
+
+    Tela: Cadastro/Edição de Demanda
+-->
+
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nova Demanda - TIME 29</title>
+
+    <!-- CSS do padrão visual do grupo -->
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+
+<body>
+
+    <!-- Cabeçalho -->
+    <header class="cabecalho">
+
+        <div class="cabecalho__interno">
+
+            <a href="dashboard.html" class="cabecalho__marca">
+                Demandas · TIME 29
+            </a>
+
+            <nav class="menu">
+
+                <a href="dashboard.html" class="menu__link">
+                    Dashboard
+                </a>
+
+                <a href="demandas.html" class="menu__link">
+                    Demandas
+                </a>
+
+                <a href="demanda-form.html" class="menu__link menu__link--ativo">
+                    Nova demanda
+                </a>
+
+            </nav>
+
+            <div class="cabecalho__usuario">
+
+                <span>Ana Administradora</span>
+
+                <a href="index.html" class="menu__link">
+                    Sair
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Conteúdo principal -->
+    <main class="container">
+
+        <!-- Título da página -->
+        <div class="pagina__topo">
+
+            <div>
+
+                <h1>Nova demanda</h1>
+
+                <p class="texto-suave texto-sm">
+                    Cadastre uma nova demanda para o projeto.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Aviso sobre o status -->
+        <div class="alerta alerta--info">
+
+            A demanda será criada com o status
+            <strong>Aberta</strong>.
+
+        </div>
+
+
+        <!-- Formulário -->
+        <form class="card">
+
+
+            <!-- Título -->
+            <div class="campo">
+
+                <label class="campo__rotulo campo__rotulo--obrigatorio"
+                       for="titulo">
+                    Título
+                </label>
+
+                <input
+                    class="campo__entrada"
+                    type="text"
+                    id="titulo"
+                    name="titulo"
+                    placeholder="Digite o título da demanda"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Descrição -->
+            <div class="campo">
+
+                <label class="campo__rotulo"
+                       for="descricao">
+                    Descrição
+                </label>
+
+                <textarea
+                    class="campo__area"
+                    id="descricao"
+                    name="descricao"
+                    placeholder="Digite a descrição da demanda"
+                ></textarea>
+
+            </div>
+
+
+            <!-- Projeto e responsável -->
+            <div class="grade-formulario">
+
+
+                <!-- Projeto -->
+                <div class="campo">
+
+                    <label class="campo__rotulo campo__rotulo--obrigatorio"
+                           for="projeto">
+                        Projeto associado
+                    </label>
+
+                    <select
+                        class="campo__selecao"
+                        id="projeto"
+                        name="projeto"
+                        required
+                    >
+
+                        <option value="">
+                            Selecione o projeto
+                        </option>
+
+                        <option value="portal">
+                            Portal do Aluno
+                        </option>
+
+                        <option value="vendas">
+                            Aplicativo de Vendas
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Responsável -->
+                <div class="campo">
+
+                    <label class="campo__rotulo"
+                           for="responsavel">
+                        Responsável
+                    </label>
+
+                    <select
+                        class="campo__selecao"
+                        id="responsavel"
+                        name="responsavel"
+                    >
+
+                        <option value="">
+                            Sem responsável
+                        </option>
+
+                        <option value="bruno">
+                            Bruno Líder
+                        </option>
+
+                        <option value="carla">
+                            Carla Líder
+                        </option>
+
+                        <option value="diego">
+                            Diego Membro
+                        </option>
+
+                        <option value="elisa">
+                            Elisa Membro
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- Tipo, prioridade e prazo -->
+            <div class="grade-formulario">
+
+
+                <!-- Tipo -->
+                <div class="campo">
+
+                    <label class="campo__rotulo campo__rotulo--obrigatorio"
+                           for="tipo">
+                        Tipo da demanda
+                    </label>
+
+                    <select
+                        class="campo__selecao"
+                        id="tipo"
+                        name="tipo"
+                        required
+                    >
+
+                        <option value="tarefa">
+                            Tarefa
+                        </option>
+
+                        <option value="defeito">
+                            Defeito
+                        </option>
+
+                        <option value="melhoria">
+                            Melhoria
+                        </option>
+
+                        <option value="documentacao">
+                            Documentação
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Prioridade -->
+                <div class="campo">
+
+                    <label class="campo__rotulo campo__rotulo--obrigatorio"
+                           for="prioridade">
+                        Prioridade
+                    </label>
+
+                    <select
+                        class="campo__selecao"
+                        id="prioridade"
+                        name="prioridade"
+                        required
+                    >
+
+                        <option value="baixa">
+                            Baixa
+                        </option>
+
+                        <option value="media" selected>
+                            Média
+                        </option>
+
+                        <option value="alta">
+                            Alta
+                        </option>
+
+                        <option value="critica">
+                            Crítica
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Prazo -->
+                <div class="campo">
+
+                    <label class="campo__rotulo"
+                           for="prazo">
+                        Prazo de finalização
+                    </label>
+
+                    <input
+                        class="campo__entrada"
+                        type="date"
+                        id="prazo"
+                        name="prazo"
+                    >
+
+                    <span class="campo__ajuda">
+                        O prazo pode ser definido agora ou posteriormente.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Botões -->
+            <div class="pagina__topo mt-4">
+
+                <a href="demandas.html"
+                   class="botao botao--secundario">
+                    Cancelar
+                </a>
+
+                <button
+                    type="submit"
+                    class="botao botao--primario"
+                >
+                    Salvar demanda
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</body>
+
+</html>
