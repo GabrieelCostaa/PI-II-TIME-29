@@ -1,21 +1,24 @@
-<!DOCTYPE html>
 <!--
-    PI-II-TIME-29 - Projeto Integrador II
-    Arquivo: demanda-form.html
-    Autor: Henrique Monteiro
+    Autor: Matheus Milanez
 
-    Tela: Cadastro/Edição de Demanda
+    Descrição:
+    Esta página é responsável pelo cadastro de uma nova demanda
+    no sistema. Ela permite informar o título, descrição, projeto,
+    responsável, tipo, prioridade e prazo da demanda.
+
+    A tela foi desenvolvida utilizando HTML e CSS, seguindo o
+    padrão visual definido para o projeto.
 -->
 
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Nova Demanda - TIME 29</title>
+    <title>Nova demanda — Demandas TIME 29</title>
 
-    <!-- CSS do padrão visual do grupo -->
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/components.css">
@@ -23,16 +26,14 @@
 
 <body>
 
-    <!-- Cabeçalho -->
     <header class="cabecalho">
-
         <div class="cabecalho__interno">
 
             <a href="dashboard.html" class="cabecalho__marca">
                 Demandas · TIME 29
             </a>
 
-            <nav class="menu">
+            <nav class="menu" aria-label="Menu principal">
 
                 <a href="dashboard.html" class="menu__link">
                     Dashboard
@@ -49,24 +50,16 @@
             </nav>
 
             <div class="cabecalho__usuario">
-
                 <span>Ana Administradora</span>
-
-                <a href="index.html" class="menu__link">
-                    Sair
-                </a>
-
+                <a href="index.html" class="menu__link">Sair</a>
             </div>
 
         </div>
-
     </header>
 
 
-    <!-- Conteúdo principal -->
     <main class="container">
 
-        <!-- Título da página -->
         <div class="pagina__topo">
 
             <div>
@@ -74,7 +67,7 @@
                 <h1>Nova demanda</h1>
 
                 <p class="texto-suave texto-sm">
-                    Cadastre uma nova demanda para o projeto.
+                    Cadastro de uma nova demanda.
                 </p>
 
             </div>
@@ -82,7 +75,6 @@
         </div>
 
 
-        <!-- Aviso sobre o status -->
         <div class="alerta alerta--info">
 
             A demanda será criada com o status
@@ -91,15 +83,14 @@
         </div>
 
 
-        <!-- Formulário -->
         <form class="card">
 
-
-            <!-- Título -->
             <div class="campo">
 
-                <label class="campo__rotulo campo__rotulo--obrigatorio"
-                       for="titulo">
+                <label
+                    class="campo__rotulo campo__rotulo--obrigatorio"
+                    for="titulo"
+                >
                     Título
                 </label>
 
@@ -115,11 +106,12 @@
             </div>
 
 
-            <!-- Descrição -->
             <div class="campo">
 
-                <label class="campo__rotulo"
-                       for="descricao">
+                <label
+                    class="campo__rotulo"
+                    for="descricao"
+                >
                     Descrição
                 </label>
 
@@ -133,16 +125,15 @@
             </div>
 
 
-            <!-- Projeto e responsável -->
             <div class="grade-formulario">
 
-
-                <!-- Projeto -->
                 <div class="campo">
 
-                    <label class="campo__rotulo campo__rotulo--obrigatorio"
-                           for="projeto">
-                        Projeto associado
+                    <label
+                        class="campo__rotulo campo__rotulo--obrigatorio"
+                        for="projeto"
+                    >
+                        Projeto
                     </label>
 
                     <select
@@ -156,11 +147,11 @@
                             Selecione o projeto
                         </option>
 
-                        <option value="portal">
+                        <option value="1">
                             Portal do Aluno
                         </option>
 
-                        <option value="vendas">
+                        <option value="2">
                             Aplicativo de Vendas
                         </option>
 
@@ -169,11 +160,12 @@
                 </div>
 
 
-                <!-- Responsável -->
                 <div class="campo">
 
-                    <label class="campo__rotulo"
-                           for="responsavel">
+                    <label
+                        class="campo__rotulo"
+                        for="responsavel"
+                    >
                         Responsável
                     </label>
 
@@ -187,20 +179,16 @@
                             Sem responsável
                         </option>
 
-                        <option value="bruno">
+                        <option value="2">
                             Bruno Líder
                         </option>
 
-                        <option value="carla">
+                        <option value="3">
                             Carla Líder
                         </option>
 
-                        <option value="diego">
+                        <option value="4">
                             Diego Membro
-                        </option>
-
-                        <option value="elisa">
-                            Elisa Membro
                         </option>
 
                     </select>
@@ -210,15 +198,14 @@
             </div>
 
 
-            <!-- Tipo, prioridade e prazo -->
             <div class="grade-formulario">
 
-
-                <!-- Tipo -->
                 <div class="campo">
 
-                    <label class="campo__rotulo campo__rotulo--obrigatorio"
-                           for="tipo">
+                    <label
+                        class="campo__rotulo campo__rotulo--obrigatorio"
+                        for="tipo"
+                    >
                         Tipo da demanda
                     </label>
 
@@ -229,19 +216,19 @@
                         required
                     >
 
-                        <option value="tarefa">
+                        <option value="TAREFA">
                             Tarefa
                         </option>
 
-                        <option value="defeito">
+                        <option value="DEFEITO">
                             Defeito
                         </option>
 
-                        <option value="melhoria">
+                        <option value="MELHORIA">
                             Melhoria
                         </option>
 
-                        <option value="documentacao">
+                        <option value="DOCUMENTACAO">
                             Documentação
                         </option>
 
@@ -250,11 +237,12 @@
                 </div>
 
 
-                <!-- Prioridade -->
                 <div class="campo">
 
-                    <label class="campo__rotulo campo__rotulo--obrigatorio"
-                           for="prioridade">
+                    <label
+                        class="campo__rotulo campo__rotulo--obrigatorio"
+                        for="prioridade"
+                    >
                         Prioridade
                     </label>
 
@@ -265,19 +253,19 @@
                         required
                     >
 
-                        <option value="baixa">
+                        <option value="BAIXA">
                             Baixa
                         </option>
 
-                        <option value="media" selected>
+                        <option value="MEDIA" selected>
                             Média
                         </option>
 
-                        <option value="alta">
+                        <option value="ALTA">
                             Alta
                         </option>
 
-                        <option value="critica">
+                        <option value="CRITICA">
                             Crítica
                         </option>
 
@@ -286,11 +274,12 @@
                 </div>
 
 
-                <!-- Prazo -->
                 <div class="campo">
 
-                    <label class="campo__rotulo"
-                           for="prazo">
+                    <label
+                        class="campo__rotulo"
+                        for="prazo"
+                    >
                         Prazo de finalização
                     </label>
 
@@ -301,20 +290,17 @@
                         name="prazo"
                     >
 
-                    <span class="campo__ajuda">
-                        O prazo pode ser definido agora ou posteriormente.
-                    </span>
-
                 </div>
 
             </div>
 
 
-            <!-- Botões -->
             <div class="pagina__topo mt-4">
 
-                <a href="demandas.html"
-                   class="botao botao--secundario">
+                <a
+                    href="demandas.html"
+                    class="botao botao--secundario"
+                >
                     Cancelar
                 </a>
 
