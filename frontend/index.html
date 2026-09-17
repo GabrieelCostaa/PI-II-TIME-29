@@ -76,12 +76,9 @@
       <div class="card">
         <h1 class="card__titulo">Entrar</h1>
 
-        <!-- SEM novalidate: como não há JavaScript nesta tela, é o próprio
-             navegador que mostra a mensagem de erro nativa quando o campo
-             obrigatório está vazio ou o e-mail está em formato inválido.
-             Quando o JS for liberado, aqui volta um <p class="alerta
-             alerta--erro"> controlado por script, como nas telas com JS. -->
-        <form id="form-login">
+                <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+
+        <form id="form-login" novalidate>
 
           <!-- Campo de e-mail: obrigatório (campo__rotulo--obrigatorio
                desenha o asterisco). O type="email" já faz o navegador
@@ -112,8 +109,9 @@
 
       <p class="entrada__rodape">Projeto Integrador II · PUC-Campinas · 2026</p>
 
-    </div>
+        </div>
   </main>
 
+  <script src="assets/js/login.js"></script>
 </body>
 </html>
