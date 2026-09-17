@@ -1,0 +1,230 @@
+<!--
+====================================================================
+PROJETO INTEGRADOR II - SISTEMA DE ACOMPANHAMENTO DE DEMANDAS
+Arquivo: frontend/dashboard.html
+Autor: Matheus Alves Kusuki De Almeida
+Contato/Identificação: 26007007
+Descrição: Tela inicial (Dashboard) do sistema, responsável por apresentar
+           o resumo geral dos indicadores de demandas (Escopo 2.4).
+====================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sistema de Demandas</title>
+  
+  <!-- Estilos visuais do projeto -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- CABEÇALHO PADRÃO DO SISTEMA -->
+  <header class="cabecalho">
+    <div class="cabecalho-conteudo">
+      <h1 class="logo">Acompanhamento de Demandas</h1>
+      <nav class="navegacao">
+        <ul>
+          <li><a href="dashboard.html" class="ativo">Dashboard</a></li>
+          <li><a href="demandas.html">Demandas</a></li>
+          <li><a href="nova-demanda.html">Nova Demanda</a></li>
+        </ul>
+      </nav>
+      <div class="usuario-info">
+        <span>Olá, Usuário</span>
+        <a href="login.html" class="btn-sair">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL DO DASHBOARD -->
+  <main class="conteudo-principal">
+    
+    <section class="secao-titulo">
+      <h2>Dashboard de Indicadores</h2>
+      <p>Visão geral do progresso e status das demandas de desenvolvimento.</p>
+    </section>
+
+    <!-- INDICADORES 1 A 6: VISÃO GERAL POR STATUS -->
+    <section class="secao-indicadores">
+      <h3>Visão Geral por Status</h3>
+      <div class="grade-indicadores">
+        
+        <!-- Total de Demandas -->
+        <article class="indicador">
+          <span class="indicador-titulo">Total de Demandas</span>
+          <strong class="indicador-valor">42</strong>
+        </article>
+
+        <!-- Demandas Abertas -->
+        <article class="indicador indicador--aberta">
+          <span class="indicador-titulo">Abertas</span>
+          <strong class="indicador-valor">10</strong>
+        </article>
+
+        <!-- Demandas em Andamento -->
+        <article class="indicador indicador--andamento">
+          <span class="indicador-titulo">Em Andamento</span>
+          <strong class="indicador-valor">12</strong>
+        </article>
+
+        <!-- Demandas em Revisão -->
+        <article class="indicador indicador--revisao">
+          <span class="indicador-titulo">Em Revisão</span>
+          <strong class="indicador-valor">8</strong>
+        </article>
+
+        <!-- Demandas Concluídas -->
+        <article class="indicador indicador--concluida">
+          <span class="indicador-titulo">Concluídas</span>
+          <strong class="indicador-valor">9</strong>
+        </article>
+
+        <!-- Demandas Canceladas -->
+        <article class="indicador indicador--cancelada">
+          <span class="indicador-titulo">Canceladas</span>
+          <strong class="indicador-valor">3</strong>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- INDICADORES 7 E 8: DISTRIBUIÇÃO POR PRIORIDADE E TIPO -->
+    <section class="secao-distribuicao">
+      <div class="grade-dupla">
+        
+        <!-- Demandas por Prioridade -->
+        <div class="card-agrupador">
+          <h3>Demandas por Prioridade</h3>
+          <div class="grade-indicadores">
+            <article class="indicador indicador--critica">
+              <span class="indicador-titulo">Crítica</span>
+              <strong class="indicador-valor">4</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Alta</span>
+              <strong class="indicador-valor">11</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Média</span>
+              <strong class="indicador-valor">18</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Baixa</span>
+              <strong class="indicador-valor">9</strong>
+            </article>
+          </div>
+        </div>
+
+        <!-- Demandas por Tipo -->
+        <div class="card-agrupador">
+          <h3>Demandas por Tipo</h3>
+          <div class="grade-indicadores">
+            <article class="indicador">
+              <span class="indicador-titulo">Tarefa</span>
+              <strong class="indicador-valor">15</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Defeito</span>
+              <strong class="indicador-valor">12</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Melhoria</span>
+              <strong class="indicador-valor">10</strong>
+            </article>
+            <article class="indicador">
+              <span class="indicador-titulo">Documentação</span>
+              <strong class="indicador-valor">5</strong>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- INDICADOR 9: DEMANDAS CRÍTICAS EM ABERTO -->
+    <section class="secao-tabela">
+      <h3>Demandas Críticas em Aberto</h3>
+      <div class="tabela-envolucro">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Projeto</th>
+              <th>Tipo</th>
+              <th>Responsável</th>
+              <th>Prazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#DEM-001</td>
+              <td>Erro ao processar pagamento via Pix</td>
+              <td>Checkout do E-commerce</td>
+              <td>Defeito</td>
+              <td>Carlos Silva</td>
+              <td>10/09/2026</td>
+            </tr>
+            <tr>
+              <td>#DEM-004</td>
+              <td>Falha de segurança na autenticação de dois fatores</td>
+              <td>Core da Aplicação</td>
+              <td>Defeito</td>
+              <td>Mariana Ramos</td>
+              <td>11/09/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INDICADOR 10: DEMANDAS PRÓXIMAS DO PRAZO DE FINALIZAÇÃO -->
+    <section class="secao-tabela">
+      <h3>Demandas Próximas do Prazo de Finalização</h3>
+      <div class="tabela-envolucro">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Projeto</th>
+              <th>Prioridade</th>
+              <th>Status</th>
+              <th>Prazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#DEM-008</td>
+              <td>Ajuste de leiaute responsivo no menu lateral</td>
+              <td>Portal Interno</td>
+              <td>Média</td>
+              <td>Em andamento</td>
+              <td>09/09/2026</td>
+            </tr>
+            <tr>
+              <td>#DEM-012</td>
+              <td>Atualização do manual de rotas da API REST</td>
+              <td>Documentação Técnica</td>
+              <td>Baixa</td>
+              <td>Em revisão</td>
+              <td>10/09/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ DA PÁGINA -->
+  <footer class="rodape">
+    <p>&copy; 2026 - PI-II-TIME-29. Projeto Integrador II - PUC-Campinas.</p>
+  </footer>
+
+</body>
+</html>
