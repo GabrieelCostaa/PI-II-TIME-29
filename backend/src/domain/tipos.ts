@@ -14,6 +14,16 @@ import type {
   TipoDemanda,
 } from './enums.js';
 
+/**
+ * Quem está fazendo a requisição, como consta no token JWT. É o que os services
+ * recebem para decidir permissões - nunca o objeto Request do Express.
+ */
+export interface UsuarioAutenticado {
+  id: number;
+  nome: string;
+  perfil: PerfilUsuario;
+}
+
 export interface Usuario {
   id: number;
   nome: string;
@@ -29,6 +39,16 @@ export interface Projeto {
   descricao: string | null;
   ativo: boolean;
   criadoEm: string;
+}
+
+/**
+ * Integrante vinculado a um projeto pela tabela projeto_membros. É a lista de
+ * quem pode ser responsável por uma demanda daquele projeto.
+ */
+export interface MembroProjeto {
+  id: number;
+  nome: string;
+  perfil: PerfilUsuario;
 }
 
 /** Demanda - entidade principal do sistema (escopo, seção 2.2). */

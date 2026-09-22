@@ -39,10 +39,13 @@ export class ErroPermissao extends ErroAplicacao {
   }
 }
 
-/** 404 - recurso inexistente. */
+/**
+ * 404 - recurso inexistente. `feminino` ajusta a concordância da mensagem:
+ * "Projeto não encontrado", mas "Demanda não encontrada".
+ */
 export class ErroNaoEncontrado extends ErroAplicacao {
-  constructor(recurso = 'Recurso') {
-    super(`${recurso} não encontrado.`, 404);
+  constructor(recurso = 'Recurso', feminino = false) {
+    super(`${recurso} não ${feminino ? 'encontrada' : 'encontrado'}.`, 404);
   }
 }
 
