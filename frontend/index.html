@@ -14,12 +14,9 @@
      mostra "Ana Administradora" e o link "Sair", ele só fará sentido de verdade
      quando existir uma sessão real - por enquanto é só o padrão visual.
 
-     LIMITE DESTA ETAPA: sem JavaScript e sem autenticação real. A validação de
-     preenchimento é feita só pelo navegador, com os atributos "required" e
-     type="email" dos campos abaixo - não existe nenhum script nesta tela. A
-     verificação de credenciais de verdade, e a mensagem de erro dinâmica em
-     caso de e-mail/senha incorretos, ficam para quando o JavaScript e a API
-     forem liberados nas próximas etapas (ver docs/API.md).
+     Issue #16: o formulário chama POST /auth/login de verdade através de
+     assets/js/api.js + assets/js/login.js. Credenciais de teste em
+     database/seed.sql (qualquer e-mail cadastrado, senha "senha123").
 -->
 <html lang="pt-BR">
 <head>
@@ -112,6 +109,7 @@
         </div>
   </main>
 
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/login.js"></script>
 </body>
 </html>

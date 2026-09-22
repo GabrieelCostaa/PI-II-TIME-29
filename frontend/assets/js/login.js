@@ -1,13 +1,8 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/login.js
  * Autor: Murilo Joaquim (@mu12348)
- * Descrição: Validações em JavaScript da tela de Login (Reunião 3, item 2.1).
- *
- *            Este arquivo só roda no navegador da pessoa e não depende de
- *            nenhum servidor: ele não faz nenhuma chamada de rede. Por isso,
- *            funciona independente do backend em Node.js já existir ou não -
- *            a parte que um dia vai chamar a API está comentada no final
- *            deste arquivo, esperando a etapa em que ela for liberada.
+ * Descrição: Validações e envio da tela de Login (Reunião 3, item 2.1, e
+ *            integração com a API - issue #16).
  *
  *            Validações aplicadas (Reunião 3, seção 2.1), e por quê cada uma
  *            faz sentido nesta tela específica:
@@ -22,6 +17,12 @@
  *                papel do login. Então a única regra aplicada é um tamanho
  *                mínimo (6 caracteres), só para recusar entradas claramente
  *                incompletas antes mesmo de gastar uma tentativa de login.
+ *
+ *            Depois das validações locais passarem, chama POST /auth/login de
+ *            verdade através de assets/js/api.js (issue #16, precisa vir
+ *            carregado antes deste script no HTML) e trata o 401 devolvido
+ *            pelo backend - "E-mail ou senha inválidos" - no mesmo componente
+ *            .alerta--erro usado pelas validações locais.
  */
 
 (function () {
@@ -87,11 +88,25 @@
       return;
     }
 
-    /* Quando a API existir, troca a linha abaixo por uma chamada real
-       (api.post('/auth/login', ...)), ver comentário completo em versões
-       anteriores deste arquivo / docs/API.md. Por enquanto, qualquer
-       preenchimento que passe nas validações acima entra. */
-    window.location.href = 'dashboard.html';
+    // 4) Credenciais de verdade contra a API (issue #16). O botão fica
+    // desabilitado durante a requisição para não deixar a pessoa clicar
+    // "Entrar" várias vezes enquanto a primeira chamada ainda não voltou.
+    var botao = formulario.querySelector('button[type="submit"]');
+    botao.disabled = true;
+
+    api
+      .post('/auth/login', { email: email, senha: senha })
+      .then(function (resposta) {
+        salvarSessao(resposta.token, resposta.usuario);
+        window.location.href = 'dashboard.html';
+      })
+      .catch(function (erro) {
+        // api.js já traduz o 401 do backend na mensagem do próprio erro
+        // ("E-mail ou senha inválidos.") - só precisa exibir no componente
+        // .alerta--erro do padrão visual.
+        mostrarErro(erro.message);
+        botao.disabled = false;
+      });
   });
 
   [campoEmail, campoSenha].forEach(function (campo) {

@@ -5,8 +5,8 @@
  *            URL base da API, o envio do token de autenticação e o tratamento
  *            das mensagens de erro devolvidas pelo backend.
  *
- *            Ainda NÃO é usado na Reunião 2 - esta etapa não exige integração
- *            com backend. Fica pronto para as etapas seguintes.
+ *            Issue #16: em uso de verdade a partir da integração das telas com
+ *            a API (Login, Dashboard, Listagem).
  */
 
 const API_BASE = 'http://localhost:3000/api';
@@ -49,8 +49,14 @@ async function requisitar(caminho, opcoes = {}) {
     },
   });
 
-  // Token expirado ou inválido: volta para o login em vez de mostrar erro.
-  if (resposta.status === 401) {
+  // Token expirado/inválido: só faz sentido encerrar a sessão se HAVIA um
+  // token sendo enviado - aí sim a pessoa estava autenticada e deixou de
+  // estar. Sem token, o 401 é uma falha de autenticação comum (e-mail/senha
+  // errados em POST /auth/login, ou uma rota protegida acessada sem estar
+  // logado) - encerrarSessao() e o redirecionamento fariam a página recarregar
+  // antes de quem chamou conseguir mostrar a mensagem real do backend
+  // ("E-mail ou senha inválidos.") na tela.
+  if (resposta.status === 401 && token) {
     encerrarSessao();
     throw new Error('Sessão expirada. Faça login novamente.');
   }
