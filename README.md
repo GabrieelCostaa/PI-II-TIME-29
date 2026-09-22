@@ -80,6 +80,19 @@ Verifique com: `curl http://localhost:3000/api/health` → `{"api":"ok","banco":
 > `docker compose down -v && docker compose up -d`. Uma versão anterior do seed gravava
 > os acentos corrompidos ("Bruno LÃ­der") — o erro estava na carga, não na API.
 
+### 3.1. Rodar os testes da API
+
+Com o banco do passo 2 em execução:
+
+```bash
+cd backend
+npm test
+```
+
+Os testes sobem a API de verdade contra um banco **separado**, `pi2_time29_teste`,
+recriado do zero a partir de `schema.sql` e `seed.sql` a cada execução — eles nunca
+mexem nos dados do banco de desenvolvimento.
+
 ### 4. Abrir o frontend
 
 O frontend é estático, sem build. Abra os arquivos de `frontend/` direto no navegador,
