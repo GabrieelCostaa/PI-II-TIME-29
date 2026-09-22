@@ -145,18 +145,55 @@ Perfis: Administrador, Líder.
 }
 ```
 
-O status **não** é aceito no corpo: toda demanda nasce `ABERTA` (2.2.3).
-`responsavelId` pode ser `null` (2.2.5). Se `prazoFinalizacao` cair em feriado
-nacional, a requisição falha com **400**.
+O status **não** é aceito no corpo: toda demanda nasce `ABERTA` (2.2.3) — enviá-lo
+responde **400**. `prioridade` é opcional (padrão `MEDIA`). `responsavelId` pode ser
+`null` (2.2.5); se informado, precisa ser **integrante do projeto** (ver
+`GET /projetos/:id/membros`), senão **400**. Se `prazoFinalizacao` cair em feriado
+nacional, a requisição falha com **400** e a mensagem cita o feriado.
 
-**201** — a demanda criada. Um registro `CRIACAO` é gravado no histórico.
+O Líder só cria demandas nos projetos aos quais está vinculado: outro projeto responde
+**404**.
+
+**201** — a demanda criada, com o cabeçalho `Location: /api/demandas/:id`. Um registro
+`CRIACAO` é gravado no histórico.
 
 ### `GET /demandas/:id`
-Detalhes completos da demanda.
+Detalhes completos da demanda, com os nomes já resolvidos:
+
+```json
+{
+  "id": 1,
+  "projetoId": 1,
+  "projetoNome": "Portal do Aluno",
+  "titulo": "Corrigir erro ao exportar histórico em PDF",
+  "descricao": "O botão de exportar retorna erro 500 ...",
+  "tipo": "DEFEITO",
+  "prioridade": "CRITICA",
+  "status": "ABERTA",
+  "responsavelId": 4,
+  "responsavelNome": "Diego Membro",
+  "criadoPorId": 2,
+  "criadoPorNome": "Bruno Líder",
+  "prazoFinalizacao": "2026-09-04",
+  "criadoEm": "2026-08-20 09:14:00",
+  "atualizadoEm": "2026-08-24 16:05:00"
+}
+```
+
+Demanda de um projeto que o usuário não enxerga responde **404**, igual a uma
+inexistente.
 
 ### `PUT /demandas/:id`
-Edita título, descrição, tipo e prazo. Perfis: Administrador, Líder.
-Cada campo alterado gera um registro no histórico.
+Edita **título, descrição, tipo e prazo**. Perfis: Administrador, Líder. Campos
+ausentes não mudam; `null` apaga a descrição ou o prazo. Cada campo que realmente mudar
+gera um registro no histórico — reenviar o valor atual não grava nada.
+
+O prazo só é conferido na API de feriados **se mudar**: corrigir o título não pode
+falhar porque a BrasilAPI está fora do ar.
+
+`status`, `prioridade` e `responsavelId` têm rota própria e são recusados aqui com
+**400**, indicando a rota certa. `projetoId` também é recusado: uma demanda não muda de
+projeto.
 
 ### `PATCH /demandas/:id/status`
 
@@ -168,16 +205,25 @@ Valida a transição em `domain/transicoes.ts` **e** a permissão do perfil. O M
 Equipe só executa `ABERTA → EM_ANDAMENTO` e `EM_ANDAMENTO → EM_REVISAO`, e apenas em
 demanda atribuída a ele.
 
-**409** quando a transição não existe:
+**409** quando a transição não existe (inclusive para o status atual):
 ```json
 { "erro": "A demanda precisa passar por Em revisão antes de ser concluída." }
 ```
+
+**403** quando a transição existe, mas o perfil não pode executá-la:
+```json
+{ "erro": "Membro da Equipe não pode mover a demanda de Em revisão para Concluída." }
+```
+
+`"status": "CANCELADA"` também é aceito e tem o mesmo efeito de `POST /cancelar`.
 
 ### `PATCH /demandas/:id/responsavel`
 ```json
 { "responsavelId": 4 }
 ```
-Perfis: Administrador, Líder. `null` remove o responsável.
+Perfis: Administrador, Líder. `null` remove o responsável. O novo responsável precisa ser
+integrante do projeto da demanda (**400**). O histórico guarda o **nome** de quem saiu e
+de quem entrou.
 
 ### `PATCH /demandas/:id/prioridade`
 ```json
@@ -190,6 +236,11 @@ Perfis: Administrador, Líder. Muda o status para `CANCELADA` e grava um registr
 `CANCELAMENTO` no histórico. **409** se a demanda já estiver concluída.
 
 Substitui o que em outros sistemas seria um `DELETE`.
+
+### Demandas encerradas
+
+Demandas **concluídas** ou **canceladas** são somente leitura: editar, trocar prioridade
+ou responsável responde **409**. Elas continuam aceitando comentários.
 
 ---
 

@@ -85,6 +85,28 @@ função de exclusão nos repositórios, e `api.js` no frontend não expõe `api
 Cancelar é uma transição de status como qualquer outra — e fica registrada no
 histórico.
 
+### Concorrência: a linha da demanda é travada durante a alteração
+
+Toda alteração lê a demanda com `SELECT ... FOR UPDATE OF d`
+([`demandaRepository.travarParaAlteracao`](../backend/src/repositories/demandaRepository.ts))
+e só então confere a regra. Sem a trava, duas pessoas mudando o status ao mesmo tempo
+poderiam ambas ler *Em revisão*, ambas passar pela máquina de estados e gravar
+transições incompatíveis. Com ela, a segunda espera a primeira terminar e já confere a
+regra contra o status novo.
+
+Pela mesma razão, a consulta à API de feriados acontece **antes** de abrir a transação:
+esperar a rede com uma transação aberta seguraria a trava e uma conexão do banco sem
+necessidade.
+
+### Horários sempre no fuso de Brasília
+
+O MySQL do Docker roda em UTC. A API fixa o fuso de cada conexão
+(`DB_TIMEZONE`, padrão `-03:00`, em
+[`config/database.ts`](../backend/src/config/database.ts)), e o `seed.sql` faz o mesmo.
+Sem isso, um comentário feito às 11h em Campinas seria gravado como 14h — e a data e o
+horário do comentário são exigência do escopo (2.2.6). Fixar o fuso na aplicação, e não
+no servidor, faz o sistema se comportar igual em qualquer MySQL.
+
 ## API externa de feriados
 
 [`integrations/feriadosApi.ts`](../backend/src/integrations/feriadosApi.ts) consulta a
