@@ -52,7 +52,9 @@ Confirma que a API subiu e que o MySQL responde. Sem autenticação.
 }
 ```
 
-**401** — e-mail ou senha inválidos.
+**401** — e-mail ou senha inválidos. A mensagem é a mesma para e-mail inexistente,
+senha errada e usuário inativo, para não revelar quais e-mails estão cadastrados.
+O e-mail não diferencia maiúsculas de minúsculas.
 
 ---
 
@@ -63,9 +65,25 @@ Cadastrados previamente no banco (escopo 2.1), por isso só há leitura.
 ### `GET /projetos`
 Administrador recebe todos; Líder e Membro, apenas os projetos aos quais estão vinculados.
 
+### `GET /projetos/:id/membros`
+Integrantes vinculados ao projeto — os únicos que podem ser **responsáveis** por uma
+demanda dele. Alimenta o seletor de responsável da tela de cadastro, que recarrega a
+lista a cada troca de projeto.
+
+```json
+[
+  { "id": 2, "nome": "Bruno Líder", "perfil": "LIDER_PROJETO" },
+  { "id": 4, "nome": "Diego Membro", "perfil": "MEMBRO_EQUIPE" }
+]
+```
+
+Qualquer perfil pode consultar, desde que enxergue o projeto. Projeto de outra equipe
+responde **404**, igual a um projeto inexistente — responder 403 revelaria que ele existe.
+
 ### `GET /usuarios`
-Apenas Administrador (`VISUALIZAR_TODOS_USUARIOS`). Usado para preencher o seletor de
-responsável.
+Apenas Administrador (`VISUALIZAR_TODOS_USUARIOS`, escopo 2.1.1). O hash da senha
+nunca é devolvido. Para escolher o responsável de uma demanda, use
+`GET /projetos/:id/membros`, que também atende o Líder de Projeto.
 
 ---
 
