@@ -10,6 +10,7 @@
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
 import authRoutes from './authRoutes.js';
+import demandaRoutes from './demandaRoutes.js';
 import projetoRoutes from './projetoRoutes.js';
 import usuarioRoutes from './usuarioRoutes.js';
 
@@ -32,9 +33,12 @@ rotas.use('/auth', authRoutes);           // POST /auth/login
 rotas.use('/projetos', projetoRoutes);    // GET  /projetos, GET /projetos/:id/membros
 rotas.use('/usuarios', usuarioRoutes);    // GET  /usuarios (só Administrador)
 
+// Gerenciamento de demandas com máquina de estados - card #12
+rotas.use('/demandas', demandaRoutes);    // cadastrar, detalhar, editar, status, responsável,
+                                          // prioridade e cancelar
+
 // Rotas a implementar - ver docs/API.md e os cards no GitHub Projects:
 //
-//   rotas.use('/demandas',  demandaRoutes);    // CRUD + status/responsável/prioridade/cancelar
 //   rotas.use('/dashboard', dashboardRoutes);  // GET  /dashboard/resumo
 //   rotas.use('/feriados',  feriadoRoutes);    // GET  /feriados/verificar?data=
 //
