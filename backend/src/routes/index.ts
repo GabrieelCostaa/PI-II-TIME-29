@@ -9,6 +9,9 @@
 
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
+import authRoutes from './authRoutes.js';
+import projetoRoutes from './projetoRoutes.js';
+import usuarioRoutes from './usuarioRoutes.js';
 
 const rotas = Router();
 
@@ -24,11 +27,13 @@ rotas.get('/health', async (_req, res) => {
   });
 });
 
+// Autenticação e permissões por perfil - card #11
+rotas.use('/auth', authRoutes);           // POST /auth/login
+rotas.use('/projetos', projetoRoutes);    // GET  /projetos, GET /projetos/:id/membros
+rotas.use('/usuarios', usuarioRoutes);    // GET  /usuarios (só Administrador)
+
 // Rotas a implementar - ver docs/API.md e os cards no GitHub Projects:
 //
-//   rotas.use('/auth',      authRoutes);       // POST /auth/login
-//   rotas.use('/projetos',  projetoRoutes);    // GET  /projetos
-//   rotas.use('/usuarios',  usuarioRoutes);    // GET  /usuarios
 //   rotas.use('/demandas',  demandaRoutes);    // CRUD + status/responsável/prioridade/cancelar
 //   rotas.use('/dashboard', dashboardRoutes);  // GET  /dashboard/resumo
 //   rotas.use('/feriados',  feriadoRoutes);    // GET  /feriados/verificar?data=
