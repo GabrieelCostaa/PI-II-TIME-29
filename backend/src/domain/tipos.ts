@@ -67,10 +67,37 @@ export interface Demanda {
   atualizadoEm: string;
 }
 
-/** Demanda com os nomes resolvidos, formato usado na listagem (2.2.9). */
+/** Demanda com os nomes resolvidos, formato usado na listagem (2.2.9) e nos detalhes. */
 export interface DemandaDetalhada extends Demanda {
   projetoNome: string;
   responsavelNome: string | null;
+  criadoPorNome: string;
+}
+
+/**
+ * Dados para cadastrar uma demanda (escopo 2.2.5). Não há campo de status: toda
+ * demanda nasce ABERTA (2.2.3), e quem cria é o usuário autenticado.
+ */
+export interface NovaDemanda {
+  projetoId: number;
+  titulo: string;
+  descricao: string | null;
+  tipo: TipoDemanda;
+  prioridade: Prioridade;
+  responsavelId: number | null;
+  prazoFinalizacao: string | null;
+}
+
+/**
+ * Campos que a edição (PUT) pode alterar. Ausente = não muda; `null` apaga o valor.
+ * Status, prioridade e responsável têm rotas próprias, porque cada um tem regra e
+ * permissão próprias no escopo.
+ */
+export interface EdicaoDemanda {
+  titulo?: string;
+  descricao?: string | null;
+  tipo?: TipoDemanda;
+  prazoFinalizacao?: string | null;
 }
 
 export interface Comentario {
@@ -80,6 +107,13 @@ export interface Comentario {
   usuarioNome: string;
   texto: string;
   criadoEm: string;
+}
+
+/** Um registro a gravar no histórico - o autor e a data são preenchidos na gravação. */
+export interface NovoRegistroHistorico {
+  campo: CampoHistorico;
+  valorAnterior: string | null;
+  valorNovo: string | null;
 }
 
 export interface RegistroHistorico {
