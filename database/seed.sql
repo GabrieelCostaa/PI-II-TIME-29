@@ -14,6 +14,12 @@
 -- ("Líder" vira "LÃ­der"), porque lê os bytes UTF-8 do arquivo como se fossem latin1.
 SET NAMES utf8mb4;
 
+-- Mesmo fuso que a API usa (DB_TIMEZONE, em backend/src/config/database.ts). As
+-- datas de criação desta carga vêm de DEFAULT CURRENT_TIMESTAMP; se o seed fosse
+-- gravado em UTC e a API em Brasília, os registros do seed pareceriam 3 horas mais
+-- novos que os criados pela API, e o histórico sairia fora de ordem.
+SET time_zone = '-03:00';
+
 USE pi2_time29;
 
 -- ---------------------------------------------------------------------------

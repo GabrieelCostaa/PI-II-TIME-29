@@ -21,6 +21,20 @@ export const pool = mysql.createPool({
   dateStrings: true,
 });
 
+/*
+ * Fixa o fuso de cada conexão aberta pelo pool. O MySQL do Docker roda em UTC:
+ * sem isto, um comentário feito às 11:16 em Campinas seria gravado como 14:16 - e
+ * a data e o horário do comentário são exigência do escopo (2.2.6). Fixar o fuso
+ * aqui, e não no servidor, faz o sistema se comportar igual em qualquer MySQL,
+ * seja o do Docker, seja um instalado localmente.
+ *
+ * O comando entra na fila da conexão antes de qualquer consulta da aplicação,
+ * então nenhuma leitura ou gravação acontece com o fuso errado.
+ */
+pool.pool.on('connection', (conexao) => {
+  conexao.query('SET time_zone = ?', [env.banco.fuso]);
+});
+
 /**
  * Executa uma função dentro de uma transação, com commit automático em caso de
  * sucesso e rollback em caso de erro.

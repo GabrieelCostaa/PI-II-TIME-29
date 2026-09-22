@@ -30,6 +30,9 @@ export const env = {
     usuario: obrigatoria('DB_USER'),
     senha: obrigatoria('DB_PASSWORD'),
     nome: obrigatoria('DB_NAME'),
+    // Fuso em que o MySQL registra CURRENT_TIMESTAMP. Padrão: Brasília (UTC-3,
+    // sem horário de verão desde 2019).
+    fuso: opcional('DB_TIMEZONE', '-03:00'),
   },
   jwt: {
     segredo: obrigatoria('JWT_SECRET'),
