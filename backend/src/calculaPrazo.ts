@@ -6,18 +6,27 @@
  */
 
 export function adicionarDiasUteis(dataInicio: string, diasUteis: number): string {
-  // Converte a string de data garantindo o formato ISO (YYYY-MM-DD)
-  const partes: string[] = dataInicio.split('-');
-  const ano: number = parseInt(partes[0], 10);
-  const mes: number = parseInt(partes[1], 10) - 1;
-  const dia: number = parseInt(partes[2], 10);
+  if (!dataInicio) {
+    return '';
+  }
 
-  const data: Date = new Date(ano, mes, dia);
-  let diasAdicionados: number = 0;
+  const partes = dataInicio.split('-');
+  
+  // Garantia de tipagem para o modo estrito do TypeScript (evita TS2345)
+  const anoStr = partes[0] ?? '2026';
+  const mesStr = partes[1] ?? '01';
+  const diaStr = partes[2] ?? '01';
+
+  const ano = parseInt(anoStr, 10);
+  const mes = parseInt(mesStr, 10) - 1;
+  const dia = parseInt(diaStr, 10);
+
+  const data = new Date(ano, mes, dia);
+  let diasAdicionados = 0;
 
   while (diasAdicionados < diasUteis) {
     data.setDate(data.getDate() + 1);
-    const diaDaSemana: number = data.getDay();
+    const diaDaSemana = data.getDay();
 
     // 0 = Domingo, 6 = Sábado
     if (diaDaSemana !== 0 && diaDaSemana !== 6) {
@@ -25,9 +34,9 @@ export function adicionarDiasUteis(dataInicio: string, diasUteis: number): strin
     }
   }
 
-  const anoFinal: string = data.getFullYear().toString();
-  const mesFinal: string = String(data.getMonth() + 1).padStart(2, '0');
-  const diaFinal: string = String(data.getDate()).padStart(2, '0');
+  const anoFinal = data.getFullYear().toString();
+  const mesFinal = String(data.getMonth() + 1).padStart(2, '0');
+  const diaFinal = String(data.getDate()).padStart(2, '0');
 
   return `${anoFinal}-${mesFinal}-${diaFinal}`;
 }
