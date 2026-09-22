@@ -127,6 +127,15 @@ export interface RegistroHistorico {
   criadoEm: string;
 }
 
+/**
+ * Registro do histórico acompanhado da frase pronta para exibição, no formato do
+ * exemplo do escopo (2.2.7): "João alterou o status da demanda de Aberta para Em
+ * andamento." A frase é montada em domain/historico.ts.
+ */
+export interface RegistroHistoricoDescrito extends RegistroHistorico {
+  descricao: string;
+}
+
 /** Critérios de filtro, busca e ordenação da listagem (escopo, seção 2.3). */
 export interface FiltrosDemanda {
   status?: StatusDemanda;
