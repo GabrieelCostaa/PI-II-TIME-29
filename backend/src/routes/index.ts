@@ -9,6 +9,7 @@
 
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
+import { listarDemandas, obterResumoDashboard } from '../controllers/dashboardController';
 
 const rotas = Router();
 
@@ -24,14 +25,16 @@ rotas.get('/health', async (_req, res) => {
   });
 });
 
+// Rotas da Issue #15 (Listagem de demandas e Resumo do Dashboard)
+rotas.get('/demandas', listarDemandas);
+rotas.get('/dashboard/resumo', obterResumoDashboard);
+
 // Rotas a implementar - ver docs/API.md e os cards no GitHub Projects:
 //
-//   rotas.use('/auth',      authRoutes);       // POST /auth/login
-//   rotas.use('/projetos',  projetoRoutes);    // GET  /projetos
-//   rotas.use('/usuarios',  usuarioRoutes);    // GET  /usuarios
-//   rotas.use('/demandas',  demandaRoutes);    // CRUD + status/responsável/prioridade/cancelar
-//   rotas.use('/dashboard', dashboardRoutes);  // GET  /dashboard/resumo
-//   rotas.use('/feriados',  feriadoRoutes);    // GET  /feriados/verificar?data=
+//   rotas.use('/auth',      authRoutes);        // POST /auth/login
+//   rotas.use('/projetos',  projetoRoutes);     // GET  /projetos
+//   rotas.use('/usuarios',  usuarioRoutes);     // GET  /usuarios
+//   rotas.use('/feriados',  feriadoRoutes);     // GET  /feriados/verificar?data=
 //
 // Atenção: NÃO existe rota DELETE em nenhum módulo. O escopo (2.2.8) proíbe a
 // exclusão física de demandas - "cancelar" é uma mudança de status.
