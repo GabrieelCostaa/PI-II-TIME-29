@@ -10,7 +10,9 @@
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
 import authRoutes from './authRoutes.js';
+import comentarioRoutes from './comentarioRoutes.js';
 import demandaRoutes from './demandaRoutes.js';
+import historicoRoutes from './historicoRoutes.js';
 import projetoRoutes from './projetoRoutes.js';
 import usuarioRoutes from './usuarioRoutes.js';
 
@@ -32,6 +34,11 @@ rotas.get('/health', async (_req, res) => {
 rotas.use('/auth', authRoutes);           // POST /auth/login
 rotas.use('/projetos', projetoRoutes);    // GET  /projetos, GET /projetos/:id/membros
 rotas.use('/usuarios', usuarioRoutes);    // GET  /usuarios (só Administrador)
+
+// Comentários e histórico de alterações - card #13. Montados ANTES de
+// /demandas para que a requisição não passe duas vezes pelo middleware autenticar.
+rotas.use('/demandas/:id/comentarios', comentarioRoutes);  // GET e POST
+rotas.use('/demandas/:id/historico', historicoRoutes);     // só GET
 
 // Gerenciamento de demandas com máquina de estados - card #12
 rotas.use('/demandas', demandaRoutes);    // cadastrar, detalhar, editar, status, responsável,
