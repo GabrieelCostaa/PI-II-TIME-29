@@ -7,9 +7,9 @@
 
 import axios from 'axios';
 
-export async function ehFeriado(data) {
+export async function ehFeriado(data: string) {
   try {
-    // Pega o ano da data 
+    // Pega o ano da data (exemplo: "2026")
     const ano = data.split('-')[0];
 
     // Busca a lista de feriados do ano na API
@@ -17,7 +17,7 @@ export async function ehFeriado(data) {
     const feriados = resposta.data;
 
     // Verifica se a data está na lista de feriados
-    const achou = feriados.find(f => f.date === data);
+    const achou = feriados.find((f: any) => f.date === data);
 
     if (achou) {
       return true; // É feriado
