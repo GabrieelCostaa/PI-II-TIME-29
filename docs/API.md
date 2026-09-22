@@ -246,7 +246,12 @@ ou responsável responde **409**. Elas continuam aceitando comentários.
 
 ## Comentários (2.2.6)
 
+Todo comentário é vinculado a uma demanda e a um usuário, e guarda a data e o horário
+em que foi registrado — preenchidos pelo banco, no fuso de Brasília, nunca pelo cliente.
+
 ### `GET /demandas/:id/comentarios`
+Em ordem cronológica, como uma conversa: o mais antigo primeiro.
+
 ```json
 [
   {
@@ -263,32 +268,54 @@ ou responsável responde **409**. Elas continuam aceitando comentários.
 ```json
 { "texto": "Correção enviada para revisão." }
 ```
-Todos os perfis podem comentar. Data e hora são registradas automaticamente.
-Comentários não podem ser editados nem excluídos.
+**201** — o comentário criado, no mesmo formato da listagem. Texto obrigatório, até
+2000 caracteres.
+
+Todos os perfis podem comentar, inclusive o Membro em demanda que não está atribuída a
+ele — desde que a demanda seja de um projeto que ele enxerga (outro projeto: **404**).
+Demandas concluídas e canceladas também aceitam comentários: registrar por que a demanda
+foi encerrada é um dos usos previstos no escopo. Comentários não podem ser editados nem
+excluídos.
 
 ---
 
 ## Histórico (2.2.7)
 
 ### `GET /demandas/:id/historico`
-Ordem cronológica decrescente. Somente leitura — não há rota de escrita ou remoção;
-os registros são gravados pelos services, na mesma transação da alteração.
+Do mais recente ao mais antigo. Somente leitura — não há rota de escrita, edição ou
+remoção: os registros são gravados pelo `demandaService`, na mesma transação de cada
+alteração, e continuam lá mesmo depois do cancelamento.
 
 ```json
 [
   {
     "id": 12,
+    "demandaId": 1,
+    "usuarioId": 2,
     "usuarioNome": "Bruno Líder",
     "campo": "PRIORIDADE",
     "valorAnterior": "ALTA",
     "valorNovo": "CRITICA",
-    "criadoEm": "2026-08-24 16:05:00"
+    "criadoEm": "2026-08-24 16:05:00",
+    "descricao": "Bruno Líder alterou a prioridade da demanda de Alta para Crítica."
   }
 ]
 ```
 
-O frontend monta a frase a partir desses campos: *"Bruno Líder alterou a prioridade da
-demanda de Alta para Crítica."*
+`descricao` já vem pronta, no formato do exemplo do escopo (2.2.7) — a tela só a exibe.
+A frase é montada em `domain/historico.ts`, para que a mesma alteração seja descrita
+sempre do mesmo jeito. Os campos brutos continuam na resposta para quem quiser
+formatar de outra forma.
+
+| `campo` | `valorAnterior` / `valorNovo` |
+|---|---|
+| `CRIACAO` | `null` / `ABERTA` |
+| `STATUS`, `PRIORIDADE`, `TIPO` | chaves dos enums (`EM_ANDAMENTO`, `CRITICA`...) |
+| `CANCELAMENTO` | status em que estava / `CANCELADA` |
+| `RESPONSAVEL` | **nomes** de quem saiu e de quem entrou (`null` = sem responsável) |
+| `PRAZO_FINALIZACAO` | datas `AAAA-MM-DD` (`null` = sem prazo) |
+| `TITULO` | textos completos |
+| `DESCRICAO` | até 255 caracteres, cortados com reticências |
 
 ---
 
