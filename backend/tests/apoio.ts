@@ -17,7 +17,7 @@
 
 import { readFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
 
@@ -81,9 +81,44 @@ export async function consultarBancoDeTeste<T = mysql.RowDataPacket[]>(
   }
 }
 
+/**
+ * Feriados nacionais de 2026 no formato da BrasilAPI. Nos testes a API externa é
+ * simulada: o resultado não pode depender da internet nem da disponibilidade de
+ * um serviço de terceiros. A integração com a BrasilAPI real é conferida à mão.
+ */
+const FERIADOS_2026 = [
+  { date: '2026-09-07', name: 'Independência do Brasil', type: 'national' },
+  { date: '2026-10-12', name: 'Nossa Senhora Aparecida', type: 'national' },
+  { date: '2026-11-02', name: 'Finados', type: 'national' },
+  { date: '2026-11-15', name: 'Proclamação da República', type: 'national' },
+  { date: '2026-11-20', name: 'Dia Nacional de Zumbi e da Consciência Negra', type: 'national' },
+  { date: '2026-12-25', name: 'Natal', type: 'national' },
+];
+
+/** Ano em que a API simulada responde erro - para testar a API fora do ar. */
+export const ANO_COM_API_FORA_DO_AR = 2030;
+
 export interface ApiDeTeste {
   url: string;
+  /** Quantas vezes cada ano foi consultado na API de feriados simulada. */
+  consultasDeFeriados: Map<string, number>;
   encerrar: () => Promise<void>;
+}
+
+async function iniciarBrasilApiSimulada(consultas: Map<string, number>): Promise<Server> {
+  const servidor = createServer((req, res) => {
+    const ano = (req.url ?? '').split('/').pop() ?? '';
+    consultas.set(ano, (consultas.get(ano) ?? 0) + 1);
+
+    if (ano === String(ANO_COM_API_FORA_DO_AR)) {
+      res.writeHead(503).end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(ano === '2026' ? FERIADOS_2026 : []));
+  });
+  await new Promise<void>((resolver) => servidor.listen(0, '127.0.0.1', () => resolver()));
+  return servidor;
 }
 
 /**
@@ -94,6 +129,10 @@ export interface ApiDeTeste {
  * importação é dinâmica, e não um `import` no topo do arquivo.
  */
 export async function iniciarApi(variaveisExtras: Record<string, string> = {}): Promise<ApiDeTeste> {
+  const consultasDeFeriados = new Map<string, number>();
+  const brasilApi = await iniciarBrasilApiSimulada(consultasDeFeriados);
+  const portaBrasilApi = (brasilApi.address() as AddressInfo).port;
+
   Object.assign(process.env, {
     DB_HOST: conexaoRoot.host,
     DB_PORT: String(conexaoRoot.port),
@@ -102,6 +141,8 @@ export async function iniciarApi(variaveisExtras: Record<string, string> = {}): 
     DB_NAME: BANCO_DE_TESTE,
     JWT_SECRET: SEGREDO_JWT_TESTE,
     JWT_EXPIRES_IN: '1h',
+    DB_TIMEZONE: '-03:00',
+    FERIADOS_API_URL: `http://127.0.0.1:${portaBrasilApi}`,
     ...variaveisExtras,
   });
 
@@ -115,8 +156,10 @@ export async function iniciarApi(variaveisExtras: Record<string, string> = {}): 
 
   return {
     url: `http://127.0.0.1:${port}/api`,
+    consultasDeFeriados,
     encerrar: async () => {
       await new Promise<void>((resolver) => servidor.close(() => resolver()));
+      await new Promise<void>((resolver) => brasilApi.close(() => resolver()));
       await pool.end();   // sem isto o processo de teste não termina
     },
   };
@@ -125,6 +168,7 @@ export async function iniciarApi(variaveisExtras: Record<string, string> = {}): 
 export interface Resposta<T = any> {
   status: number;
   corpo: T;
+  cabecalhos: Headers;
 }
 
 /** Faz uma requisição JSON à API, com ou sem token. */
@@ -144,7 +188,7 @@ export async function requisitar<T = any>(
     body: opcoes.corpo !== undefined ? JSON.stringify(opcoes.corpo) : undefined,
   });
   const texto = await resposta.text();
-  return { status: resposta.status, corpo: texto ? JSON.parse(texto) : null };
+  return { status: resposta.status, corpo: texto ? JSON.parse(texto) : null, cabecalhos: resposta.headers };
 }
 
 /** E-mails dos usuários do seed, pelo nome de quem são. */
