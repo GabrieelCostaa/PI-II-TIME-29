@@ -36,7 +36,12 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
         ? valorDeEnum(query.prioridade, Prioridade, 'prioridade')
         : undefined,
       tipo: query.tipo ? valorDeEnum(query.tipo, TipoDemanda, 'tipo') : undefined,
-      responsavelId: paraNumeroPositivo(query.responsavelId),
+      // "SEM_RESPONSAVEL" é o valor que o seletor da tela de Listagem usa
+      // para encontrar demandas ainda não atribuídas (escopo 2.2.5) - não dá
+      // pra pedir isso com um id numérico comum.
+      semResponsavel: query.responsavelId === 'SEM_RESPONSAVEL',
+      responsavelId:
+        query.responsavelId === 'SEM_RESPONSAVEL' ? undefined : paraNumeroPositivo(query.responsavelId),
       projetoId: paraNumeroPositivo(query.projetoId),
       busca: typeof query.q === 'string' && query.q.trim() !== '' ? query.q : undefined,
       ordenarPor: paraOrdenacao(query.ordenarPor),

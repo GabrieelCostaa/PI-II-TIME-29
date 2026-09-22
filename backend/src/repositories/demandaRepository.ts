@@ -127,7 +127,9 @@ export async function listar(
     condicoes.push('d.tipo = ?');
     parametros.push(filtros.tipo);
   }
-  if (filtros.responsavelId) {
+  if (filtros.semResponsavel) {
+    condicoes.push('d.responsavel_id IS NULL');
+  } else if (filtros.responsavelId) {
     condicoes.push('d.responsavel_id = ?');
     parametros.push(filtros.responsavelId);
   }
