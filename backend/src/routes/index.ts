@@ -1,6 +1,9 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/routes/index.ts
  * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - ligou as rotas de
+ *          autenticação, projetos, usuários e demandas/dashboard (issues #15
+ *          e #16).
  * Descrição: Ponto único de montagem das rotas da API. Cada grupo de rotas
  *            abaixo corresponde a um card do GitHub Projects - ao implementar um
  *            módulo, remova o comentário e monte o router correspondente.
@@ -9,7 +12,12 @@
 
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
-import { listarDemandas, obterResumoDashboard } from '../controllers/dashboardController';
+import { login } from '../controllers/authController.js';
+import { listar as listarDemandas } from '../controllers/demandaController.js';
+import { obterResumo as obterResumoDashboard } from '../controllers/dashboardController.js';
+import { listar as listarProjetos } from '../controllers/projetoController.js';
+import { listar as listarUsuarios } from '../controllers/usuarioController.js';
+import { autenticar } from '../middlewares/autenticacao.js';
 
 const rotas = Router();
 
@@ -25,16 +33,27 @@ rotas.get('/health', async (_req, res) => {
   });
 });
 
-// Rotas da Issue #15 (Listagem de demandas e Resumo do Dashboard)
+// POST /auth/login (docs/API.md) - única rota de escrita que não exige token,
+// já que é ela quem emite o token.
+rotas.post('/auth/login', login);
+
+// Todas as rotas abaixo desta linha exigem Authorization: Bearer <token>.
+rotas.use(autenticar);
+
+// GET /projetos e GET /usuarios (docs/API.md) - cadastrados previamente no
+// banco (escopo 2.1), por isso só têm leitura.
+rotas.get('/projetos', listarProjetos);
+rotas.get('/usuarios', listarUsuarios);
+
+// Issue #15 - listagem de demandas (2.2.9 e 2.3) e resumo do dashboard (2.4).
 rotas.get('/demandas', listarDemandas);
 rotas.get('/dashboard/resumo', obterResumoDashboard);
 
 // Rotas a implementar - ver docs/API.md e os cards no GitHub Projects:
 //
-//   rotas.use('/auth',      authRoutes);        // POST /auth/login
-//   rotas.use('/projetos',  projetoRoutes);     // GET  /projetos
-//   rotas.use('/usuarios',  usuarioRoutes);     // GET  /usuarios
-//   rotas.use('/feriados',  feriadoRoutes);     // GET  /feriados/verificar?data=
+//   rotas.use('/demandas',  demandaEscritaRoutes); // POST/PUT/PATCH/cancelar
+//   rotas.use('/feriados',  feriadoRoutes);         // GET  /feriados/verificar?data=
+//   // comentários e histórico entram junto com a issue #13
 //
 // Atenção: NÃO existe rota DELETE em nenhum módulo. O escopo (2.2.8) proíbe a
 // exclusão física de demandas - "cancelar" é uma mudança de status.

@@ -9,6 +9,10 @@
 -- Senha de TODOS os usuários de teste: senha123
 -- (hash bcrypt, custo 10 - a API nunca armazena senha em texto puro)
 
+-- Ver database/schema.sql para o porquê deste SET NAMES: sem ele, o cliente
+-- que executa este script grava os acentos corrompidos mesmo a coluna sendo
+-- utf8mb4.
+SET NAMES utf8mb4;
 USE pi2_time29;
 
 -- ---------------------------------------------------------------------------
