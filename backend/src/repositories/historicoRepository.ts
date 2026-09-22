@@ -8,8 +8,21 @@
  *            não tem, nem deve ganhar, função de UPDATE ou DELETE.
  */
 
-import type { PoolConnection } from 'mysql2/promise';
-import type { NovoRegistroHistorico } from '../domain/tipos.js';
+import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { pool } from '../config/database.js';
+import type { CampoHistorico } from '../domain/enums.js';
+import type { NovoRegistroHistorico, RegistroHistorico } from '../domain/tipos.js';
+
+interface LinhaHistorico extends RowDataPacket {
+  id: number;
+  demanda_id: number;
+  usuario_id: number;
+  usuario_nome: string;
+  campo: CampoHistorico;
+  valor_anterior: string | null;
+  valor_novo: string | null;
+  criado_em: string;
+}
 
 /**
  * Grava os registros de uma alteração. Exige a conexão da transação em andamento:
@@ -30,4 +43,31 @@ export async function registrar(
      VALUES ?`,
     [registros.map((r) => [demandaId, usuarioId, r.campo, r.valorAnterior, r.valorNovo])],
   );
+}
+
+/**
+ * Histórico da demanda, do mais recente para o mais antigo. O id desempata os
+ * registros gravados no mesmo segundo - uma edição que muda três campos grava
+ * três linhas de uma vez.
+ */
+export async function listarDaDemanda(demandaId: number): Promise<RegistroHistorico[]> {
+  const [linhas] = await pool.query<LinhaHistorico[]>(
+    `SELECT h.id, h.demanda_id, h.usuario_id, u.nome AS usuario_nome, h.campo,
+            h.valor_anterior, h.valor_novo, h.criado_em
+       FROM historico_demanda h
+       JOIN usuarios u ON u.id = h.usuario_id
+      WHERE h.demanda_id = ?
+      ORDER BY h.criado_em DESC, h.id DESC`,
+    [demandaId],
+  );
+  return linhas.map((l) => ({
+    id: l.id,
+    demandaId: l.demanda_id,
+    usuarioId: l.usuario_id,
+    usuarioNome: l.usuario_nome,
+    campo: l.campo,
+    valorAnterior: l.valor_anterior,
+    valorNovo: l.valor_novo,
+    criadoEm: l.criado_em,
+  }));
 }
