@@ -5,6 +5,11 @@
 --            de Demandas de Desenvolvimento. Modelado a partir do Documento de Visão.
 -- SGBD: MySQL 8.0 (escopo, seção 3 - Requisitos de ambiente)
 
+-- Força UTF-8 na conexão que executa este script. Sem isso, o cliente mysql do
+-- container Docker usa latin1 por padrão e grava os acentos com dupla codificação
+-- ("Líder" vira "LÃ­der"), porque lê os bytes UTF-8 do arquivo como se fossem latin1.
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS pi2_time29
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;

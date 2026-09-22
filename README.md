@@ -76,6 +76,10 @@ npm run dev
 A API fica em `http://localhost:3000/api`.
 Verifique com: `curl http://localhost:3000/api/health` → `{"api":"ok","banco":"ok"}`
 
+> **Já tinha subido o banco antes de 22/09/2026?** Recrie-o uma vez com
+> `docker compose down -v && docker compose up -d`. Uma versão anterior do seed gravava
+> os acentos corrompidos ("Bruno LÃ­der") — o erro estava na carga, não na API.
+
 ### 4. Abrir o frontend
 
 O frontend é estático, sem build. Abra os arquivos de `frontend/` direto no navegador,

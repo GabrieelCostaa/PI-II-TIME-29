@@ -9,6 +9,11 @@
 -- Senha de TODOS os usuários de teste: senha123
 -- (hash bcrypt, custo 10 - a API nunca armazena senha em texto puro)
 
+-- Força UTF-8 na conexão que executa este script. Sem isso, o cliente mysql do
+-- container Docker usa latin1 por padrão e grava os acentos com dupla codificação
+-- ("Líder" vira "LÃ­der"), porque lê os bytes UTF-8 do arquivo como se fossem latin1.
+SET NAMES utf8mb4;
+
 USE pi2_time29;
 
 -- ---------------------------------------------------------------------------
