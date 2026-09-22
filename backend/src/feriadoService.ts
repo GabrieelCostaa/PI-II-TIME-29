@@ -7,24 +7,24 @@
 
 import axios from 'axios';
 
-export async function ehFeriado(data: string) {
-  try {
-    // Pega o ano da data (exemplo: "2026")
-    const ano = data.split('-')[0];
+interface Feriado {
+  date: string;
+  name: string;
+  type: string;
+}
 
-    // Busca a lista de feriados do ano na API
-    const resposta = await axios.get('https://brasilapi.com.br/api/feriados/v1/' + ano);
+export async function ehFeriado(data: string): Promise<boolean> {
+  try {
+    const ano = data.split('-')[0];
+    const resposta = await axios.get<Feriado[]>('https://brasilapi.com.br/api/feriados/v1/' + ano);
     const feriados = resposta.data;
 
-    // Verifica se a data está na lista de feriados
-    const achou = feriados.find((f: any) => f.date === data);
+    const achou = feriados.some((f: Feriado) => f.date === data);
 
-    if (achou) {
-      return true; // É feriado
-    } else {
-      return false; // Não é feriado
-    }
+    return achou;
   } catch (erro) {
     return false;
   }
 }
+
+export default ehFeriado;
