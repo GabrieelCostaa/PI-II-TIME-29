@@ -1,6 +1,8 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/routes/index.ts
  * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Coautor: Murilo Joaquim (@mu12348) - ligou as rotas de login e usuários
+ *          (Reunião 4, Aluno 1).
  * Descrição: Ponto único de montagem das rotas da API. Cada grupo de rotas
  *            abaixo corresponde a um card do GitHub Projects - ao implementar um
  *            módulo, remova o comentário e monte o router correspondente.
@@ -9,6 +11,8 @@
 
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
+import { login } from '../controllers/authController.js';
+import { listar as listarUsuarios } from '../controllers/usuarioController.js';
 
 const rotas = Router();
 
@@ -24,11 +28,17 @@ rotas.get('/health', async (_req, res) => {
   });
 });
 
+// POST /auth/login (Reunião 4, Aluno 1) - única rota de escrita que não exige
+// nada de autenticação prévia, já que é ela quem confere as credenciais.
+rotas.post('/auth/login', login);
+
+// GET /usuarios (Reunião 4, Aluno 1) - sem controle de permissão por perfil
+// nesta etapa (ver comentário em usuarioController.ts).
+rotas.get('/usuarios', listarUsuarios);
+
 // Rotas a implementar - ver docs/API.md e os cards no GitHub Projects:
 //
-//   rotas.use('/auth',      authRoutes);       // POST /auth/login
 //   rotas.use('/projetos',  projetoRoutes);    // GET  /projetos
-//   rotas.use('/usuarios',  usuarioRoutes);    // GET  /usuarios
 //   rotas.use('/demandas',  demandaRoutes);    // CRUD + status/responsável/prioridade/cancelar
 //   rotas.use('/dashboard', dashboardRoutes);  // GET  /dashboard/resumo
 //   rotas.use('/feriados',  feriadoRoutes);    // GET  /feriados/verificar?data=
