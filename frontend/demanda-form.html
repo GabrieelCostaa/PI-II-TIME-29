@@ -12,13 +12,14 @@
      2. O prazo de finalização é validado contra os feriados nacionais por API externa
         (2.2.5). O lugar dessa mensagem de erro é o .campo__erro abaixo do campo.
 
-     A mesma tela atende a edição: os campos chegam preenchidos com a demanda atual e o
-     botão passa a salvar a alteração. Data de criação e data da última atualização não
-     entram no formulário - são preenchidas automaticamente pelo sistema (2.2.5).
+     Edição: demanda-form.html?id=N carrega a demanda por GET /demandas/:id e preenche
+     os campos. Data de criação e data da última atualização não entram no formulário -
+     são preenchidas automaticamente pelo sistema (2.2.5).
 
-     LIMITE DESTA ETAPA (Reunião 2, item 9): sem API, banco ou regra de negócio. A
-     verificação do feriado ainda não roda; o formulário só usa a validação nativa do
-     navegador nos campos obrigatórios.
+     GETs desta tela (assets/js/demanda-form-dados.js): GET /projetos e GET /usuarios
+     preenchem os seletores; GET /demandas/:id carrega a demanda no modo edição. O
+     envio do cadastro (POST /demandas) é do Matheus Milanez; gravar a edição depende
+     de PUT /demandas/:id, que a API ainda não tem.
 -->
 <html lang="pt-BR">
 <head>
@@ -44,8 +45,8 @@
       </nav>
 
       <div class="cabecalho__usuario">
-        <span>Ana Administradora</span>
-        <a href="index.html" class="menu__link">Sair</a>
+        <span id="usuario-nome"></span>
+        <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
   </header>
@@ -54,8 +55,8 @@
 
     <div class="pagina__topo">
       <div>
-        <h1>Nova demanda</h1>
-        <p class="texto-suave texto-sm">
+        <h1 id="titulo-pagina">Nova demanda</h1>
+        <p class="texto-suave texto-sm" id="subtitulo-pagina">
           Cadastro de demanda em um dos projetos acompanhados.
         </p>
       </div>
@@ -63,13 +64,23 @@
            O padrão visual permite apenas uma por tela, então aqui não há botão. -->
     </div>
 
-    <!-- Explica a ausência do campo de status, exigida por 2.2.3. -->
-    <div class="alerta alerta--info">
+    <!-- Explica a ausência do campo de status, exigida por 2.2.3. Some no modo
+         edição, onde o subtítulo mostra o status atual da demanda. -->
+    <div class="alerta alerta--info" id="aviso-status">
       A demanda é criada com o status <strong>Aberta</strong>. As mudanças de status são
       feitas depois, na tela de detalhes, seguindo o ciclo de vida da demanda.
     </div>
 
-    <form class="card">
+    <!-- Falha de algum GET (sessão, API fora do ar, demanda inexistente). -->
+    <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+
+    <!-- Modo edição: aparece ao clicar em salvar, até existir PUT /demandas/:id. -->
+    <p class="alerta alerta--atencao" id="aviso-edicao" role="status" hidden>
+      Salvar alterações ainda não está disponível: a API ainda não tem a rota de edição
+      (PUT /demandas/:id).
+    </p>
+
+    <form class="card" id="demanda-form">
 
       <!-- ---------------- Título: obrigatório ---------------- -->
       <div class="campo">
@@ -97,17 +108,16 @@
       <!-- ---------------- Projeto e responsável ----------------
            Ficam lado a lado porque estão ligados: o responsável precisa ser um
            membro do projeto escolhido (vínculo projeto_membros, escopo 2.1.2 e
-           2.1.3). Quando a API entrar, a lista de responsáveis passa a ser
-           recarregada a cada troca de projeto. -->
+           2.1.3). Hoje GET /usuarios devolve todos os usuários e é só do
+           Administrador (docs/API.md) - limitar aos membros do projeto escolhido
+           depende de uma rota que a API ainda não tem. -->
       <div class="grade-formulario">
         <div class="campo">
           <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-projeto">Projeto associado</label>
-          <!-- Toda demanda é obrigatoriamente vinculada a um projeto (2.2). Os
-               projetos são previamente cadastrados no banco (2.1). -->
+          <!-- Toda demanda é obrigatoriamente vinculada a um projeto (2.2). As
+               opções vêm de GET /projetos, já recortadas pelo perfil. -->
           <select class="campo__selecao" id="c-projeto" name="projeto" required>
             <option value="" selected>Selecione o projeto</option>
-            <option value="1">Portal do Aluno</option>
-            <option value="2">Aplicativo de Vendas</option>
           </select>
         </div>
 
@@ -118,10 +128,6 @@
           <select class="campo__selecao" id="c-responsavel" name="responsavel"
                   aria-describedby="responsavel-ajuda">
             <option value="" selected>Sem responsável</option>
-            <option value="2">Bruno Líder</option>
-            <option value="3">Carla Líder</option>
-            <option value="4">Diego Membro</option>
-            <option value="5">Elisa Membro</option>
           </select>
           <span class="campo__ajuda" id="responsavel-ajuda">
             Pode ficar em branco: a atribuição pode ser feita depois.
@@ -156,35 +162,30 @@
 
         <div class="campo">
           <label class="campo__rotulo" for="c-prazo">Prazo de finalização</label>
-          <!-- ESTADO DEMONSTRADO DE PROPÓSITO: o campo chega preenchido com
-               07/09/2026, que é feriado nacional (Independência do Brasil), para
-               que o lugar da mensagem de erro exigida por 2.2.5 fique visível na
-               apresentação. Para ver o formulário limpo, basta apagar a data.
-               Quando a API de feriados for integrada, o aria-invalid, o value e o
-               .campo__erro passam a ser controlados por script. -->
+          <!-- Começa vazio e sem erro. A mensagem de feriado nacional (2.2.5) vai
+               no .campo__erro abaixo, preenchido por script quando a validação
+               recusar a data. -->
           <input class="campo__entrada" type="date" id="c-prazo" name="prazo"
-                 value="2026-09-07" aria-invalid="true"
                  aria-describedby="prazo-ajuda prazo-erro">
           <span class="campo__ajuda" id="prazo-ajuda">
             Opcional. Pode ser definido depois, quando a demanda entrar em andamento.
           </span>
-          <span class="campo__erro" id="prazo-erro">
-            O prazo não pode ser um feriado nacional (Independência do Brasil — 07/09).
-          </span>
+          <span class="campo__erro" id="prazo-erro" hidden></span>
         </div>
       </div>
 
       <div class="pagina__topo mt-4">
         <!-- Cancelar volta para a listagem, sem salvar nada. -->
         <a href="demandas.html" class="botao botao--secundario">Cancelar</a>
-        <!-- Única ação primária da tela. Enquanto não há API, quem valida os
-             campos obrigatórios é o próprio navegador, pelo atributo required. -->
-        <button type="submit" class="botao botao--primario">Salvar demanda</button>
+        <!-- Única ação primária da tela. Vira "Salvar alterações" no modo edição. -->
+        <button type="submit" class="botao botao--primario" id="botao-salvar">Salvar demanda</button>
       </div>
 
     </form>
 
   </main>
 
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/demanda-form-dados.js"></script>
 </body>
 </html>
