@@ -5,6 +5,8 @@
  *            Mesma regra de escopo por perfil de demandaRepository - quem
  *            decide "todos" ou a lista de ids é o service.
  */
+ * Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii) -
+ *           janela de "próximas do prazo" configurável por ?dias (padrão 7).
 
 import type { RowDataPacket } from 'mysql2/promise';
 import { pool } from '../config/database.js';
@@ -36,9 +38,13 @@ function comZerosParaChavesFaltantes<T extends string>(
   return contagem;
 }
 
-export async function obterResumo(projetosPermitidos: number[] | 'todos'): Promise<ResumoDashboard> {
-  const semProjetoVinculado = projetosPermitidos !== 'todos' && projetosPermitidos.length === 0;
-  if (semProjetoVinculado) {
+export async function obterResumo(
+  projetosPermitidos: number[] | 'todos',
+  // Se ninguém informar a janela, vale o padrão de 7 dias.
+  janelaDias: number = JANELA_PRAZO_DIAS,
+): Promise<ResumoDashboard> {
+  // ... resto do código do repositório utilizando [...parametrosBase, janelaDias]
+}
     return {
       total: 0,
       porStatus: comZerosParaChavesFaltantes([], Object.values(StatusDemanda)),
