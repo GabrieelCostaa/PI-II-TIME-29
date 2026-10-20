@@ -1,16 +1,22 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/controllers/demandaController.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Matheus Milanez (@milanez8) - acrescentou a função `criar`
+ *          (POST /demandas, escopo 2.2.5).
  * Descrição: GET /demandas (issue #15, docs/API.md). Camada fina: lê a query
  *            string, valida contra os enums do domínio e devolve a resposta no
  *            formato { total, pagina, itens } combinado com o time.
+ *            POST /demandas: valida o formato do corpo e repassa ao service;
+ *            status e datas são sempre definidos pelo servidor (2.2.3).
  */
 
 import type { NextFunction, Request, Response } from 'express';
 import { Prioridade, StatusDemanda, TipoDemanda } from '../domain/enums.js';
 import type { FiltrosDemanda } from '../domain/tipos.js';
-import { valorDeEnum } from '../middlewares/validacao.js';
+import { idObrigatorio, textoObrigatorio, valorDeEnum } from '../middlewares/validacao.js';
+import * as demandaEscritaService from '../services/demandaEscritaService.js';
 import * as demandaService from '../services/demandaService.js';
+import { ErroValidacao } from '../utils/erros.js';
 
 const OPCOES_ORDENACAO = ['prioridade', 'criadoEm', 'prazoFinalizacao', 'status'] as const;
 
@@ -55,6 +61,44 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
     const { itens, total } = await demandaService.listarDemandas(req.usuario!, filtros);
 
     res.json({ total, pagina: filtros.pagina, itens });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// POST /demandas - cadastro de demanda (Matheus Milanez, @milanez8)
+// ---------------------------------------------------------------------------
+
+const TITULO_MAX = 160; // mesmo limite da coluna `titulo` (schema.sql) e da tela
+
+/** Campo opcional: ausente, null ou texto vazio viram null. */
+function opcional(valor: unknown): unknown {
+  return valor === undefined || valor === null || valor === '' ? null : valor;
+}
+
+export async function criar(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const corpo: Record<string, unknown> = req.body ?? {};
+
+    const responsavel = opcional(corpo.responsavelId);
+    const prazo = opcional(corpo.prazoFinalizacao);
+    if (prazo !== null && typeof prazo !== 'string') {
+      throw new ErroValidacao('Prazo de finalização inválido. Use o formato AAAA-MM-DD.');
+    }
+
+    // status, criadoEm e atualizadoEm que vierem no corpo são ignorados de propósito.
+    const demanda = await demandaEscritaService.criarDemanda(req.usuario!, {
+      projetoId: idObrigatorio(corpo.projetoId, 'projetoId'),
+      titulo: textoObrigatorio(corpo.titulo, 'titulo', TITULO_MAX),
+      descricao: textoObrigatorio(corpo.descricao, 'descricao', 5000),
+      tipo: valorDeEnum(corpo.tipo, TipoDemanda, 'tipo'),
+      prioridade: valorDeEnum(corpo.prioridade, Prioridade, 'prioridade'),
+      responsavelId: responsavel === null ? null : idObrigatorio(responsavel, 'responsavelId'),
+      prazoFinalizacao: prazo,
+    });
+
+    res.status(201).json(demanda);
   } catch (erro) {
     next(erro);
   }
