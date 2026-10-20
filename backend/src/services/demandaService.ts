@@ -20,7 +20,7 @@ import type { NovaDemanda } from '../repositories/demandaRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 import { dataDoCalendarioValida } from '../utils/datas.js';
-import { ErroPermissao, ErroValidacao } from '../utils/erros.js';
+import { ErroAplicacao, ErroPermissao, ErroValidacao } from '../utils/erros.js';
 
 export async function listarDemandas(usuario: UsuarioAutenticado, filtros: FiltrosDemanda) {
   const projetosPermitidos = enxergaTodosOsProjetos(usuario.perfil)
@@ -28,6 +28,25 @@ export async function listarDemandas(usuario: UsuarioAutenticado, filtros: Filtr
     : await projetoRepository.listarIdsVinculadosAoUsuario(usuario.id);
 
   return demandaRepository.listar(filtros, projetosPermitidos);
+}
+
+/**
+ * GET /demandas/:id - usado pela tela de Cadastro/Edição para carregar a
+ * demanda que vai ser editada. Fora do escopo do usuário responde 404, igual a
+ * uma demanda inexistente: Líder/Membro não devem nem descobrir que existe
+ * uma demanda com esse id num projeto ao qual não estão vinculados.
+ */
+export async function obterDemanda(usuario: UsuarioAutenticado, id: number): Promise<DemandaDetalhada> {
+  const demanda = await demandaRepository.buscarPorId(id);
+  const naoEncontrada = new ErroAplicacao('Demanda não encontrada.', 404);
+  if (!demanda) throw naoEncontrada;
+
+  if (!enxergaTodosOsProjetos(usuario.perfil)) {
+    const vinculados = await projetoRepository.listarIdsVinculadosAoUsuario(usuario.id);
+    if (!vinculados.includes(demanda.projetoId)) throw naoEncontrada;
+  }
+
+  return demanda;
 }
 
 // ---------------------------------------------------------------------------

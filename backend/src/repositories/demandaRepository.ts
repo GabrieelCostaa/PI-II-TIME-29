@@ -185,6 +185,24 @@ export async function listar(
   return { itens: linhas.map(paraDemandaDetalhada), total };
 }
 
+/**
+ * GET /demandas/:id - uma demanda com os nomes de projeto e responsável já
+ * resolvidos, no mesmo formato de um item da listagem. Quem decide se o
+ * usuário pode vê-la é o service (escopo por projeto).
+ */
+export async function buscarPorId(id: number): Promise<DemandaDetalhada | null> {
+  const [linhas] = await pool.execute<LinhaDemandaDetalhada[]>(
+    `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
+     FROM demandas d
+     LEFT JOIN projetos p ON p.id = d.projeto_id
+     LEFT JOIN usuarios u ON u.id = d.responsavel_id
+     WHERE d.id = ?`,
+    [id],
+  );
+  const linha = linhas[0];
+  return linha ? paraDemandaDetalhada(linha) : null;
+}
+
 // ---------------------------------------------------------------------------
 // POST /demandas - cadastro de demanda (Matheus Milanez, @milanez8)
 // ---------------------------------------------------------------------------
