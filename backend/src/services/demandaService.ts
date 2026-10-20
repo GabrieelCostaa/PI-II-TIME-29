@@ -15,9 +15,8 @@
 import { enxergaTodosOsProjetos } from '../domain/permissoes.js';
 import type { DemandaDetalhada, FiltrosDemanda } from '../domain/tipos.js';
 import { validarPrazoFinalizacao } from '../integrations/feriadosApi.js';
-import * as demandaEscritaRepository from '../repositories/demandaEscritaRepository.js';
-import type { NovaDemanda } from '../repositories/demandaEscritaRepository.js';
 import * as demandaRepository from '../repositories/demandaRepository.js';
+import type { NovaDemanda } from '../repositories/demandaRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 import { dataDoCalendarioValida } from '../utils/datas.js';
@@ -48,7 +47,7 @@ export async function criarDemanda(
   dados: DadosCadastroDemanda,
 ): Promise<DemandaDetalhada> {
   // Projeto precisa existir.
-  if (!(await demandaEscritaRepository.projetoExiste(dados.projetoId))) {
+  if (!(await demandaRepository.projetoExiste(dados.projetoId))) {
     throw new ErroValidacao('O projeto informado não existe.');
   }
 
@@ -61,7 +60,7 @@ export async function criarDemanda(
   }
 
   // Responsável é opcional, mas se vier precisa existir.
-  if (dados.responsavelId !== null && !(await demandaEscritaRepository.usuarioExiste(dados.responsavelId))) {
+  if (dados.responsavelId !== null && !(await demandaRepository.usuarioExiste(dados.responsavelId))) {
     throw new ErroValidacao('O responsável informado não existe.');
   }
 
@@ -77,5 +76,5 @@ export async function criarDemanda(
     await validarPrazoFinalizacao(dados.prazoFinalizacao);
   }
 
-  return demandaEscritaRepository.inserir({ ...dados, criadoPorId: usuario.id });
+  return demandaRepository.inserir({ ...dados, criadoPorId: usuario.id });
 }

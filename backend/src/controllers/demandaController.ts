@@ -14,7 +14,6 @@ import type { NextFunction, Request, Response } from 'express';
 import { Prioridade, StatusDemanda, TipoDemanda } from '../domain/enums.js';
 import type { FiltrosDemanda } from '../domain/tipos.js';
 import { idObrigatorio, textoObrigatorio, valorDeEnum } from '../middlewares/validacao.js';
-import * as demandaEscritaService from '../services/demandaEscritaService.js';
 import * as demandaService from '../services/demandaService.js';
 import { ErroValidacao } from '../utils/erros.js';
 
@@ -88,7 +87,7 @@ export async function criar(req: Request, res: Response, next: NextFunction): Pr
     }
 
     // status, criadoEm e atualizadoEm que vierem no corpo são ignorados de propósito.
-    const demanda = await demandaEscritaService.criarDemanda(req.usuario!, {
+    const demanda = await demandaService.criarDemanda(req.usuario!, {
       projetoId: idObrigatorio(corpo.projetoId, 'projetoId'),
       titulo: textoObrigatorio(corpo.titulo, 'titulo', TITULO_MAX),
       descricao: textoObrigatorio(corpo.descricao, 'descricao', 5000),

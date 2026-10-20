@@ -1,12 +1,10 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/services/dashboardService.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii) -
+ *          repassa a janela de dias (?dias) para o repositório.
  * Descrição: Regra de negócio do resumo da tela inicial (issue #15, escopo
  *            2.4). Mesmo recorte por projeto de demandaService.
- */
- *Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii)
- *Descrição: Service responsável pelas regras de negócio do Dashboard, repassando a janela de dias 
- * para o repositório calcular os indicadores.
  */
 
 import { enxergaTodosOsProjetos } from '../domain/permissoes.js';

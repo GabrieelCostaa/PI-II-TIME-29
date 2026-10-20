@@ -1,12 +1,12 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/repositories/dashboardRepository.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii) -
+ *          janela de "próximas do prazo" configurável por ?dias (padrão 7).
  * Descrição: Consultas de agregação para GET /dashboard/resumo (escopo 2.4).
  *            Mesma regra de escopo por perfil de demandaRepository - quem
  *            decide "todos" ou a lista de ids é o service.
  */
- * Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii) -
- *           janela de "próximas do prazo" configurável por ?dias (padrão 7).
 
 import type { RowDataPacket } from 'mysql2/promise';
 import { pool } from '../config/database.js';
@@ -43,8 +43,8 @@ export async function obterResumo(
   // Se ninguém informar a janela, vale o padrão de 7 dias.
   janelaDias: number = JANELA_PRAZO_DIAS,
 ): Promise<ResumoDashboard> {
-  // ... resto do código do repositório utilizando [...parametrosBase, janelaDias]
-}
+  const semProjetoVinculado = projetosPermitidos !== 'todos' && projetosPermitidos.length === 0;
+  if (semProjetoVinculado) {
     return {
       total: 0,
       porStatus: comZerosParaChavesFaltantes([], Object.values(StatusDemanda)),
@@ -111,7 +111,7 @@ export async function obterResumo(
      FROM demandas d ${juncaoDemanda}
      ${condicaoProximas}
      ORDER BY d.prazo_finalizacao ASC`,
-    [...parametrosBase, JANELA_PRAZO_DIAS],
+    [...parametrosBase, janelaDias],
   );
 
   return {
