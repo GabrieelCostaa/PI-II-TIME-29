@@ -1,15 +1,21 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/repositories/demandaRepository.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Matheus Milanez (@milanez8) - acrescentou `projetoExiste`,
+ *          `usuarioExiste` e `inserir` (POST /demandas, escopo 2.2.5).
  * Descrição: Consulta de demandas com os filtros, a busca e a ordenação da
  *            seção 2.3 do escopo, usada pela issue #15 (listagem e resumo do
  *            dashboard). O escopo do usuário (todos os projetos ou só os
  *            vinculados) chega pronto em `projetosPermitidos` - quem decide
  *            isso é o service, olhando o perfil (domain/permissoes.ts).
+ *            No cadastro, a demanda e o registro CRIACAO do histórico (2.2.7)
+ *            são gravados na mesma transação: ou entram os dois, ou nenhum.
  */
 
-import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../config/database.js';
+import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { emTransacao, pool } from '../config/database.js';
+import { CampoHistorico, StatusDemanda } from '../domain/enums.js';
+import type { Prioridade, TipoDemanda } from '../domain/enums.js';
 import type { DemandaDetalhada, FiltrosDemanda } from '../domain/tipos.js';
 
 /** Mapeia cada opção de ordenação do contrato (docs/API.md) para a expressão SQL real. */
@@ -177,6 +183,92 @@ export async function listar(
   );
 
   return { itens: linhas.map(paraDemandaDetalhada), total };
+}
+
+// ---------------------------------------------------------------------------
+// POST /demandas - cadastro de demanda (Matheus Milanez, @milanez8)
+// ---------------------------------------------------------------------------
+
+/** Dados já validados que o service entrega para gravação. */
+export interface NovaDemanda {
+  projetoId: number;
+  titulo: string;
+  descricao: string;
+  tipo: TipoDemanda;
+  prioridade: Prioridade;
+  responsavelId: number | null;
+  prazoFinalizacao: string | null;
+  criadoPorId: number;
+}
+
+interface LinhaId extends RowDataPacket {
+  id: number;
+}
+
+/** true se existe um projeto ativo com esse id. */
+export async function projetoExiste(projetoId: number): Promise<boolean> {
+  const [linhas] = await pool.execute<LinhaId[]>(
+    'SELECT id FROM projetos WHERE id = ? AND ativo = TRUE LIMIT 1',
+    [projetoId],
+  );
+  return linhas.length > 0;
+}
+
+/** true se existe um usuário ativo com esse id (usado para validar o responsável). */
+export async function usuarioExiste(usuarioId: number): Promise<boolean> {
+  const [linhas] = await pool.execute<LinhaId[]>(
+    'SELECT id FROM usuarios WHERE id = ? AND ativo = TRUE LIMIT 1',
+    [usuarioId],
+  );
+  return linhas.length > 0;
+}
+
+/**
+ * Grava a demanda e o registro CRIACAO do histórico.
+ * Status (ABERTA), criado_em e atualizado_em NÃO são parâmetros: o status vem do
+ * valor fixo abaixo e as datas do DEFAULT do MySQL, então nada que o cliente
+ * enviar consegue alterá-los (escopo 2.2.3).
+ */
+export async function inserir(dados: NovaDemanda): Promise<DemandaDetalhada> {
+  return emTransacao(async (conexao) => {
+    const [resultado] = await conexao.execute<ResultSetHeader>(
+      `INSERT INTO demandas
+         (projeto_id, titulo, descricao, tipo, prioridade, status,
+          responsavel_id, criado_por_id, prazo_finalizacao)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        dados.projetoId,
+        dados.titulo,
+        dados.descricao,
+        dados.tipo,
+        dados.prioridade,
+        StatusDemanda.ABERTA,
+        dados.responsavelId,
+        dados.criadoPorId,
+        dados.prazoFinalizacao,
+      ],
+    );
+    const demandaId = resultado.insertId;
+
+    await conexao.execute(
+      `INSERT INTO historico_demanda (demanda_id, usuario_id, campo, valor_anterior, valor_novo)
+       VALUES (?, ?, ?, NULL, ?)`,
+      [demandaId, dados.criadoPorId, CampoHistorico.CRIACAO, dados.titulo],
+    );
+
+    // Lê a demanda de volta no mesmo formato da listagem (reaproveita o mapeamento acima).
+    const [linhas] = await conexao.execute<LinhaDemandaDetalhada[]>(
+      `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
+       FROM demandas d
+       LEFT JOIN projetos p ON p.id = d.projeto_id
+       LEFT JOIN usuarios u ON u.id = d.responsavel_id
+       WHERE d.id = ?`,
+      [demandaId],
+    );
+    const linha = linhas[0];
+    if (!linha) throw new Error('Demanda criada não pôde ser lida de volta.');
+    return paraDemandaDetalhada(linha);
+  });
 }
 
 export { paraDemandaDetalhada };
