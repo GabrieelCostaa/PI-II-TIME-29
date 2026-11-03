@@ -2,43 +2,60 @@
  * PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/demanda-form.js
  * Autor: Matheus Milanez (@milanez8)
- * Descrição: Validações em JavaScript do formulário de Cadastro/Edição de
- *            Demanda (Reunião 3, item 2.1), sobre os campos definidos no
- *            Documento de Visão, seção 2.2.5.
+ * Descrição: Formulário de Cadastro de Demanda (Documento de Visão, seção 2.2.5).
+ *            Reunião 3: validações em JavaScript. Reunião 5: integração com a API.
  *
  * O QUE ESTE ARQUIVO FAZ:
- * - impede o envio do formulário enquanto título, projeto, tipo ou
- *   prioridade estiverem vazios/ inválidos;
- * - valida o tamanho mínimo e máximo do título;
- * - valida que o prazo de finalização, quando informado, é uma data válida
- *   e não é anterior à data de hoje;
- * - mostra a mensagem de erro certa em cada .campo__erro e alterna
- *   aria-invalid, sem usar style inline;
- * - quando tudo passa, exibe a confirmação de que os dados estão prontos
- *   para envio.
+ * - exige sessão: sem login, volta para index.html; mostra o nome do usuário e o "Sair";
+ * - carrega os projetos de GET /projetos e os responsáveis de GET /usuarios, ou
+ *   seja, os dados vêm do banco e não do HTML;
+ * - valida título, descrição, projeto, tipo, prioridade e prazo antes de enviar
+ *   (essas validações NÃO substituem as do servidor, que são as que valem);
+ * - envia a demanda com POST /demandas (via api.js, que manda o token);
+ * - mostra ao usuário, na tela, as mensagens de erro devolvidas pela API
+ *   (400, 403, 500...), por campo quando dá para identificar o campo e em um
+ *   alerta geral nos demais casos.
  *
- * O QUE ESTE ARQUIVO NÃO FAZ (fora do escopo desta etapa - Reunião 3, item 3):
- * - não verifica se o prazo cai em feriado nacional. Isso depende da API
- *   externa prevista no escopo (2.2.5) e entra numa etapa posterior, junto
- *   com a integração real do formulário com o back-end.
+ * O QUE O SERVIDOR DECIDE (e a tela nunca envia): status inicial (Aberta),
+ * data de criação e data da última atualização (2.2.3 e 2.2.5).
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("demanda-form");
   if (!form) return; // protege telas que não têm este formulário
 
+  // ---------- Sessão: a tela só funciona para quem fez login ----------
+  const usuario = usuarioAtual();
+  if (!usuario) {
+    window.location.href = "index.html";
+    return;
+  }
+  document.getElementById("usuario-nome").textContent = usuario.nome;
+  document.getElementById("sair").addEventListener("click", (evento) => {
+    evento.preventDefault();
+    encerrarSessao();
+  });
+
   const campos = {
     titulo: document.getElementById("c-titulo"),
+    descricao: document.getElementById("c-descricao"),
     projeto: document.getElementById("c-projeto"),
+    responsavel: document.getElementById("c-responsavel"),
     tipo: document.getElementById("c-tipo"),
     prioridade: document.getElementById("c-prioridade"),
     prazo: document.getElementById("c-prazo"),
   };
+  const botaoSalvar = document.getElementById("botao-salvar");
+  const alertaErro = document.getElementById("form-erro");
+  const alertaSucesso = document.getElementById("sucesso-alerta");
 
   const TIPOS_VALIDOS = ["TAREFA", "DEFEITO", "MELHORIA", "DOCUMENTACAO"]; // 2.2.1
   const PRIORIDADES_VALIDAS = ["BAIXA", "MEDIA", "ALTA", "CRITICA"]; // 2.2.2
   const TITULO_MIN = 5;
   const TITULO_MAX = 160; // mesmo limite do maxlength no HTML e da coluna titulo (schema.sql)
+  const DESCRICAO_MAX = 5000; // mesmo limite aceito pelo servidor
+
+  // ---------- Mensagens de erro ----------
 
   /** id do <span class="campo__erro"> correspondente a um campo (c-titulo -> titulo-erro). */
   function idDoErro(campo) {
@@ -65,6 +82,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  /** Mostra um erro geral (fora de campo) no alerta do topo do formulário. */
+  function mostrarErroGeral(mensagem) {
+    alertaErro.textContent = mensagem;
+    alertaErro.hidden = false;
+  }
+
+  function limparMensagensGerais() {
+    alertaErro.hidden = true;
+    alertaErro.textContent = "";
+    alertaSucesso.hidden = true;
+    alertaSucesso.textContent = "";
+  }
+
+  // ---------- Validações em JavaScript (Reunião 3) ----------
+
   function validarTitulo() {
     const valor = campos.titulo.value.trim();
     if (valor.length === 0) {
@@ -80,6 +112,20 @@ document.addEventListener("DOMContentLoaded", () => {
       return false;
     }
     marcarValido(campos.titulo);
+    return true;
+  }
+
+  function validarDescricao() {
+    const valor = campos.descricao.value.trim();
+    if (valor.length === 0) {
+      marcarInvalido(campos.descricao, "Informe uma descrição para a demanda.");
+      return false;
+    }
+    if (valor.length > DESCRICAO_MAX) {
+      marcarInvalido(campos.descricao, `A descrição não pode passar de ${DESCRICAO_MAX} caracteres.`);
+      return false;
+    }
+    marcarValido(campos.descricao);
     return true;
   }
 
@@ -130,30 +176,107 @@ document.addEventListener("DOMContentLoaded", () => {
       return false;
     }
 
-    // A checagem de feriado nacional (2.2.5) entra quando a API externa for
-    // integrada; nesta etapa a data só precisa ser válida e não estar no passado.
+    // Feriado nacional (2.2.5): quem verifica é o servidor, que consulta a API
+    // externa. A mensagem dele aparece aqui quando o envio é recusado.
     marcarValido(campos.prazo);
     return true;
   }
 
-  const validadores = [validarTitulo, validarProjeto, validarTipo, validarPrioridade, validarPrazo];
+  const validadores = [
+    validarTitulo, validarDescricao, validarProjeto, validarTipo, validarPrioridade, validarPrazo,
+  ];
 
   // Feedback assim que o usuário sai do campo, antes mesmo de tentar enviar.
   campos.titulo.addEventListener("blur", validarTitulo);
+  campos.descricao.addEventListener("blur", validarDescricao);
   campos.projeto.addEventListener("change", validarProjeto);
   campos.tipo.addEventListener("change", validarTipo);
   campos.prioridade.addEventListener("change", validarPrioridade);
   campos.prazo.addEventListener("change", validarPrazo);
 
-  form.addEventListener("submit", (evento) => {
+  // ---------- Carga dos seletores a partir da API (dados do banco) ----------
+
+  /** Acrescenta <option> a um <select> a partir de uma lista { id, nome }. */
+  function preencherSelecao(selecao, itens) {
+    itens.forEach((item) => {
+      const opcao = document.createElement("option");
+      opcao.value = item.id;
+      opcao.textContent = item.nome;
+      selecao.appendChild(opcao);
+    });
+  }
+
+  async function carregarProjetos() {
+    try {
+      const projetos = await api.get("/projetos");
+      campos.projeto.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent =
+        projetos.length > 0 ? "Selecione o projeto" : "Nenhum projeto disponível para o seu perfil";
+      campos.projeto.appendChild(placeholder);
+      preencherSelecao(campos.projeto, projetos);
+    } catch (erro) {
+      campos.projeto.innerHTML = '<option value="">Não foi possível carregar os projetos</option>';
+      mostrarErroGeral(erro.message);
+    }
+  }
+
+  async function carregarResponsaveis() {
+    // GET /usuarios é exclusivo do Administrador (docs/API.md). Para Líder a API
+    // responde 403: o seletor fica só com "Sem responsável", e a atribuição pode
+    // ser feita depois, pelo Administrador ou na tela de detalhes.
+    try {
+      const usuarios = await api.get("/usuarios");
+      preencherSelecao(campos.responsavel, usuarios);
+    } catch (erro) {
+      document.getElementById("responsavel-ajuda").textContent =
+        "A lista de responsáveis só está disponível para o Administrador. " +
+        "A atribuição pode ser feita depois.";
+    }
+  }
+
+  // Membro da Equipe não cadastra demanda (2.1.2). O servidor devolve 403 de qualquer
+  // jeito; aqui só evitamos que a pessoa preencha um formulário que não vai enviar.
+  if (usuario.perfil === "MEMBRO_EQUIPE") {
+    mostrarErroGeral("O seu perfil (Membro da Equipe) não pode cadastrar demandas.");
+    botaoSalvar.disabled = true;
+  }
+
+  carregarProjetos();
+  carregarResponsaveis();
+
+  // ---------- Erros devolvidos pela API: mostrar no campo certo ----------
+
+  /**
+   * A API devolve uma mensagem em texto (400 com a regra violada). Quando dá para
+   * saber de qual campo ela fala, o erro aparece junto do campo; senão (por exemplo
+   * 403 de permissão ou falha de conexão), no alerta geral.
+   */
+  function mostrarErroDaApi(mensagem) {
+    const texto = mensagem.toLowerCase();
+    if (texto.includes("prazo") || texto.includes("feriado")) {
+      marcarInvalido(campos.prazo, mensagem);
+      campos.prazo.focus();
+    } else if (texto.includes("responsável informado")) {
+      marcarInvalido(campos.responsavel, mensagem);
+      campos.responsavel.focus();
+    } else if (texto.includes("projeto informado")) {
+      marcarInvalido(campos.projeto, mensagem);
+      campos.projeto.focus();
+    } else {
+      mostrarErroGeral(mensagem);
+    }
+  }
+
+  // ---------- Envio ----------
+
+  form.addEventListener("submit", async (evento) => {
     evento.preventDefault();
+    limparMensagensGerais();
 
     const resultados = validadores.map((validar) => validar());
-    const formularioValido = resultados.every(Boolean);
-    const alertaSucesso = document.getElementById("sucesso-alerta");
-
-    if (!formularioValido) {
-      if (alertaSucesso) alertaSucesso.hidden = true;
+    if (!resultados.every(Boolean)) {
       // Foca o primeiro campo inválido, na ordem do formulário.
       const primeiroInvalido = Object.values(campos).find(
         (campo) => campo.getAttribute("aria-invalid") === "true"
@@ -162,10 +285,33 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Etapa sem back-end (Reunião 3, item 2.1): ainda não há API para salvar
-    // a demanda de fato. A confirmação abaixo mostra que a validação passou;
-    // o envio real entra quando o formulário for ligado à API do backend.
-    if (alertaSucesso) alertaSucesso.hidden = false;
-    form.reset();
+    // Corpo do POST /demandas (docs/API.md). Status e datas NÃO vão: o servidor define.
+    const dados = {
+      projetoId: Number(campos.projeto.value),
+      titulo: campos.titulo.value.trim(),
+      descricao: campos.descricao.value.trim(),
+      tipo: campos.tipo.value,
+      prioridade: campos.prioridade.value,
+      responsavelId: campos.responsavel.value === "" ? null : Number(campos.responsavel.value),
+      prazoFinalizacao: campos.prazo.value === "" ? null : campos.prazo.value,
+    };
+
+    botaoSalvar.disabled = true;
+    botaoSalvar.textContent = "Salvando…";
+
+    try {
+      const demanda = await api.post("/demandas", dados);
+      alertaSucesso.textContent =
+        `Demanda #${demanda.id} cadastrada com o status Aberta no projeto ${demanda.projetoNome}. ` +
+        "Ela já aparece na listagem de demandas.";
+      alertaSucesso.hidden = false;
+      form.reset();
+      campos.prioridade.value = "MEDIA";
+    } catch (erro) {
+      mostrarErroDaApi(erro.message);
+    } finally {
+      botaoSalvar.disabled = usuario.perfil === "MEMBRO_EQUIPE";
+      botaoSalvar.textContent = "Salvar demanda";
+    }
   });
 });
