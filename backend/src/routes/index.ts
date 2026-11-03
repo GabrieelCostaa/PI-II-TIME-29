@@ -15,11 +15,7 @@
 import { Router } from 'express';
 import { bancoEstaAcessivel } from '../config/database.js';
 import { login } from '../controllers/authController.js';
-import {
-  criar as criarDemanda,
-  listar as listarDemandas,
-  obter as obterDemanda,
-} from '../controllers/demandaController.js';
+import { criar as criarDemanda, listar as listarDemandas } from '../controllers/demandaController.js';
 import { obterResumo as obterResumoDashboard } from '../controllers/dashboardController.js';
 import { listar as listarProjetos } from '../controllers/projetoController.js';
 import { listar as listarUsuarios } from '../controllers/usuarioController.js';
@@ -55,9 +51,6 @@ rotas.get('/usuarios', listarUsuarios);
 
 // Issue #15 - listagem de demandas (2.2.9 e 2.3) e resumo do dashboard (2.4).
 rotas.get('/demandas', listarDemandas);
-// GET /demandas/:id - carrega uma demanda para a tela de Cadastro/Edição (e para
-// Detalhes). Mesmo recorte por projeto da listagem; fora dele, 404.
-rotas.get('/demandas/:id', obterDemanda);
 
 // POST /demandas (docs/API.md, escopo 2.2.5) - cadastro de demanda. Só Administrador
 // e Líder de Projeto têm CRIAR_DEMANDA (domain/permissoes.ts); Membro recebe 403.
