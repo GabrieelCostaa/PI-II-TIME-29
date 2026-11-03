@@ -65,16 +65,6 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-// GET /demandas/:id - carrega uma demanda (tela de Cadastro/Edição, docs/API.md).
-export async function obter(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const demanda = await demandaService.obterDemanda(req.usuario!, idObrigatorio(req.params.id, 'id'));
-    res.json(demanda);
-  } catch (erro) {
-    next(erro);
-  }
-}
-
 // ---------------------------------------------------------------------------
 // POST /demandas - cadastro de demanda (Matheus Milanez, @milanez8)
 // ---------------------------------------------------------------------------
