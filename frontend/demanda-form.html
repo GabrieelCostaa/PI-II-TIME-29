@@ -2,7 +2,11 @@
 <!-- PI-II-TIME-29 - Projeto Integrador II
      Arquivo: frontend/demanda-form.html
      Autor: Henrique Monteiro (@HenriqueVMonteiro)
-     Descrição: Tela de Cadastro/Edição de Demanda (Documento de Visão, seção 2.2.5).
+     Coautor: Matheus Milanez (@milanez8) - integração do formulário com a API
+              (Reunião 5): ids e mensagens de erro para as validações em JavaScript,
+              seletores de projeto e responsável carregados do banco, envio real
+              para POST /demandas.
+     Descrição: Tela de Cadastro de Demanda (Documento de Visão, seção 2.2.5).
                 Formulário com os campos mínimos da demanda: título, descrição, tipo,
                 prioridade, projeto associado, responsável e prazo de finalização.
 
@@ -10,17 +14,14 @@
      1. Não existe campo de status. Toda demanda nasce com status Aberta (2.2.3), e as
         mudanças seguem o ciclo de vida da demanda (2.2.4), feito na tela de detalhes.
      2. O prazo de finalização é validado contra os feriados nacionais por API externa
-        (2.2.5). O lugar dessa mensagem de erro é o .campo__erro abaixo do campo.
+        (2.2.5). A verificação roda no servidor; a mensagem de erro devolvida pela API
+        aparece no .campo__erro abaixo do campo.
 
-     Edição: demanda-form.html?id=N carrega a demanda por GET /demandas/:id e preenche
-     os campos. Data de criação e data da última atualização não entram no formulário -
-     são preenchidas automaticamente pelo sistema (2.2.5).
+     Data de criação e data da última atualização não entram no formulário - são
+     preenchidas automaticamente pelo servidor (2.2.5).
 
-     GETs desta tela (assets/js/demanda-form-dados.js): GET /projetos e GET /usuarios
-     preenchem os seletores; GET /demandas/:id carrega a demanda no modo edição. O
-     envio do cadastro (POST /demandas) é do Matheus Milanez; gravar a edição depende
-     de PUT /demandas/:id, que a API ainda não tem.
--->
+     COMO OS DADOS CHEGAM: os projetos vêm de GET /projetos e os responsáveis de
+     GET /usuarios (assets/js/demanda-form.js). Nada aqui é valor fixo do HTML. -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -32,8 +33,8 @@
 </head>
 <body>
 
-  <!-- Cabeçalho copiado de _template.html sem alterações. Muda apenas qual link
-       recebe .menu__link--ativo - aqui, "Nova demanda". -->
+  <!-- Cabeçalho no mesmo padrão de demandas.html: o nome do usuário vem da sessão
+       (api.js) e "Sair" encerra a sessão. -->
   <header class="cabecalho">
     <div class="cabecalho__interno">
       <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
@@ -45,7 +46,7 @@
       </nav>
 
       <div class="cabecalho__usuario">
-        <span id="usuario-nome"></span>
+        <span id="usuario-nome">Carregando…</span>
         <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
@@ -55,83 +56,80 @@
 
     <div class="pagina__topo">
       <div>
-        <h1 id="titulo-pagina">Nova demanda</h1>
-        <p class="texto-suave texto-sm" id="subtitulo-pagina">
+        <h1>Nova demanda</h1>
+        <p class="texto-suave texto-sm">
           Cadastro de demanda em um dos projetos acompanhados.
         </p>
       </div>
-      <!-- A ação primária desta tela é "Salvar demanda", no fim do formulário.
-           O padrão visual permite apenas uma por tela, então aqui não há botão. -->
     </div>
 
-    <!-- Explica a ausência do campo de status, exigida por 2.2.3. Some no modo
-         edição, onde o subtítulo mostra o status atual da demanda. -->
-    <div class="alerta alerta--info" id="aviso-status">
+    <!-- Explica a ausência do campo de status, exigida por 2.2.3. -->
+    <div class="alerta alerta--info">
       A demanda é criada com o status <strong>Aberta</strong>. As mudanças de status são
       feitas depois, na tela de detalhes, seguindo o ciclo de vida da demanda.
     </div>
 
-    <!-- Falha de algum GET (sessão, API fora do ar, demanda inexistente). -->
-    <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+    <!-- Erros gerais devolvidos pela API (400, 403, 500...) e falhas de conexão.
+         Os erros de cada campo aparecem junto do campo, nos .campo__erro. -->
+    <p class="alerta alerta--erro" id="form-erro" role="alert" hidden></p>
 
-    <!-- Modo edição: aparece ao clicar em salvar, até existir PUT /demandas/:id. -->
-    <p class="alerta alerta--atencao" id="aviso-edicao" role="status" hidden>
-      Salvar alterações ainda não está disponível: a API ainda não tem a rota de edição
-      (PUT /demandas/:id).
-    </p>
+    <!-- Confirmação depois que a API grava a demanda no banco. -->
+    <p class="alerta alerta--sucesso" id="sucesso-alerta" role="status" hidden></p>
 
-    <form class="card" id="demanda-form">
+    <!-- novalidate: quem valida e mostra as mensagens é o demanda-form.js (e, de verdade,
+         o servidor). Sem isso o navegador interceptaria o envio com balões próprios. -->
+    <form class="card" id="demanda-form" novalidate>
 
       <!-- ---------------- Título: obrigatório ---------------- -->
       <div class="campo">
         <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-titulo">Título</label>
         <!-- maxlength 160 é o mesmo limite da coluna titulo em database/schema.sql. -->
         <input class="campo__entrada" type="text" id="c-titulo" name="titulo"
-               maxlength="160" required aria-describedby="titulo-ajuda"
+               maxlength="160" required aria-describedby="titulo-ajuda titulo-erro"
                placeholder="Ex.: Corrigir erro ao exportar histórico em PDF">
         <span class="campo__ajuda" id="titulo-ajuda">
           Até 160 caracteres. Descreva o problema ou a entrega, não a solução.
         </span>
+        <span class="campo__erro" id="titulo-erro" hidden></span>
       </div>
 
-      <!-- ---------------- Descrição: opcional ---------------- -->
+      <!-- ---------------- Descrição: obrigatória na API ---------------- -->
       <div class="campo">
-        <label class="campo__rotulo" for="c-descricao">Descrição</label>
-        <textarea class="campo__area" id="c-descricao" name="descricao"
-                  aria-describedby="descricao-ajuda"
+        <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-descricao">Descrição</label>
+        <textarea class="campo__area" id="c-descricao" name="descricao" required
+                  aria-describedby="descricao-ajuda descricao-erro"
                   placeholder="Contexto, como reproduzir, critérios de aceite…"></textarea>
         <span class="campo__ajuda" id="descricao-ajuda">
           A busca da listagem procura tanto no título quanto na descrição.
         </span>
+        <span class="campo__erro" id="descricao-erro" hidden></span>
       </div>
 
-      <!-- ---------------- Projeto e responsável ----------------
-           Ficam lado a lado porque estão ligados: o responsável precisa ser um
-           membro do projeto escolhido (vínculo projeto_membros, escopo 2.1.2 e
-           2.1.3). Hoje GET /usuarios devolve todos os usuários e é só do
-           Administrador (docs/API.md) - limitar aos membros do projeto escolhido
-           depende de uma rota que a API ainda não tem. -->
+      <!-- ---------------- Projeto e responsável ---------------- -->
       <div class="grade-formulario">
         <div class="campo">
           <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-projeto">Projeto associado</label>
-          <!-- Toda demanda é obrigatoriamente vinculada a um projeto (2.2). As
-               opções vêm de GET /projetos, já recortadas pelo perfil. -->
-          <select class="campo__selecao" id="c-projeto" name="projeto" required>
-            <option value="" selected>Selecione o projeto</option>
+          <!-- Toda demanda é obrigatoriamente vinculada a um projeto (2.2). As opções
+               são carregadas de GET /projetos, já recortadas pelo perfil do usuário. -->
+          <select class="campo__selecao" id="c-projeto" name="projeto" required
+                  aria-describedby="projeto-erro">
+            <option value="" selected>Carregando projetos…</option>
           </select>
+          <span class="campo__erro" id="projeto-erro" hidden></span>
         </div>
 
         <div class="campo">
           <label class="campo__rotulo" for="c-responsavel">Responsável</label>
-          <!-- 2.2.5: o responsável PODE permanecer em branco na criação, por isso
-               este campo não é obrigatório e já começa sem ninguém escolhido. -->
+          <!-- 2.2.5: o responsável PODE permanecer em branco na criação. As opções
+               vêm de GET /usuarios, que só o Administrador pode chamar. -->
           <select class="campo__selecao" id="c-responsavel" name="responsavel"
-                  aria-describedby="responsavel-ajuda">
+                  aria-describedby="responsavel-ajuda responsavel-erro">
             <option value="" selected>Sem responsável</option>
           </select>
           <span class="campo__ajuda" id="responsavel-ajuda">
             Pode ficar em branco: a atribuição pode ser feita depois.
           </span>
+          <span class="campo__erro" id="responsavel-erro" hidden></span>
         </div>
       </div>
 
@@ -140,36 +138,39 @@
         <div class="campo">
           <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-tipo">Tipo da demanda</label>
           <!-- Os quatro tipos da seção 2.2.1. -->
-          <select class="campo__selecao" id="c-tipo" name="tipo" required>
+          <select class="campo__selecao" id="c-tipo" name="tipo" required
+                  aria-describedby="tipo-erro">
             <option value="TAREFA" selected>Tarefa</option>
             <option value="DEFEITO">Defeito</option>
             <option value="MELHORIA">Melhoria</option>
             <option value="DOCUMENTACAO">Documentação</option>
           </select>
+          <span class="campo__erro" id="tipo-erro" hidden></span>
         </div>
 
         <div class="campo">
           <label class="campo__rotulo campo__rotulo--obrigatorio" for="c-prioridade">Prioridade</label>
           <!-- As quatro prioridades da seção 2.2.2. Média é o padrão da coluna
                prioridade em database/schema.sql. -->
-          <select class="campo__selecao" id="c-prioridade" name="prioridade" required>
+          <select class="campo__selecao" id="c-prioridade" name="prioridade" required
+                  aria-describedby="prioridade-erro">
             <option value="BAIXA">Baixa</option>
             <option value="MEDIA" selected>Média</option>
             <option value="ALTA">Alta</option>
             <option value="CRITICA">Crítica</option>
           </select>
+          <span class="campo__erro" id="prioridade-erro" hidden></span>
         </div>
 
         <div class="campo">
           <label class="campo__rotulo" for="c-prazo">Prazo de finalização</label>
-          <!-- Começa vazio e sem erro. A mensagem de feriado nacional (2.2.5) vai
-               no .campo__erro abaixo, preenchido por script quando a validação
-               recusar a data. -->
           <input class="campo__entrada" type="date" id="c-prazo" name="prazo"
                  aria-describedby="prazo-ajuda prazo-erro">
           <span class="campo__ajuda" id="prazo-ajuda">
-            Opcional. Pode ser definido depois, quando a demanda entrar em andamento.
+            Opcional. Não pode ser data passada nem feriado nacional.
           </span>
+          <!-- Recebe tanto a validação local (data passada) quanto a mensagem de
+               feriado nacional devolvida pela API (2.2.5). -->
           <span class="campo__erro" id="prazo-erro" hidden></span>
         </div>
       </div>
@@ -177,7 +178,7 @@
       <div class="pagina__topo mt-4">
         <!-- Cancelar volta para a listagem, sem salvar nada. -->
         <a href="demandas.html" class="botao botao--secundario">Cancelar</a>
-        <!-- Única ação primária da tela. Vira "Salvar alterações" no modo edição. -->
+        <!-- Única ação primária da tela. -->
         <button type="submit" class="botao botao--primario" id="botao-salvar">Salvar demanda</button>
       </div>
 
@@ -186,6 +187,6 @@
   </main>
 
   <script src="assets/js/api.js"></script>
-  <script src="assets/js/demanda-form-dados.js"></script>
+  <script src="assets/js/demanda-form.js"></script>
 </body>
 </html>
