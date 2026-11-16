@@ -79,6 +79,8 @@ export interface FiltrosDemanda {
   prioridade?: Prioridade;
   tipo?: TipoDemanda;
   responsavelId?: number;
+  /** true = só demandas sem responsável atribuído (2.2.5). Ignora responsavelId quando presente. */
+  semResponsavel?: boolean;
   projetoId?: number;
   /** Busca textual em título ou descrição. */
   busca?: string;

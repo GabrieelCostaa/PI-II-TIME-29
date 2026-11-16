@@ -1,230 +1,138 @@
-<!--
-====================================================================
-PROJETO INTEGRADOR II - SISTEMA DE ACOMPANHAMENTO DE DEMANDAS
-Arquivo: frontend/dashboard.html
-Autor: Matheus Alves Kusuki De Almeida
-Contato/Identificação: 26007007
-Descrição: Tela inicial (Dashboard) do sistema, responsável por apresentar
-           o resumo geral dos indicadores de demandas (Escopo 2.4).
-====================================================================
--->
-
 <!DOCTYPE html>
+<!--
+  PI-II-TIME-29 - Projeto Integrador II
+  Arquivo: frontend/dashboard.html
+  Autoria original: Matheus Alves Kusuki de Almeida
+  Correção do padrão visual: Henrique Monteiro (@HenriqueVMonteiro)
+  Descrição: Tela inicial (Dashboard), resumo geral dos indicadores de
+             demandas (escopo 2.4).
+
+  CORREÇÃO (issue #16 - integração com a API): a versão original não usava o
+  padrão visual do grupo - "assets/css/styles.css" não existe no repositório,
+  e o cabeçalho/indicadores usavam classes próprias (.cabecalho-conteudo,
+  .indicador-titulo...) que não existem em components.css/layout.css. Trocado
+  pelo cabeçalho e pelos componentes de docs/PADRAO-VISUAL.md
+  (.cabecalho/.menu, .indicador__rotulo/.indicador__valor), sem os quais a
+  tela não tinha nenhum estilo aplicado. Os NOVE indicadores continuam os
+  mesmos da versão original: total, por status, por prioridade e por tipo.
+
+  Os números abaixo (42, 10, 12...) são o estado ANTES do JavaScript rodar -
+  assets/js/dashboard.js (novo, issue #16) substitui todos eles por
+  GET /dashboard/resumo assim que a página carrega.
+-->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Sistema de Demandas</title>
-  
-  <!-- Estilos visuais do projeto -->
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <title>Dashboard — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
 </head>
 <body>
 
-  <!-- CABEÇALHO PADRÃO DO SISTEMA -->
+  <!-- Cabeçalho copiado de _template.html sem alterações, como manda
+       docs/PADRAO-VISUAL.md - só troca qual link recebe .menu__link--ativo. -->
   <header class="cabecalho">
-    <div class="cabecalho-conteudo">
-      <h1 class="logo">Acompanhamento de Demandas</h1>
-      <nav class="navegacao">
-        <ul>
-          <li><a href="dashboard.html" class="ativo">Dashboard</a></li>
-          <li><a href="demandas.html">Demandas</a></li>
-          <li><a href="nova-demanda.html">Nova Demanda</a></li>
-        </ul>
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link menu__link--ativo">Dashboard</a>
+        <a href="demandas.html" class="menu__link">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
       </nav>
-      <div class="usuario-info">
-        <span>Olá, Usuário</span>
-        <a href="login.html" class="btn-sair">Sair</a>
+
+      <div class="cabecalho__usuario">
+        <span id="usuario-nome">Carregando…</span>
+        <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL DO DASHBOARD -->
-  <main class="conteudo-principal">
-    
-    <section class="secao-titulo">
-      <h2>Dashboard de Indicadores</h2>
-      <p>Visão geral do progresso e status das demandas de desenvolvimento.</p>
-    </section>
+  <main class="container">
 
-    <!-- INDICADORES 1 A 6: VISÃO GERAL POR STATUS -->
-    <section class="secao-indicadores">
-      <h3>Visão Geral por Status</h3>
+    <div class="pagina__topo">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="texto-suave texto-sm">Visão geral das demandas cadastradas.</p>
+      </div>
+    </div>
+
+    <!-- Mensagem de erro caso GET /dashboard/resumo falhe (ex.: sessão
+         expirada, API fora do ar). Começa oculta. -->
+    <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+
+    <!-- ---------------- Indicadores 1 a 6: visão geral por status ---------------- -->
+    <section class="mb-5">
+      <h2 class="mb-4">Visão geral por status</h2>
       <div class="grade-indicadores">
-        
-        <!-- Total de Demandas -->
-        <article class="indicador">
-          <span class="indicador-titulo">Total de Demandas</span>
-          <strong class="indicador-valor">42</strong>
-        </article>
-
-        <!-- Demandas Abertas -->
-        <article class="indicador indicador--aberta">
-          <span class="indicador-titulo">Abertas</span>
-          <strong class="indicador-valor">10</strong>
-        </article>
-
-        <!-- Demandas em Andamento -->
-        <article class="indicador indicador--andamento">
-          <span class="indicador-titulo">Em Andamento</span>
-          <strong class="indicador-valor">12</strong>
-        </article>
-
-        <!-- Demandas em Revisão -->
-        <article class="indicador indicador--revisao">
-          <span class="indicador-titulo">Em Revisão</span>
-          <strong class="indicador-valor">8</strong>
-        </article>
-
-        <!-- Demandas Concluídas -->
-        <article class="indicador indicador--concluida">
-          <span class="indicador-titulo">Concluídas</span>
-          <strong class="indicador-valor">9</strong>
-        </article>
-
-        <!-- Demandas Canceladas -->
-        <article class="indicador indicador--cancelada">
-          <span class="indicador-titulo">Canceladas</span>
-          <strong class="indicador-valor">3</strong>
-        </article>
-
+        <div class="indicador">
+          <p class="indicador__rotulo">Total de demandas</p>
+          <p class="indicador__valor" id="total">—</p>
+        </div>
+        <div class="indicador indicador--aberta">
+          <p class="indicador__rotulo">Abertas</p>
+          <p class="indicador__valor" id="qtd-aberta">—</p>
+        </div>
+        <div class="indicador indicador--andamento">
+          <p class="indicador__rotulo">Em andamento</p>
+          <p class="indicador__valor" id="qtd-andamento">—</p>
+        </div>
+        <div class="indicador indicador--revisao">
+          <p class="indicador__rotulo">Em revisão</p>
+          <p class="indicador__valor" id="qtd-revisao">—</p>
+        </div>
+        <div class="indicador indicador--concluida">
+          <p class="indicador__rotulo">Concluídas</p>
+          <p class="indicador__valor" id="qtd-concluida">—</p>
+        </div>
+        <div class="indicador indicador--cancelada">
+          <p class="indicador__rotulo">Canceladas</p>
+          <p class="indicador__valor" id="qtd-cancelada">—</p>
+        </div>
       </div>
     </section>
 
-    <!-- INDICADORES 7 E 8: DISTRIBUIÇÃO POR PRIORIDADE E TIPO -->
-    <section class="secao-distribuicao">
+    <!-- ---------------- Indicadores 7 e 8: por prioridade e por tipo ---------------- -->
+    <section class="mb-5">
       <div class="grade-dupla">
-        
-        <!-- Demandas por Prioridade -->
-        <div class="card-agrupador">
-          <h3>Demandas por Prioridade</h3>
-          <div class="grade-indicadores">
-            <article class="indicador indicador--critica">
-              <span class="indicador-titulo">Crítica</span>
-              <strong class="indicador-valor">4</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Alta</span>
-              <strong class="indicador-valor">11</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Média</span>
-              <strong class="indicador-valor">18</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Baixa</span>
-              <strong class="indicador-valor">9</strong>
-            </article>
-          </div>
+        <div class="card">
+          <h3 class="card__titulo">Por prioridade</h3>
+          <div id="barras-prioridade"></div>
         </div>
-
-        <!-- Demandas por Tipo -->
-        <div class="card-agrupador">
-          <h3>Demandas por Tipo</h3>
-          <div class="grade-indicadores">
-            <article class="indicador">
-              <span class="indicador-titulo">Tarefa</span>
-              <strong class="indicador-valor">15</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Defeito</span>
-              <strong class="indicador-valor">12</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Melhoria</span>
-              <strong class="indicador-valor">10</strong>
-            </article>
-            <article class="indicador">
-              <span class="indicador-titulo">Documentação</span>
-              <strong class="indicador-valor">5</strong>
-            </article>
-          </div>
+        <div class="card">
+          <h3 class="card__titulo">Por tipo</h3>
+          <div id="barras-tipo"></div>
         </div>
-
       </div>
     </section>
 
-    <!-- INDICADOR 9: DEMANDAS CRÍTICAS EM ABERTO -->
-    <section class="secao-tabela">
-      <h3>Demandas Críticas em Aberto</h3>
-      <div class="tabela-envolucro">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Título</th>
-              <th>Projeto</th>
-              <th>Tipo</th>
-              <th>Responsável</th>
-              <th>Prazo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>#DEM-001</td>
-              <td>Erro ao processar pagamento via Pix</td>
-              <td>Checkout do E-commerce</td>
-              <td>Defeito</td>
-              <td>Carlos Silva</td>
-              <td>10/09/2026</td>
-            </tr>
-            <tr>
-              <td>#DEM-004</td>
-              <td>Falha de segurança na autenticação de dois fatores</td>
-              <td>Core da Aplicação</td>
-              <td>Defeito</td>
-              <td>Mariana Ramos</td>
-              <td>11/09/2026</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <!-- ---------------- Indicador 9: demandas críticas em aberto ---------------- -->
+    <section class="mb-5">
+      <div class="grade-dupla">
+        <div class="painel">
+          <div class="painel__cabecalho">
+            <h3 class="painel__titulo">Críticas em aberto</h3>
+            <span class="badge badge--critica" id="contador-criticas">0</span>
+          </div>
+          <div id="lista-criticas"></div>
+        </div>
 
-    <!-- INDICADOR 10: DEMANDAS PRÓXIMAS DO PRAZO DE FINALIZAÇÃO -->
-    <section class="secao-tabela">
-      <h3>Demandas Próximas do Prazo de Finalização</h3>
-      <div class="tabela-envolucro">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Título</th>
-              <th>Projeto</th>
-              <th>Prioridade</th>
-              <th>Status</th>
-              <th>Prazo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>#DEM-008</td>
-              <td>Ajuste de leiaute responsivo no menu lateral</td>
-              <td>Portal Interno</td>
-              <td>Média</td>
-              <td>Em andamento</td>
-              <td>09/09/2026</td>
-            </tr>
-            <tr>
-              <td>#DEM-012</td>
-              <td>Atualização do manual de rotas da API REST</td>
-              <td>Documentação Técnica</td>
-              <td>Baixa</td>
-              <td>Em revisão</td>
-              <td>10/09/2026</td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- ---------------- Indicador 10: próximas do prazo de finalização ---------------- -->
+        <div class="painel">
+          <div class="painel__cabecalho">
+            <h3 class="painel__titulo">Próximas do prazo</h3>
+            <span class="texto-xs texto-suave">próximos 7 dias</span>
+          </div>
+          <div id="lista-proximas"></div>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- RODAPÉ DA PÁGINA -->
-  <footer class="rodape">
-    <p>&copy; 2026 - PI-II-TIME-29. Projeto Integrador II - PUC-Campinas.</p>
-  </footer>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/dashboard.js"></script>
 </body>
 </html>

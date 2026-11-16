@@ -5,6 +5,13 @@
 --            de Demandas de Desenvolvimento. Modelado a partir do Documento de Visão.
 -- SGBD: MySQL 8.0 (escopo, seção 3 - Requisitos de ambiente)
 
+-- Garante que o cliente que executa este script (docker-entrypoint-initdb.d,
+-- CI, ou "mysql < schema.sql" na mão) declare utf8mb4 na conexão. Sem isto, o
+-- cliente pode negociar um charset diferente do da coluna e o MySQL
+-- "converte" os bytes UTF-8 do arquivo como se fossem latin1 - todo acento
+-- grava corrompido (ex.: "histórico" vira "histÃ³rico") mesmo a coluna sendo
+-- utf8mb4. Encontrado testando a API de ponta a ponta com os dados do seed.
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS pi2_time29
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;

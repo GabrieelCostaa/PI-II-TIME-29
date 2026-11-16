@@ -19,6 +19,11 @@ export const pool = mysql.createPool({
   // Datas voltam como string 'YYYY-MM-DD' em vez de objeto Date, evitando
   // problemas de fuso horário no campo prazo_finalizacao.
   dateStrings: true,
+  // Sem isto, o driver negocia um charset diferente do utf8mb4 do banco
+  // (database/schema.sql) e todo acento vem corrompido do MySQL
+  // ("histórico" -> "histÃ³rico") - encontrado testando /demandas de ponta a
+  // ponta com dados reais do seed.
+  charset: 'utf8mb4',
 });
 
 /**
