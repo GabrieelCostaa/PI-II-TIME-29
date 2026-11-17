@@ -37,11 +37,8 @@ Prof. Dr. Luã Muriana e Profa. Dra. Silvia Cristina de Matos Soares.
 
 - [Node.js 22 LTS](https://nodejs.org) — o arquivo `.nvmrc` fixa a versão
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) — para subir o MySQL
+  (ou um MySQL 8 instalado na máquina — ver o passo 2)
 - [Git](https://git-scm.com)
-
-> Sem Docker? Instale o MySQL 8 localmente e execute `database/schema.sql` e
-> `database/seed.sql` manualmente, ajustando `DB_HOST`, `DB_PORT`, `DB_USER` e
-> `DB_PASSWORD` no arquivo `.env`.
 
 ## Como executar
 
@@ -52,36 +49,73 @@ git clone https://github.com/GabrieelCostaa/PI-II-TIME-29.git
 cd PI-II-TIME-29
 ```
 
-### 2. Subir o banco de dados
+### 2. Criar o banco de dados
 
-Com o **Docker Desktop aberto**:
+O banco é o **MySQL 8**. A estrutura está em `database/schema.sql` e os dados de teste
+(usuários, projetos e demandas) em `database/seed.sql`.
+
+**Opção A — Docker (recomendada).** Com o **Docker Desktop aberto**:
 
 ```bash
 docker compose up -d
 ```
 
-O MySQL sobe na porta **3307** do host, já com o schema e os dados de teste aplicados.
-Confira com `docker compose ps`.
+O MySQL sobe na porta **3307** do host e os dois scripts são executados sozinhos na
+primeira subida. Confira com `docker compose ps` (deve aparecer `healthy`). Para apagar
+tudo e recriar o banco do zero: `docker compose down -v && docker compose up -d`.
 
-### 3. Configurar e iniciar a API
+**Opção B — MySQL 8 instalado na máquina.** Execute os scripts nesta ordem:
+
+```bash
+mysql -u root -p < database/schema.sql   # cria o banco pi2_time29 e as tabelas
+mysql -u root -p < database/seed.sql     # insere os dados de teste
+```
+
+Nesse caso, ajuste `DB_PORT` (normalmente `3306`), `DB_USER` e `DB_PASSWORD` no `.env`
+do passo 3.
+
+### 3. Configurar a conexão e iniciar a API
 
 ```bash
 cd backend
 nvm use                 # usa o Node 22 LTS do .nvmrc
-cp .env.example .env    # ajuste JWT_SECRET se quiser
+cp .env.example .env    # configuração da API e da conexão com o banco
 npm install
 npm run dev
 ```
+
+O `.env` já vem pronto para o banco do Docker. O que cada variável faz:
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `PORT` | `3000` | porta em que a API escuta |
+| `DB_HOST`, `DB_PORT` | `localhost`, `3307` | endereço do MySQL (`3307` é a porta do Docker) |
+| `DB_USER`, `DB_PASSWORD` | `pi2`, `pi2` | usuário criado pelo `docker-compose.yml` |
+| `DB_NAME` | `pi2_time29` | nome do banco criado por `schema.sql` |
+| `DB_TIMEZONE` | `-03:00` | fuso das datas e horários gravados (Brasília) |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | — , `8h` | assinatura e validade do token de login |
+| `FERIADOS_API_URL` | BrasilAPI | API externa de feriados nacionais |
 
 A API fica em `http://localhost:3000/api`.
 Verifique com: `curl http://localhost:3000/api/health` → `{"api":"ok","banco":"ok"}`
 
 ### 4. Abrir o frontend
 
-O frontend é estático, sem build. Abra os arquivos de `frontend/` direto no navegador,
-ou use a extensão **Live Server** do VS Code (botão *Go Live*).
+O frontend é estático, sem build. Com a API rodando, abra **`frontend/index.html`**
+(Login) direto no navegador, ou use a extensão **Live Server** do VS Code (botão
+*Go Live*), e entre com um dos usuários de teste abaixo.
 
-Para conhecer o padrão visual do grupo, comece por `frontend/_template.html`.
+| Tela | Arquivo | Como se chega |
+|---|---|---|
+| Login | `index.html` | ponto de entrada; as demais telas exigem login |
+| Dashboard | `dashboard.html` | depois do login |
+| Listagem de Demandas | `demandas.html` | menu **Demandas** |
+| Cadastro/Edição de Demanda | `demanda-form.html` | menu **Nova demanda**, ou **Editar** nos detalhes |
+| Detalhes da Demanda | `demanda-detalhes.html` | título da demanda na Listagem ou no Dashboard |
+
+As telas conversam com a API em `http://localhost:3000/api` (endereço definido em
+`frontend/assets/js/api.js`). Para conhecer o padrão visual do grupo, veja
+`frontend/_template.html`.
 
 ## Usuários de teste
 
