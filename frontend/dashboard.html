@@ -16,9 +16,9 @@
   tela não tinha nenhum estilo aplicado. Os NOVE indicadores continuam os
   mesmos da versão original: total, por status, por prioridade e por tipo.
 
-  Os números abaixo (42, 10, 12...) são o estado ANTES do JavaScript rodar -
-  assets/js/dashboard.js (novo, issue #16) substitui todos eles por
-  GET /dashboard/resumo assim que a página carrega.
+  Nenhum número é fixo no HTML: os indicadores começam com "—" e
+  assets/js/dashboard.js preenche todos a partir de GET /dashboard/resumo
+  assim que a página carrega.
 -->
 <html lang="pt-BR">
 <head>
@@ -44,7 +44,7 @@
       </nav>
 
       <div class="cabecalho__usuario">
-        <span id="usuario-nome">Carregando…</span>
+        <span id="usuario-nome"></span>
         <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
@@ -133,6 +133,8 @@
   </main>
 
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/sessao.js" data-exigir-login></script>
+  <script src="assets/js/formatos.js"></script>
   <script src="assets/js/dashboard.js"></script>
 </body>
 </html>

@@ -1,18 +1,19 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/dashboard.js
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Matheus Kusuki (@matheuskusukii) - exigência de login na tela (hoje
+ *          feita por sessao.js, que também confere a validade do token).
  * Descrição: Busca e desenha os indicadores da tela inicial a partir de
  *            GET /dashboard/resumo (issue #16, escopo 2.4). O recorte por
  *            perfil (Administrador vê tudo; Líder/Membro só os projetos
  *            vinculados) é decidido pelo backend - esta tela só desenha o que
  *            a API devolver.
+ *
+ *            Depende de api.js, sessao.js (com data-exigir-login) e formatos.js.
  */
 
 (function () {
   'use strict';
-
-  var ROTULOS_PRIORIDADE = { CRITICA: 'Crítica', ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' };
-  var ROTULOS_TIPO = { TAREFA: 'Tarefa', DEFEITO: 'Defeito', MELHORIA: 'Melhoria', DOCUMENTACAO: 'Documentação' };
 
   /** Dias entre hoje e o prazo (formato 'AAAA-MM-DD'). Negativo = prazo vencido. */
   function diasAteOPrazo(prazo) {
@@ -21,11 +22,6 @@
     var partes = prazo.split('-');
     var data = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
     return Math.round((data - hoje) / 86400000);
-  }
-
-  function formatarData(prazo) {
-    var p = prazo.split('-');
-    return p[2] + '/' + p[1] + '/' + p[0];
   }
 
   /** Texto curto do prazo: "vencida", "hoje", "amanhã" ou "em N dias". */
@@ -137,10 +133,15 @@
     renderBarras(
       document.getElementById('barras-prioridade'),
       resumo.porPrioridade,
-      ROTULOS_PRIORIDADE,
+      formatos.ROTULOS_PRIORIDADE,
       { CRITICA: 'critica', ALTA: 'alta', MEDIA: 'media', BAIXA: 'baixa' },
     );
-    renderBarras(document.getElementById('barras-tipo'), resumo.porTipo, ROTULOS_TIPO, null);
+    renderBarras(
+      document.getElementById('barras-tipo'),
+      resumo.porTipo,
+      formatos.ROTULOS_TIPO,
+      null,
+    );
 
     document.getElementById('contador-criticas').textContent = resumo.criticasEmAberto.length;
     renderPainel(
@@ -148,7 +149,8 @@
       resumo.criticasEmAberto,
       'Nenhuma demanda crítica em aberto.',
       function (demanda) {
-        return criarItemLista(demanda, demanda.prazoFinalizacao ? formatarData(demanda.prazoFinalizacao) : 'sem prazo', null);
+        var prazo = demanda.prazoFinalizacao ? formatos.data(demanda.prazoFinalizacao) : 'sem prazo';
+        return criarItemLista(demanda, prazo, null);
       },
     );
 
@@ -170,22 +172,8 @@
     areaErro.hidden = false;
   }
 
-    document.addEventListener('DOMContentLoaded', function () {
-    var usuario = usuarioAtual();
-
-    // Se não tem usuário logado, volta para a tela de login
-    if (!usuario) {
-      window.location.href = 'index.html';
-      return;
-    }
-
-    document.getElementById('usuario-nome').textContent = usuario.nome;
-
-    document.getElementById('sair').addEventListener('click', function (evento) {
-      evento.preventDefault();
-      encerrarSessao();
-    });
-
+  // Nome do usuário, "Sair" e a exigência de login ficam por conta de sessao.js.
+  document.addEventListener('DOMContentLoaded', function () {
     api
       .get('/dashboard/resumo')
       .then(desenharResumo)
@@ -196,6 +184,3 @@
       });
   });
 })();
-
-  
- 

@@ -5,10 +5,10 @@
      Descrição: Tela de Listagem de Demandas (Documento de Visão, seções 2.2.9 e 2.3).
                 Apresenta as demandas em tabela, com filtros, busca textual e ordenação.
 
-     Issue #16: a tabela, os filtros, a busca e a ordenação são todos ligados a
-     GET /demandas de verdade (assets/js/demandas.js). O recorte por perfil
-     (Administrador vê tudo; Líder/Membro só os projetos vinculados) é decidido
-     pelo backend - esta tela só desenha o que a API devolver.
+     A tabela, os filtros, a busca e a ordenação são todos ligados a GET /demandas
+     (assets/js/demandas.js); o título de cada linha abre a tela de detalhes. O
+     recorte por perfil (Administrador vê tudo; Líder/Membro só os projetos
+     vinculados) é decidido pelo backend - esta tela só desenha o que a API devolver.
 -->
 <html lang="pt-BR">
 <head>
@@ -34,7 +34,7 @@
       </nav>
 
       <div class="cabecalho__usuario">
-        <span id="usuario-nome">Carregando…</span>
+        <span id="usuario-nome"></span>
         <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
@@ -99,9 +99,9 @@
         </select>
       </div>
 
-      <!-- Projeto e Responsável começam só com a opção "Todos" - o JS preenche
-           o resto a partir de GET /projetos e GET /usuarios, já recortado pelo
-           perfil de quem está logado. -->
+      <!-- Projeto e Responsável começam só com as opções fixas - o JS preenche o
+           resto a partir de GET /projetos e GET /projetos/:id/membros, já
+           recortados pelo perfil de quem está logado. -->
       <div class="campo">
         <label class="campo__rotulo" for="f-projeto">Projeto</label>
         <select class="campo__selecao" id="f-projeto" name="projeto">
@@ -185,6 +185,8 @@
   </main>
 
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/sessao.js" data-exigir-login></script>
+  <script src="assets/js/formatos.js"></script>
   <script src="assets/js/demandas.js"></script>
 </body>
 </html>
