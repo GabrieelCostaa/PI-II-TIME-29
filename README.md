@@ -16,7 +16,7 @@ preservados.
 | Gabriel Costa | *20123097* | [@GabrieelCostaa](https://github.com/GabrieelCostaa) | Login, Dashboard, Detalhes da Demanda |
 | Henrique Monteiro | *20045324* | [@henriquevmonteiro](https://github.com/henriquevmonteiro) | Listagem de Demandas, Cadastro/Edição de Demanda |
 | Murilo Joaquim | *26011052* | [@mu12348](https://github.com/mu12348) | Login, Projetos |
-| Matheus Kusuki | *26007007* |[@matheuskusukii](https://github.com/matheuskusukii)| Login, projetos |
+| Matheus Kusuki | *26007007* |[@matheuskusukii](https://github.com/matheuskusukii)| Login, projetos, Dashboard |
 | Matheus Milanez | *26002584* |[@milanez8](https://github.com/milanez8)| Cadastro/Edição de Demanda |
 
 Orientação: Prof. José Guilherme Picolo, Profa. Dra. Renata Arantes,
