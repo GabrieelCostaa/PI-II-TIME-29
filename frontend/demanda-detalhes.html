@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: frontend/demanda-detalhes.html
+     Autor: Henrique Monteiro (@HenriqueVMonteiro)
+     Descrição: Tela de Detalhes da Demanda (Reunião 5, item 2.2). Mostra os dados
+                da demanda (escopo 2.2.5), o ponto atual no ciclo de vida (2.2.4),
+                os comentários (2.2.6) e o histórico de alterações (2.2.7), e é
+                de onde se muda o status e se cancela a demanda.
+
+                A marcação segue a tela estática que o Gabriel Costa fez na
+                Reunião 2 (removida do repositório quando as telas foram
+                redistribuídas) e os componentes de docs/PADRAO-VISUAL.md
+                (.trilha, .demanda__topo, .ciclo, .linha-tempo, .comentario-form).
+
+     Nada aqui é valor fixo: assets/js/demanda-detalhes.js preenche tudo a partir
+     de GET /demandas/:id, /comentarios e /historico. Os botões de ação aparecem
+     conforme o perfil, mas isso é só conveniência - quem decide se a ação é
+     permitida é a API, e a recusa dela (403, 409) aparece na tela.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demanda — Demandas TIME 29</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <!-- Cabeçalho copiado de _template.html. Nome, perfil e "Sair" são ligados
+       por sessao.js. -->
+  <header class="cabecalho">
+    <div class="cabecalho__interno">
+      <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
+
+      <nav class="menu" aria-label="Menu principal">
+        <a href="dashboard.html" class="menu__link">Dashboard</a>
+        <a href="demandas.html" class="menu__link menu__link--ativo">Demandas</a>
+        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
+      </nav>
+
+      <div class="cabecalho__usuario">
+        <span id="usuario-nome"></span>
+        <a href="#" id="sair" class="menu__link">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <nav class="trilha" aria-label="Trilha de navegação">
+      <a href="dashboard.html">Dashboard</a>
+      <span class="trilha__separador" aria-hidden="true">/</span>
+      <a href="demandas.html">Demandas</a>
+      <span class="trilha__separador" aria-hidden="true">/</span>
+      <span class="trilha__atual" id="trilha-atual">…</span>
+    </nav>
+
+    <!-- Recusas e falhas devolvidas pela API (400, 403, 404, 409, sem conexão). -->
+    <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+    <!-- Confirmação da última ação (status alterado, comentário registrado…). -->
+    <p class="alerta alerta--sucesso" id="sucesso" role="status" hidden></p>
+
+    <!-- Fica oculto até a demanda chegar da API, para não mostrar uma tela vazia. -->
+    <div id="conteudo" hidden>
+
+      <!-- Identificação da demanda + ações permitidas ao perfil -->
+      <div class="demanda__topo">
+        <div>
+          <div class="demanda__identificacao" id="identificacao"></div>
+          <h1 class="demanda__titulo" id="titulo"></h1>
+        </div>
+
+        <!-- "Editar" e os botões de mudança de status, montados pelo script
+             conforme o status atual e o perfil (escopo 2.2.4). -->
+        <div class="demanda__acoes" id="acoes"></div>
+      </div>
+
+      <div class="grade-detalhe">
+
+        <!-- ============ Coluna principal ============ -->
+        <div>
+
+          <section class="card mb-5">
+            <h2 class="card__titulo">Descrição</h2>
+            <p id="descricao"></p>
+          </section>
+
+          <!-- Comentários - escopo 2.2.6: cada comentário guarda autor, data e horário -->
+          <section class="card mb-5">
+            <h2 class="card__titulo">
+              Comentários <span class="card__contador" id="contador-comentarios"></span>
+            </h2>
+
+            <ul class="linha-tempo" id="lista-comentarios"></ul>
+
+            <form class="comentario-form" id="form-comentario" novalidate>
+              <label class="sr-apenas" for="novo-comentario">Novo comentário</label>
+              <textarea class="campo__area" id="novo-comentario" maxlength="2000"
+                        aria-describedby="comentario-erro"
+                        placeholder="Escreva um comentário…"></textarea>
+              <span class="campo__erro" id="comentario-erro" hidden></span>
+              <div class="comentario-form__acoes">
+                <button type="submit" class="botao botao--secundario" id="botao-comentar">Comentar</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Histórico - escopo 2.2.7: registro automático, nunca apagado -->
+          <section class="card">
+            <h2 class="card__titulo">Histórico de alterações</h2>
+            <ul class="linha-tempo" id="lista-historico"></ul>
+          </section>
+
+        </div>
+
+        <!-- ============ Coluna lateral ============ -->
+        <div>
+
+          <!-- Campos mínimos da demanda - escopo 2.2.5 -->
+          <section class="card mb-5">
+            <h2 class="card__titulo">Informações</h2>
+
+            <div class="dado">
+              <p class="dado__rotulo">Projeto</p>
+              <p id="info-projeto"></p>
+            </div>
+            <div class="dado">
+              <p class="dado__rotulo">Responsável</p>
+              <p id="info-responsavel"></p>
+            </div>
+            <div class="dado">
+              <p class="dado__rotulo">Prazo de finalização</p>
+              <p id="info-prazo"></p>
+            </div>
+            <div class="dado">
+              <p class="dado__rotulo">Criada em</p>
+              <p id="info-criacao"></p>
+            </div>
+            <div class="dado">
+              <p class="dado__rotulo">Última atualização</p>
+              <p id="info-atualizacao"></p>
+            </div>
+          </section>
+
+          <!-- Ciclo de vida - escopo 2.2.4 -->
+          <section class="card">
+            <h2 class="card__titulo">Ciclo de vida</h2>
+            <p class="texto-suave texto-xs mb-4">
+              A demanda só avança pelas transições previstas.
+            </p>
+
+            <ol class="ciclo" id="ciclo"></ol>
+
+            <!-- Cancelar não apaga nada: muda o status para Cancelada (2.2.8). -->
+            <button type="button" class="botao botao--perigo botao--bloco mt-4" id="botao-cancelar" hidden>
+              Cancelar demanda
+            </button>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/sessao.js" data-exigir-login></script>
+  <script src="assets/js/formatos.js"></script>
+  <script src="assets/js/demanda-detalhes.js"></script>
+</body>
+</html>
