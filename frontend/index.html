@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <!-- PI-II-TIME-29 - Projeto Integrador II
      Arquivo: frontend/index.html
-     Autor: Murilo [Joaquim] (@mu12348])
+     Autor: Murilo Joaquim (@mu12348)
      Descrição: Tela de entrada do sistema (Login). O escopo do Documento de
                 Visão, seção 2.1, exige que o sistema possua autenticação e que
                 as funcionalidades disponíveis dependam do perfil do usuário
                 logado.
 
-     DECISÃO DE LAYOUT (combinar com o grupo): esta versão inclui o cabeçalho
-     padrão (Reunião 2, item 4) igual às outras telas, por pedido explícito do
-     time. Isso é diferente da primeira versão dessa tela, que não tinha
-     cabeçalho por o usuário ainda não estar autenticado. Como o cabeçalho
-     mostra "Ana Administradora" e o link "Sair", ele só fará sentido de verdade
-     quando existir uma sessão real - por enquanto é só o padrão visual.
+     Reunião 5 (item 2.2): o formulário envia e-mail e senha para
+     POST /auth/login (assets/js/api.js + assets/js/login.js) e a sessão fica
+     guardada para as demais telas (assets/js/sessao.js). Credenciais de teste
+     em database/seed.sql (senha "senha123" para todos).
 
-     Issue #16: o formulário chama POST /auth/login de verdade através de
-     assets/js/api.js + assets/js/login.js. Credenciais de teste em
-     database/seed.sql (qualquer e-mail cadastrado, senha "senha123").
+     CABEÇALHO: segue o padrão do grupo (Reunião 2, item 4), com o menu sempre
+     visível. Só o bloco do usuário (nome + "Sair") começa ESCONDIDO e aparece
+     quando existe uma sessão válida - o nome mostrado vem do usuário devolvido
+     pela API, nunca de um valor fixo no HTML (Reunião 5, item 2.2: "dados
+     vindos do banco").
 -->
 <html lang="pt-BR">
 <head>
@@ -33,27 +33,25 @@
 
   <!-- ==================================================================
        CABEÇALHO PADRÃO DO GRUPO (Reunião 2, item 4)
-       Copiado exatamente igual ao das outras telas, como manda o
-       frontend/README.md. Nenhum link recebe "menu__link--ativo" aqui porque
-       "Login" não é um destino do menu interno - é a porta de entrada.
+       O menu fica sempre visível (sem sessão, os links levam de volta ao
+       login). O bloco do usuário tem "hidden" e é liberado por login.js apenas
+       quando há sessão válida, para não exibir um nome inventado.
        =================================================================== -->
   <header class="cabecalho">
     <div class="cabecalho__interno">
       <a href="dashboard.html" class="cabecalho__marca">Demandas · TIME 29</a>
 
-      <nav class="menu" aria-label="Menu principal">
+      <nav class="menu" id="menu-principal" aria-label="Menu principal">
         <a href="dashboard.html" class="menu__link">Dashboard</a>
         <a href="demandas.html" class="menu__link">Demandas</a>
-        <a href="demanda-form.html" class="menu__link">Nova demanda</a>
-        <!-- Link para a tela de Projetos (feita por mim). Se o time ainda não
-             tiver adicionado esse link nas outras telas, avise para
-             sincronizarem. -->
+        <a href="demanda-form.html" class="menu__link" id="link-nova-demanda">Nova demanda</a>
+        <!-- Atenção: projetos.html ainda não existe no repositório. -->
         <a href="projetos.html" class="menu__link">Projetos</a>
       </nav>
 
-      <div class="cabecalho__usuario">
-        <span>Ana Administradora</span>
-        <a href="index.html" class="menu__link">Sair</a>
+      <div class="cabecalho__usuario" id="bloco-usuario" hidden>
+        <span id="usuario-nome"></span>
+        <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
   </header>
@@ -73,7 +71,12 @@
       <div class="card">
         <h1 class="card__titulo">Entrar</h1>
 
-                <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
+        <!-- Aviso informativo: "sessão expirou" ou "você já está conectado". -->
+        <p class="alerta alerta--info" id="aviso" role="status" hidden></p>
+
+        <!-- Erros de validação local e mensagens devolvidas pela API (400, 401,
+             404, 5xx ou API fora do ar) aparecem aqui, na própria tela. -->
+        <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
 
         <form id="form-login" novalidate>
 
@@ -97,9 +100,8 @@
           </div>
 
           <!-- botao--bloco faz o botão ocupar 100% da largura do formulário.
-               Sem JavaScript, o clique aqui só dispara a validação nativa do
-               navegador; o formulário ainda não envia para lugar nenhum
-               (não há action nem backend nesta etapa). -->
+               O envio é interceptado por login.js, que valida os campos e chama
+               a API; o botão fica desabilitado enquanto a resposta não chega. -->
           <button type="submit" class="botao botao--primario botao--bloco">Entrar</button>
         </form>
       </div>
@@ -110,6 +112,9 @@
   </main>
 
   <script src="assets/js/api.js"></script>
+  <!-- Sem data-exigir-login: aqui o sessao.js só oferece funções (a tela de
+       Login não pode se redirecionar para o login). -->
+  <script src="assets/js/sessao.js"></script>
   <script src="assets/js/login.js"></script>
 </body>
 </html>
