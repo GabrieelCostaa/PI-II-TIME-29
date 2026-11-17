@@ -170,9 +170,16 @@
     areaErro.hidden = false;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function () {
     var usuario = usuarioAtual();
-    document.getElementById('usuario-nome').textContent = usuario ? usuario.nome : '';
+
+    // Se não tem usuário logado, volta para a tela de login
+    if (!usuario) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    document.getElementById('usuario-nome').textContent = usuario.nome;
 
     document.getElementById('sair').addEventListener('click', function (evento) {
       evento.preventDefault();
@@ -189,3 +196,6 @@
       });
   });
 })();
+
+  
+ 
