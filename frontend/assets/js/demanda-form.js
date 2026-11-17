@@ -5,10 +5,12 @@
  * Descrição: Formulário de Cadastro de Demanda (Documento de Visão, seção 2.2.5).
  *            Reunião 3: validações em JavaScript. Reunião 5: integração com a API.
  *
+ * DIVISÃO COM demanda-form-dados.js (Henrique Monteiro): aquele arquivo carrega os
+ * seletores de projeto e responsável (GET /projetos e GET /usuarios), o nome do
+ * usuário no cabeçalho e o modo edição (?id=N). Este arquivo cuida do CADASTRO.
+ *
  * O QUE ESTE ARQUIVO FAZ:
- * - exige sessão: sem login, volta para index.html; mostra o nome do usuário e o "Sair";
- * - carrega os projetos de GET /projetos e os responsáveis de GET /usuarios, ou
- *   seja, os dados vêm do banco e não do HTML;
+ * - exige sessão: sem login, volta para index.html;
  * - valida título, descrição, projeto, tipo, prioridade e prazo antes de enviar
  *   (essas validações NÃO substituem as do servidor, que são as que valem);
  * - envia a demanda com POST /demandas (via api.js, que manda o token);
@@ -30,11 +32,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = "index.html";
     return;
   }
-  document.getElementById("usuario-nome").textContent = usuario.nome;
-  document.getElementById("sair").addEventListener("click", (evento) => {
-    evento.preventDefault();
-    encerrarSessao();
-  });
+
+  // Modo edição (?id=N): quem trata é o demanda-form-dados.js, que avisa que o PUT
+  // ainda não existe. Aqui não se envia nada, para nunca criar uma demanda nova
+  // por engano quando a pessoa queria editar.
+  if (new URLSearchParams(window.location.search).get("id")) return;
 
   const campos = {
     titulo: document.getElementById("c-titulo"),
@@ -46,8 +48,26 @@ document.addEventListener("DOMContentLoaded", () => {
     prazo: document.getElementById("c-prazo"),
   };
   const botaoSalvar = document.getElementById("botao-salvar");
-  const alertaErro = document.getElementById("form-erro");
-  const alertaSucesso = document.getElementById("sucesso-alerta");
+  let alertaErro = document.getElementById("erro") || document.getElementById("form-erro");
+  if (!alertaErro) {
+    // O HTML não trouxe o alerta de erro geral: cria um logo acima do formulário.
+    alertaErro = document.createElement("p");
+    alertaErro.className = "alerta alerta--erro";
+    alertaErro.id = "erro";
+    alertaErro.setAttribute("role", "alert");
+    alertaErro.hidden = true;
+    form.insertAdjacentElement("beforebegin", alertaErro);
+  }
+  let alertaSucesso = document.getElementById("sucesso-alerta");
+  if (!alertaSucesso) {
+    // O HTML não trouxe o alerta de sucesso: cria um logo acima do formulário.
+    alertaSucesso = document.createElement("p");
+    alertaSucesso.className = "alerta alerta--sucesso";
+    alertaSucesso.id = "sucesso-alerta";
+    alertaSucesso.setAttribute("role", "status");
+    alertaSucesso.hidden = true;
+    form.insertAdjacentElement("beforebegin", alertaSucesso);
+  }
 
   const TIPOS_VALIDOS = ["TAREFA", "DEFEITO", "MELHORIA", "DOCUMENTACAO"]; // 2.2.1
   const PRIORIDADES_VALIDAS = ["BAIXA", "MEDIA", "ALTA", "CRITICA"]; // 2.2.2
@@ -65,11 +85,16 @@ document.addEventListener("DOMContentLoaded", () => {
   /** Marca um campo como inválido: liga aria-invalid e mostra a mensagem de erro. */
   function marcarInvalido(campo, mensagem) {
     campo.setAttribute("aria-invalid", "true");
-    const erro = document.getElementById(idDoErro(campo));
-    if (erro) {
-      erro.textContent = mensagem;
-      erro.hidden = false;
+    let erro = document.getElementById(idDoErro(campo));
+    if (!erro) {
+      // O HTML não trouxe o <span> deste campo: cria um logo depois dele.
+      erro = document.createElement("span");
+      erro.className = "campo__erro";
+      erro.id = idDoErro(campo);
+      campo.insertAdjacentElement("afterend", erro);
     }
+    erro.textContent = mensagem;
+    erro.hidden = false;
   }
 
   /** Limpa o estado de erro de um campo. */
@@ -194,47 +219,8 @@ document.addEventListener("DOMContentLoaded", () => {
   campos.prioridade.addEventListener("change", validarPrioridade);
   campos.prazo.addEventListener("change", validarPrazo);
 
-  // ---------- Carga dos seletores a partir da API (dados do banco) ----------
-
-  /** Acrescenta <option> a um <select> a partir de uma lista { id, nome }. */
-  function preencherSelecao(selecao, itens) {
-    itens.forEach((item) => {
-      const opcao = document.createElement("option");
-      opcao.value = item.id;
-      opcao.textContent = item.nome;
-      selecao.appendChild(opcao);
-    });
-  }
-
-  async function carregarProjetos() {
-    try {
-      const projetos = await api.get("/projetos");
-      campos.projeto.innerHTML = "";
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent =
-        projetos.length > 0 ? "Selecione o projeto" : "Nenhum projeto disponível para o seu perfil";
-      campos.projeto.appendChild(placeholder);
-      preencherSelecao(campos.projeto, projetos);
-    } catch (erro) {
-      campos.projeto.innerHTML = '<option value="">Não foi possível carregar os projetos</option>';
-      mostrarErroGeral(erro.message);
-    }
-  }
-
-  async function carregarResponsaveis() {
-    // GET /usuarios é exclusivo do Administrador (docs/API.md). Para Líder a API
-    // responde 403: o seletor fica só com "Sem responsável", e a atribuição pode
-    // ser feita depois, pelo Administrador ou na tela de detalhes.
-    try {
-      const usuarios = await api.get("/usuarios");
-      preencherSelecao(campos.responsavel, usuarios);
-    } catch (erro) {
-      document.getElementById("responsavel-ajuda").textContent =
-        "A lista de responsáveis só está disponível para o Administrador. " +
-        "A atribuição pode ser feita depois.";
-    }
-  }
+  // Os seletores de projeto e responsável são preenchidos pelo demanda-form-dados.js
+  // (GET /projetos e GET /usuarios). O valor escolhido é lido só na hora do envio.
 
   // Membro da Equipe não cadastra demanda (2.1.2). O servidor devolve 403 de qualquer
   // jeito; aqui só evitamos que a pessoa preencha um formulário que não vai enviar.
@@ -242,9 +228,6 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarErroGeral("O seu perfil (Membro da Equipe) não pode cadastrar demandas.");
     botaoSalvar.disabled = true;
   }
-
-  carregarProjetos();
-  carregarResponsaveis();
 
   // ---------- Erros devolvidos pela API: mostrar no campo certo ----------
 
