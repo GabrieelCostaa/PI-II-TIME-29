@@ -1,6 +1,9 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/services/demandaGestaoService.ts
  * Autor: Murilo Joaquim (@mu12348)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - prazo e acesso ao projeto
+ *          validados pelas mesmas funções do cadastro (prazoService e
+ *          projetoService); responsável precisa estar vinculado ao projeto.
  * Descrição: Regras de negócio da gestão de uma demanda já cadastrada
  *            (Reunião 5, item 3; escopo 2.1, 2.2.4, 2.2.5, 2.2.7 e 2.2.8):
  *            detalhes, edição, mudança de status, responsável, prioridade e
@@ -20,20 +23,20 @@
 
 import { CampoHistorico, Prioridade, StatusDemanda } from '../domain/enums.js';
 import type { TipoDemanda } from '../domain/enums.js';
-import { Acao, enxergaTodosOsProjetos, perfilPode } from '../domain/permissoes.js';
+import { Acao, perfilPode } from '../domain/permissoes.js';
 import {
   motivoTransicaoInvalida,
   perfilPodeTransicionar,
   transicaoEhValida,
 } from '../domain/transicoes.js';
 import type { DemandaDetalhada } from '../domain/tipos.js';
-import { validarPrazoFinalizacao } from '../integrations/feriadosApi.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 import * as gestaoRepository from '../repositories/demandaGestaoRepository.js';
 import type { Alteracao, NovoRegistroHistorico } from '../repositories/demandaGestaoRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
-import { dataDoCalendarioValida } from '../utils/datas.js';
 import { ErroConflito, ErroNaoEncontrado, ErroPermissao, ErroValidacao } from '../utils/erros.js';
+import { validarPrazo } from './prazoService.js';
+import { usuarioAcessaProjeto } from './projetoService.js';
 
 /** Campos editáveis em PUT /demandas/:id. `undefined` = campo não enviado. */
 export interface DadosEdicao {
@@ -51,11 +54,6 @@ function paraHistorico(texto: string | null): string | null {
   return texto.length > LIMITE_HISTORICO ? `${texto.slice(0, LIMITE_HISTORICO - 1)}…` : texto;
 }
 
-/** Data de hoje (AAAA-MM-DD) no fuso do servidor - mesma regra do cadastro. */
-function hoje(): string {
-  return new Date().toLocaleDateString('sv-SE');
-}
-
 /** Garante que o perfil tem a permissão da ação (RBAC, domain/permissoes.ts). */
 function exigir(usuario: UsuarioAutenticado, acao: Acao, mensagem: string): void {
   if (!perfilPode(usuario.perfil, acao)) throw new ErroPermissao(mensagem);
@@ -71,13 +69,10 @@ export async function carregarComAcesso(
   demandaId: number,
 ): Promise<DemandaDetalhada> {
   const demanda = await gestaoRepository.buscarPorId(demandaId);
-  if (!demanda) throw new ErroNaoEncontrado('Demanda');
+  if (!demanda) throw new ErroNaoEncontrado('Demanda não encontrada.');
 
-  if (!enxergaTodosOsProjetos(usuario.perfil)) {
-    const vinculados = await projetoRepository.listarIdsVinculadosAoUsuario(usuario.id);
-    if (!vinculados.includes(demanda.projetoId)) {
-      throw new ErroPermissao('Você não tem acesso às demandas deste projeto.');
-    }
+  if (!(await usuarioAcessaProjeto(usuario, demanda.projetoId))) {
+    throw new ErroPermissao('Você não tem acesso às demandas deste projeto.');
   }
   return demanda;
 }
@@ -85,7 +80,7 @@ export async function carregarComAcesso(
 /** Relê a demanda depois de gravar, para devolver o estado final ao cliente. */
 async function relerDemanda(demandaId: number): Promise<DemandaDetalhada> {
   const atualizada = await gestaoRepository.buscarPorId(demandaId);
-  if (!atualizada) throw new ErroNaoEncontrado('Demanda');
+  if (!atualizada) throw new ErroNaoEncontrado('Demanda não encontrada.');
   return atualizada;
 }
 
@@ -138,17 +133,9 @@ export async function editarDemanda(
   }
   if (dados.prazoFinalizacao !== undefined && dados.prazoFinalizacao !== atual.prazoFinalizacao) {
     const prazo = dados.prazoFinalizacao;
-    if (prazo !== null) {
-      // Mesmas regras do cadastro: data real, não anterior a hoje e NUNCA
-      // feriado nacional (API externa -> 400, escopo 2.2.5).
-      if (!dataDoCalendarioValida(prazo)) {
-        throw new ErroValidacao('Prazo de finalização inválido. Use uma data real no formato AAAA-MM-DD.');
-      }
-      if (prazo < hoje()) {
-        throw new ErroValidacao('O prazo de finalização não pode ser anterior à data de hoje.');
-      }
-      await validarPrazoFinalizacao(prazo);
-    }
+    // Mesmas regras do cadastro (prazoService): data real, não anterior a hoje
+    // e NUNCA feriado nacional (API externa -> 400, escopo 2.2.5).
+    if (prazo !== null) await validarPrazo(prazo);
     alteracoes.push({ coluna: 'prazo_finalizacao', valor: prazo });
     historico.push({
       campo: CampoHistorico.PRAZO_FINALIZACAO,
@@ -219,10 +206,15 @@ export async function alterarResponsavel(
 
   if (responsavelId === atual.responsavelId) return atual;
 
+  // Só quem está vinculado ao projeto pode ser responsável: fora dele, a pessoa
+  // não enxergaria a demanda que recebeu (2.1.3).
   let nomeNovo: string | null = null;
   if (responsavelId !== null) {
-    nomeNovo = await gestaoRepository.buscarNomeDoUsuarioAtivo(responsavelId);
-    if (nomeNovo === null) throw new ErroValidacao('O responsável informado não existe ou está inativo.');
+    const membro = await projetoRepository.buscarMembro(atual.projetoId, responsavelId);
+    if (!membro) {
+      throw new ErroValidacao('O responsável informado não está vinculado ao projeto da demanda.');
+    }
+    nomeNovo = membro.nome;
   }
 
   await gravar(
@@ -296,7 +288,7 @@ export async function cancelarDemanda(
   return relerDemanda(demandaId);
 }
 
-/** Atalho para o repositório; lança 404 se a demanda sumiu no meio do caminho. */
+/** Atalho para o repositório: false quando a demanda não está mais no `statusEsperado`. */
 async function gravar(
   demandaId: number,
   usuarioId: number,

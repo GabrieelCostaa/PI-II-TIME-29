@@ -15,11 +15,11 @@
  *            (2.2.8). Cancelar é um UPDATE de status.
  */
 
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { ResultSetHeader } from 'mysql2/promise';
 import { emTransacao, pool } from '../config/database.js';
 import type { CampoHistorico, StatusDemanda } from '../domain/enums.js';
 import type { DemandaDetalhada } from '../domain/tipos.js';
-import { paraDemandaDetalhada } from './demandaRepository.js';
+import { paraDemandaDetalhada, SELECT_DEMANDA_DETALHADA } from './demandaRepository.js';
 import type { LinhaDemandaDetalhada } from './demandaRepository.js';
 
 /**
@@ -60,16 +60,6 @@ export interface NovoRegistroHistorico {
   valorNovo: string | null;
 }
 
-interface LinhaNome extends RowDataPacket {
-  nome: string;
-}
-
-/** Consulta base: demanda + nome do projeto + nome do responsável. */
-const SELECT_DEMANDA_DETALHADA = `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
-     FROM demandas d
-     LEFT JOIN projetos p ON p.id = d.projeto_id
-     LEFT JOIN usuarios u ON u.id = d.responsavel_id`;
-
 /** GET /demandas/:id - devolve a demanda ou null quando o id não existe. */
 export async function buscarPorId(id: number): Promise<DemandaDetalhada | null> {
   const [linhas] = await pool.execute<LinhaDemandaDetalhada[]>(
@@ -78,18 +68,6 @@ export async function buscarPorId(id: number): Promise<DemandaDetalhada | null> 
   );
   const linha = linhas[0];
   return linha ? paraDemandaDetalhada(linha) : null;
-}
-
-/**
- * Nome do usuário ATIVO com esse id, ou null se não existir. Serve para validar
- * o responsável informado e para gravar o nome dele no histórico.
- */
-export async function buscarNomeDoUsuarioAtivo(usuarioId: number): Promise<string | null> {
-  const [linhas] = await pool.execute<LinhaNome[]>(
-    'SELECT nome FROM usuarios WHERE id = ? AND ativo = TRUE LIMIT 1',
-    [usuarioId],
-  );
-  return linhas[0]?.nome ?? null;
 }
 
 interface ParametrosAlteracao {
