@@ -6,9 +6,10 @@
               (Reunião 5): ids e mensagens de erro para as validações em JavaScript,
               seletores de projeto e responsável carregados do banco, envio real
               para POST /demandas.
-     Descrição: Tela de Cadastro de Demanda (Documento de Visão, seção 2.2.5).
+     Descrição: Tela de Cadastro/Edição de Demanda (Documento de Visão, seção 2.2.5).
                 Formulário com os campos mínimos da demanda: título, descrição, tipo,
                 prioridade, projeto associado, responsável e prazo de finalização.
+                Com ?id=N na URL, a mesma tela edita a demanda N (Reunião 5, item 3).
 
      DUAS DECISÕES QUE O ESCOPO OBRIGA E QUE SÃO VISÍVEIS AQUI:
      1. Não existe campo de status. Toda demanda nasce com status Aberta (2.2.3), e as
@@ -21,9 +22,10 @@
      preenchidas automaticamente pelo servidor (2.2.5).
 
      COMO OS DADOS CHEGAM: os projetos vêm de GET /projetos e os responsáveis de
-     GET /usuarios (assets/js/demanda-form-dados.js, do Henrique). O envio e as
-     validações do cadastro são do assets/js/demanda-form.js. Nada aqui é valor fixo
-     do HTML. -->
+     GET /projetos/:id/membros, conforme o projeto escolhido; no modo edição a demanda
+     vem de GET /demandas/:id (assets/js/demanda-form-dados.js, do Henrique). As
+     validações e o envio do cadastro são do assets/js/demanda-form.js. Nada aqui é
+     valor fixo do HTML. -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -48,7 +50,7 @@
       </nav>
 
       <div class="cabecalho__usuario">
-        <span id="usuario-nome">Carregando…</span>
+        <span id="usuario-nome"></span>
         <a href="#" id="sair" class="menu__link">Sair</a>
       </div>
     </div>
@@ -74,11 +76,6 @@
     <!-- Erros gerais devolvidos pela API (400, 403, 500...) e falhas de conexão.
          Os erros de cada campo aparecem junto do campo, nos .campo__erro. -->
     <p class="alerta alerta--erro" id="erro" role="alert" hidden></p>
-
-    <!-- Aparece no modo edição (?id=N) enquanto a API não tiver PUT /demandas/:id. -->
-    <p class="alerta alerta--info" id="aviso-edicao" role="status" hidden>
-      A edição ainda não está disponível: a API não tem PUT /demandas/:id.
-    </p>
 
     <!-- Confirmação depois que a API grava a demanda no banco. -->
     <p class="alerta alerta--sucesso" id="sucesso-alerta" role="status" hidden></p>
@@ -128,13 +125,14 @@
         <div class="campo">
           <label class="campo__rotulo" for="c-responsavel">Responsável</label>
           <!-- 2.2.5: o responsável PODE permanecer em branco na criação. As opções
-               vêm de GET /usuarios, que só o Administrador pode chamar. -->
+               vêm de GET /projetos/:id/membros: só quem está vinculado ao projeto
+               escolhido pode ser responsável. -->
           <select class="campo__selecao" id="c-responsavel" name="responsavel"
                   aria-describedby="responsavel-ajuda responsavel-erro">
             <option value="" selected>Sem responsável</option>
           </select>
           <span class="campo__ajuda" id="responsavel-ajuda">
-            Pode ficar em branco: a atribuição pode ser feita depois. A lista de responsáveis só é carregada para o Administrador.
+            Opcional: a atribuição pode ser feita depois. A lista mostra os membros do projeto escolhido.
           </span>
           <span class="campo__erro" id="responsavel-erro" hidden></span>
         </div>
@@ -183,8 +181,8 @@
       </div>
 
       <div class="pagina__topo mt-4">
-        <!-- Cancelar volta para a listagem, sem salvar nada. -->
-        <a href="demandas.html" class="botao botao--secundario">Cancelar</a>
+        <!-- Cancelar volta para a listagem (ou para os detalhes, na edição), sem salvar nada. -->
+        <a href="demandas.html" class="botao botao--secundario" id="link-cancelar">Cancelar</a>
         <!-- Única ação primária da tela. -->
         <button type="submit" class="botao botao--primario" id="botao-salvar">Salvar demanda</button>
       </div>
@@ -194,6 +192,8 @@
   </main>
 
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/sessao.js" data-exigir-login></script>
+  <script src="assets/js/formatos.js"></script>
   <script src="assets/js/demanda-form-dados.js"></script>
   <script src="assets/js/demanda-form.js"></script>
 </body>
