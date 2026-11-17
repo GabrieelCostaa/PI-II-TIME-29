@@ -180,6 +180,7 @@
     }
 
     document.getElementById('usuario-nome').textContent = usuario.nome;
+
     document.getElementById('sair').addEventListener('click', function (evento) {
       evento.preventDefault();
       encerrarSessao();
@@ -195,3 +196,6 @@
       });
   });
 })();
+
+  
+ 
