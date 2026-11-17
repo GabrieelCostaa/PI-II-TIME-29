@@ -11,7 +11,7 @@ import { ErroAplicacao, ErroNaoEncontrado } from '../utils/erros.js';
 
 /** Rota inexistente - registrado DEPOIS de todas as rotas da aplicação. */
 export function rotaNaoEncontrada(_req: Request, _res: Response, next: NextFunction): void {
-  next(new ErroNaoEncontrado('Rota'));
+  next(new ErroNaoEncontrado('Rota não encontrada.'));
 }
 
 export function tratadorErros(

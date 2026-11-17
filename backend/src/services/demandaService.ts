@@ -14,13 +14,13 @@
 
 import { enxergaTodosOsProjetos } from '../domain/permissoes.js';
 import type { DemandaDetalhada, FiltrosDemanda } from '../domain/tipos.js';
-import { validarPrazoFinalizacao } from '../integrations/feriadosApi.js';
 import * as demandaRepository from '../repositories/demandaRepository.js';
 import type { NovaDemanda } from '../repositories/demandaRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
-import { dataDoCalendarioValida } from '../utils/datas.js';
 import { ErroPermissao, ErroValidacao } from '../utils/erros.js';
+import { validarPrazo } from './prazoService.js';
+import { usuarioAcessaProjeto } from './projetoService.js';
 
 export async function listarDemandas(usuario: UsuarioAutenticado, filtros: FiltrosDemanda) {
   const projetosPermitidos = enxergaTodosOsProjetos(usuario.perfil)
@@ -37,11 +37,6 @@ export async function listarDemandas(usuario: UsuarioAutenticado, filtros: Filtr
 /** Dados do cadastro depois da validação de formato feita pelo controller. */
 export type DadosCadastroDemanda = Omit<NovaDemanda, 'criadoPorId'>;
 
-/** Data de hoje no formato AAAA-MM-DD, no fuso do servidor. */
-function hoje(): string {
-  return new Date().toLocaleDateString('sv-SE');
-}
-
 export async function criarDemanda(
   usuario: UsuarioAutenticado,
   dados: DadosCadastroDemanda,
@@ -52,29 +47,21 @@ export async function criarDemanda(
   }
 
   // Líder só cadastra em projeto ao qual está vinculado (2.1.2). Admin cadastra em qualquer um.
-  if (!enxergaTodosOsProjetos(usuario.perfil)) {
-    const vinculados = await projetoRepository.listarIdsVinculadosAoUsuario(usuario.id);
-    if (!vinculados.includes(dados.projetoId)) {
-      throw new ErroPermissao('Você só pode cadastrar demandas nos projetos aos quais está vinculado.');
-    }
+  if (!(await usuarioAcessaProjeto(usuario, dados.projetoId))) {
+    throw new ErroPermissao('Você só pode cadastrar demandas nos projetos aos quais está vinculado.');
   }
 
-  // Responsável é opcional, mas se vier precisa existir.
-  if (dados.responsavelId !== null && !(await demandaRepository.usuarioExiste(dados.responsavelId))) {
-    throw new ErroValidacao('O responsável informado não existe.');
+  // Responsável é opcional, mas se vier precisa estar vinculado ao projeto:
+  // quem está fora dele não enxergaria a demanda que recebeu (2.1.3).
+  if (
+    dados.responsavelId !== null &&
+    !(await projetoRepository.buscarMembro(dados.projetoId, dados.responsavelId))
+  ) {
+    throw new ErroValidacao('O responsável informado não está vinculado ao projeto da demanda.');
   }
 
-  // Prazo é opcional. Se vier: data real, não anterior a hoje (mesma regra da tela)
-  // e não pode ser feriado nacional (API externa, 2.2.5).
-  if (dados.prazoFinalizacao !== null) {
-    if (!dataDoCalendarioValida(dados.prazoFinalizacao)) {
-      throw new ErroValidacao('Prazo de finalização inválido. Use uma data real no formato AAAA-MM-DD.');
-    }
-    if (dados.prazoFinalizacao < hoje()) {
-      throw new ErroValidacao('O prazo de finalização não pode ser anterior à data de hoje.');
-    }
-    await validarPrazoFinalizacao(dados.prazoFinalizacao);
-  }
+  // Prazo é opcional. Se vier, vale a mesma regra da edição (prazoService).
+  if (dados.prazoFinalizacao !== null) await validarPrazo(dados.prazoFinalizacao);
 
   return demandaRepository.inserir({ ...dados, criadoPorId: usuario.id });
 }

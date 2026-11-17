@@ -2,12 +2,16 @@
  * PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/demanda-form.js
  * Autor: Matheus Milanez (@milanez8)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - as mesmas validações passam
+ *          a valer no modo edição (?id=N), que entrega os dados validados para
+ *          demanda-form-dados.js gravar.
  * Descrição: Formulário de Cadastro de Demanda (Documento de Visão, seção 2.2.5).
  *            Reunião 3: validações em JavaScript. Reunião 5: integração com a API.
  *
  * DIVISÃO COM demanda-form-dados.js (Henrique Monteiro): aquele arquivo carrega os
- * seletores de projeto e responsável (GET /projetos e GET /usuarios), o nome do
- * usuário no cabeçalho e o modo edição (?id=N). Este arquivo cuida do CADASTRO.
+ * seletores de projeto e responsável (GET /projetos e GET /projetos/:id/membros) e
+ * cuida do modo edição (?id=N): preenche o formulário e grava as alterações. Este
+ * arquivo cuida das VALIDAÇÕES (nos dois modos) e do envio do CADASTRO.
  *
  * O QUE ESTE ARQUIVO FAZ:
  * - exige sessão: sem login, volta para index.html;
@@ -33,10 +37,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  // Modo edição (?id=N): quem trata é o demanda-form-dados.js, que avisa que o PUT
-  // ainda não existe. Aqui não se envia nada, para nunca criar uma demanda nova
-  // por engano quando a pessoa queria editar.
-  if (new URLSearchParams(window.location.search).get("id")) return;
+  // Modo edição (?id=N): as validações abaixo valem igual, mas quem grava é o
+  // demanda-form-dados.js - assim nunca se cria uma demanda nova por engano
+  // quando a pessoa queria editar.
+  const edicao = window.demandaEdicao;
 
   const campos = {
     titulo: document.getElementById("c-titulo"),
@@ -183,7 +187,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function validarPrazo() {
     const valor = campos.prazo.value; // "" quando vazio - o campo é opcional (2.2.5)
-    if (valor === "") {
+    // Na edição, um prazo que não foi alterado não é revalidado (o servidor também
+    // só valida o prazo que mudou): senão uma demanda antiga, com o prazo já
+    // vencido, não poderia ter nem o título corrigido.
+    if (valor === "" || (edicao && valor === edicao.prazoOriginal())) {
       marcarValido(campos.prazo);
       return true;
     }
@@ -220,12 +227,12 @@ document.addEventListener("DOMContentLoaded", () => {
   campos.prazo.addEventListener("change", validarPrazo);
 
   // Os seletores de projeto e responsável são preenchidos pelo demanda-form-dados.js
-  // (GET /projetos e GET /usuarios). O valor escolhido é lido só na hora do envio.
+  // (GET /projetos e GET /projetos/:id/membros). O valor escolhido é lido só no envio.
 
-  // Membro da Equipe não cadastra demanda (2.1.2). O servidor devolve 403 de qualquer
-  // jeito; aqui só evitamos que a pessoa preencha um formulário que não vai enviar.
+  // Membro da Equipe não cadastra nem edita demanda (2.1.3). O servidor devolve 403 de
+  // qualquer jeito; aqui só evitamos que a pessoa preencha um formulário que não vai enviar.
   if (usuario.perfil === "MEMBRO_EQUIPE") {
-    mostrarErroGeral("O seu perfil (Membro da Equipe) não pode cadastrar demandas.");
+    mostrarErroGeral("O seu perfil (Membro da Equipe) não pode cadastrar nem editar demandas.");
     botaoSalvar.disabled = true;
   }
 
@@ -279,10 +286,17 @@ document.addEventListener("DOMContentLoaded", () => {
       prazoFinalizacao: campos.prazo.value === "" ? null : campos.prazo.value,
     };
 
+    const rotuloDoBotao = botaoSalvar.textContent;
     botaoSalvar.disabled = true;
     botaoSalvar.textContent = "Salvando…";
 
     try {
+      if (edicao) {
+        // Grava só o que mudou e segue para a tela de detalhes.
+        await edicao.salvar(dados);
+        return;
+      }
+
       const demanda = await api.post("/demandas", dados);
       alertaSucesso.textContent =
         `Demanda #${demanda.id} cadastrada com o status Aberta no projeto ${demanda.projetoNome}. ` +
@@ -294,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mostrarErroDaApi(erro.message);
     } finally {
       botaoSalvar.disabled = usuario.perfil === "MEMBRO_EQUIPE";
-      botaoSalvar.textContent = "Salvar demanda";
+      botaoSalvar.textContent = rotuloDoBotao;
     }
   });
 });

@@ -1,8 +1,8 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/repositories/demandaRepository.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
- * Coautor: Matheus Milanez (@milanez8) - acrescentou `projetoExiste`,
- *          `usuarioExiste` e `inserir` (POST /demandas, escopo 2.2.5).
+ * Coautor: Matheus Milanez (@milanez8) - acrescentou `projetoExiste` e
+ *          `inserir` (POST /demandas, escopo 2.2.5).
  * Descrição: Consulta de demandas com os filtros, a busca e a ordenação da
  *            seção 2.3 do escopo, usada pela issue #15 (listagem e resumo do
  *            dashboard). O escopo do usuário (todos os projetos ou só os
@@ -27,6 +27,16 @@ const EXPRESSAO_POR_ORDENACAO: Record<NonNullable<FiltrosDemanda['ordenarPor']>,
   prazoFinalizacao: 'd.prazo_finalizacao',
   status: 'd.status',
 };
+
+/**
+ * Leitura de uma demanda com os nomes do projeto e do responsável já
+ * resolvidos. É a mesma em toda consulta (listagem, detalhes, releitura depois
+ * de gravar), para que `paraDemandaDetalhada` receba sempre as mesmas colunas.
+ */
+export const SELECT_DEMANDA_DETALHADA = `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
+     FROM demandas d
+     LEFT JOIN projetos p ON p.id = d.projeto_id
+     LEFT JOIN usuarios u ON u.id = d.responsavel_id`;
 
 const TAMANHO_PAGINA_PADRAO = 20;
 const TAMANHO_PAGINA_MAXIMO = 100;
@@ -172,10 +182,7 @@ export async function listar(
   // então interpolar essas duas expressões (não dá pra parametrizar nome de
   // coluna com "?") é seguro - não sobra caminho para injeção de SQL.
   const [linhas] = await pool.execute<LinhaDemandaDetalhada[]>(
-    `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
-     FROM demandas d
-     LEFT JOIN projetos p ON p.id = d.projeto_id
-     LEFT JOIN usuarios u ON u.id = d.responsavel_id
+    `${SELECT_DEMANDA_DETALHADA}
      ${onde}
      ORDER BY ${ordenarPor} ${ordem}
      LIMIT ? OFFSET ?`,
@@ -210,15 +217,6 @@ export async function projetoExiste(projetoId: number): Promise<boolean> {
   const [linhas] = await pool.execute<LinhaId[]>(
     'SELECT id FROM projetos WHERE id = ? AND ativo = TRUE LIMIT 1',
     [projetoId],
-  );
-  return linhas.length > 0;
-}
-
-/** true se existe um usuário ativo com esse id (usado para validar o responsável). */
-export async function usuarioExiste(usuarioId: number): Promise<boolean> {
-  const [linhas] = await pool.execute<LinhaId[]>(
-    'SELECT id FROM usuarios WHERE id = ? AND ativo = TRUE LIMIT 1',
-    [usuarioId],
   );
   return linhas.length > 0;
 }
@@ -258,11 +256,7 @@ export async function inserir(dados: NovaDemanda): Promise<DemandaDetalhada> {
 
     // Lê a demanda de volta no mesmo formato da listagem (reaproveita o mapeamento acima).
     const [linhas] = await conexao.execute<LinhaDemandaDetalhada[]>(
-      `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
-       FROM demandas d
-       LEFT JOIN projetos p ON p.id = d.projeto_id
-       LEFT JOIN usuarios u ON u.id = d.responsavel_id
-       WHERE d.id = ?`,
+      `${SELECT_DEMANDA_DETALHADA} WHERE d.id = ?`,
       [demandaId],
     );
     const linha = linhas[0];

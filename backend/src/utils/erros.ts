@@ -39,10 +39,14 @@ export class ErroPermissao extends ErroAplicacao {
   }
 }
 
-/** 404 - recurso inexistente. */
+/**
+ * 404 - recurso inexistente. Recebe a frase inteira, e não só o nome do
+ * recurso: montar "X não encontrado." produzia "Demanda não encontrado." e
+ * "Rota não encontrado." na tela.
+ */
 export class ErroNaoEncontrado extends ErroAplicacao {
-  constructor(recurso = 'Recurso') {
-    super(`${recurso} não encontrado.`, 404);
+  constructor(mensagem = 'Recurso não encontrado.') {
+    super(mensagem, 404);
   }
 }
 

@@ -1,27 +1,19 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/demandas.js
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
- * Descrição: Liga a tela de Listagem de Demandas a GET /demandas de verdade
- *            (issue #16, escopo 2.2.9 e 2.3) - filtros, busca textual,
- *            ordenação nas colunas e nos seletores. Os seletores de Projeto e
- *            Responsável são preenchidos a partir de GET /projetos e
- *            GET /usuarios, já recortados pelo perfil de quem está logado.
+ * Descrição: Liga a tela de Listagem de Demandas a GET /demandas (escopo 2.2.9
+ *            e 2.3): filtros, busca textual e ordenação pelos seletores e
+ *            pelos cabeçalhos da tabela. Cada linha leva à tela de detalhes.
+ *
+ *            O seletor de Projeto vem de GET /projetos e o de Responsável de
+ *            GET /projetos/:id/membros de cada um desses projetos - as duas
+ *            listas já chegam recortadas pelo perfil de quem está logado.
+ *
+ *            Depende de api.js, sessao.js (com data-exigir-login) e formatos.js.
  */
 
 (function () {
   'use strict';
-
-  var ROTULOS_TIPO = { TAREFA: 'Tarefa', DEFEITO: 'Defeito', MELHORIA: 'Melhoria', DOCUMENTACAO: 'Documentação' };
-  var ROTULOS_PRIORIDADE = { CRITICA: 'Crítica', ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' };
-  var ROTULOS_STATUS = {
-    ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', EM_REVISAO: 'Em revisão',
-    CONCLUIDA: 'Concluída', CANCELADA: 'Cancelada',
-  };
-  var CLASSE_PRIORIDADE = { CRITICA: 'critica', ALTA: 'alta', MEDIA: 'media', BAIXA: 'baixa' };
-  var CLASSE_STATUS = {
-    ABERTA: 'aberta', EM_ANDAMENTO: 'andamento', EM_REVISAO: 'revisao',
-    CONCLUIDA: 'concluida', CANCELADA: 'cancelada',
-  };
 
   var formulario = document.getElementById('f-form');
   var campoBusca = document.getElementById('f-busca');
@@ -43,73 +35,49 @@
     areaErro.hidden = false;
   }
 
-  function limparErro() {
-    areaErro.hidden = true;
+  /** <td> com um elemento ou um texto dentro. */
+  function criarCelula(conteudo) {
+    var celula = document.createElement('td');
+    celula.append(conteudo);
+    return celula;
   }
 
-  /** 'AAAA-MM-DD' ou 'AAAA-MM-DD HH:MM:SS' -> 'DD/MM/AAAA'. */
-  function formatarData(data) {
-    var partes = data.slice(0, 10).split('-');
-    return partes[2] + '/' + partes[1] + '/' + partes[0];
+  /** <td> esmaecido para o que a demanda não tem ("Não atribuído", "Sem prazo"). */
+  function criarCelulaVazia(texto) {
+    var celula = criarCelula(texto);
+    celula.className = 'texto-suave';
+    return celula;
   }
 
-  function criarBadge(texto, classeModificadora) {
-    var badge = document.createElement('span');
-    badge.className = 'badge badge--' + classeModificadora;
-    badge.textContent = texto;
-    return badge;
+  /** <time> com a data em DD/MM/AAAA e o valor original no atributo datetime. */
+  function criarData(texto) {
+    var tempo = document.createElement('time');
+    tempo.dateTime = texto.slice(0, 10);
+    tempo.textContent = formatos.data(texto);
+    return tempo;
   }
 
   /** Monta a linha <tr> de uma demanda, na ordem de colunas do <thead>. */
   function criarLinha(demanda) {
-    var linha = document.createElement('tr');
-
-    var celulaTitulo = document.createElement('td');
     var link = document.createElement('a');
     link.href = 'demanda-detalhes.html?id=' + demanda.id;
     link.textContent = demanda.titulo;
-    celulaTitulo.appendChild(link);
 
-    var celulaTipo = document.createElement('td');
-    celulaTipo.appendChild(criarBadge(ROTULOS_TIPO[demanda.tipo], 'tipo'));
-
-    var celulaPrioridade = document.createElement('td');
-    celulaPrioridade.appendChild(criarBadge(ROTULOS_PRIORIDADE[demanda.prioridade], CLASSE_PRIORIDADE[demanda.prioridade]));
-
-    var celulaStatus = document.createElement('td');
-    celulaStatus.appendChild(criarBadge(ROTULOS_STATUS[demanda.status], CLASSE_STATUS[demanda.status]));
-
-    var celulaProjeto = document.createElement('td');
-    celulaProjeto.textContent = demanda.projetoNome;
-
-    var celulaResponsavel = document.createElement('td');
-    if (demanda.responsavelNome) {
-      celulaResponsavel.textContent = demanda.responsavelNome;
-    } else {
-      celulaResponsavel.textContent = 'Não atribuído';
-      celulaResponsavel.className = 'texto-suave';
-    }
-
-    var celulaCriacao = document.createElement('td');
-    var tempoCriacao = document.createElement('time');
-    tempoCriacao.dateTime = demanda.criadoEm.slice(0, 10);
-    tempoCriacao.textContent = formatarData(demanda.criadoEm);
-    celulaCriacao.appendChild(tempoCriacao);
-
-    var celulaPrazo = document.createElement('td');
-    if (demanda.prazoFinalizacao) {
-      var tempoPrazo = document.createElement('time');
-      tempoPrazo.dateTime = demanda.prazoFinalizacao;
-      tempoPrazo.textContent = formatarData(demanda.prazoFinalizacao);
-      celulaPrazo.appendChild(tempoPrazo);
-    } else {
-      celulaPrazo.textContent = 'Sem prazo';
-      celulaPrazo.className = 'texto-suave';
-    }
-
-    [celulaTitulo, celulaTipo, celulaPrioridade, celulaStatus, celulaProjeto, celulaResponsavel, celulaCriacao, celulaPrazo]
-      .forEach(function (celula) { linha.appendChild(celula); });
-
+    var linha = document.createElement('tr');
+    linha.append(
+      criarCelula(link),
+      criarCelula(formatos.badgeTipo(demanda.tipo)),
+      criarCelula(formatos.badgePrioridade(demanda.prioridade)),
+      criarCelula(formatos.badgeStatus(demanda.status)),
+      criarCelula(demanda.projetoNome),
+      demanda.responsavelNome
+        ? criarCelula(demanda.responsavelNome)
+        : criarCelulaVazia('Não atribuído'),
+      criarCelula(criarData(demanda.criadoEm)),
+      demanda.prazoFinalizacao
+        ? criarCelula(criarData(demanda.prazoFinalizacao))
+        : criarCelulaVazia('Sem prazo'),
+    );
     return linha;
   }
 
@@ -146,26 +114,32 @@
     });
   }
 
+  function desenharResultado(resposta) {
+    corpoTabela.textContent = '';
+    resposta.itens.forEach(function (demanda) {
+      corpoTabela.appendChild(criarLinha(demanda));
+    });
+
+    var semResultado = resposta.itens.length === 0;
+    tabela.hidden = semResultado;
+    tabelaVazia.hidden = !semResultado;
+
+    var numero = document.createElement('strong');
+    numero.textContent = resposta.total;
+    contagem.textContent = '';
+    contagem.append(
+      numero,
+      resposta.total === 1 ? ' demanda encontrada' : ' demandas encontradas',
+    );
+  }
+
   function buscarDemandas() {
-    limparErro();
-    var parametros = montarParametros();
+    areaErro.hidden = true;
     atualizarSetaDeOrdenacao();
 
     api
-      .get('/demandas?' + parametros.toString())
-      .then(function (resposta) {
-        corpoTabela.innerHTML = '';
-        resposta.itens.forEach(function (demanda) {
-          corpoTabela.appendChild(criarLinha(demanda));
-        });
-
-        var semResultado = resposta.itens.length === 0;
-        tabela.closest('.tabela-envolucro').querySelector('table').hidden = semResultado;
-        tabelaVazia.hidden = !semResultado;
-
-        contagem.innerHTML = '<strong>' + resposta.total + '</strong> ' +
-          (resposta.total === 1 ? 'demanda encontrada' : 'demandas encontradas');
-      })
+      .get('/demandas?' + montarParametros().toString())
+      .then(desenharResultado)
       .catch(function (erro) {
         // Sessão expirada (401) já foi tratada por api.js, que redireciona
         // sozinho para o login - aqui só sobra mostrar falhas reais da API.
@@ -173,27 +147,49 @@
       });
   }
 
-  /** Preenche <option> a partir de uma lista { id, nome }, mantendo a 1ª opção fixa. */
-  function preencherSelecao(selecao, itens, rotular) {
+  /** Acrescenta uma <option> por item { id, nome }, depois das opções fixas do HTML. */
+  function preencherSelecao(selecao, itens) {
     itens.forEach(function (item) {
       var opcao = document.createElement('option');
       opcao.value = item.id;
-      opcao.textContent = rotular(item);
+      opcao.textContent = item.nome;
       selecao.appendChild(opcao);
     });
   }
 
-  function carregarFiltrosDeProjetoEResponsavel() {
-    api.get('/projetos').then(function (projetos) {
-      preencherSelecao(campoProjeto, projetos, function (p) { return p.nome; });
+  /** Junta os membros de vários projetos sem repetir quem está em mais de um. */
+  function unirMembros(listasDeMembros) {
+    var porId = {};
+    listasDeMembros.forEach(function (membros) {
+      membros.forEach(function (membro) {
+        porId[membro.id] = membro;
+      });
     });
+    return Object.keys(porId)
+      .map(function (id) {
+        return porId[id];
+      })
+      .sort(function (a, b) {
+        return a.nome.localeCompare(b.nome, 'pt-BR');
+      });
+  }
 
-    // GET /usuarios é exclusivo do Administrador (docs/API.md) - para Líder e
-    // Membro a chamada volta 403, e o seletor de responsável fica só com
-    // "Todos" e "Não atribuído", que continuam funcionando normalmente.
-    api.get('/usuarios').then(function (usuarios) {
-      preencherSelecao(campoResponsavel, usuarios, function (u) { return u.nome; });
-    }).catch(function () { /* 403 esperado para Líder/Membro - nada a fazer */ });
+  /**
+   * Preenche os seletores de Projeto e de Responsável. O de Responsável reúne
+   * os membros dos projetos que o usuário enxerga: GET /usuarios é exclusivo
+   * do Administrador, e com ele o Líder e o Membro ficariam sem esse filtro.
+   */
+  function carregarFiltrosDeProjetoEResponsavel() {
+    return api.get('/projetos').then(function (projetos) {
+      preencherSelecao(campoProjeto, projetos);
+
+      var consultas = projetos.map(function (projeto) {
+        return api.get('/projetos/' + projeto.id + '/membros');
+      });
+      return Promise.all(consultas).then(function (listasDeMembros) {
+        preencherSelecao(campoResponsavel, unirMembros(listasDeMembros));
+      });
+    });
   }
 
   /** Pré-preenche os filtros a partir da query string da própria URL da tela
@@ -205,15 +201,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var usuario = usuarioAtual();
-    document.getElementById('usuario-nome').textContent = usuario ? usuario.nome : '';
-    document.getElementById('sair').addEventListener('click', function (evento) {
-      evento.preventDefault();
-      encerrarSessao();
-    });
-
     aplicarFiltrosDaUrl();
-    carregarFiltrosDeProjetoEResponsavel();
+    carregarFiltrosDeProjetoEResponsavel().catch(function (erro) {
+      mostrarErro(erro.message);
+    });
     buscarDemandas();
 
     formulario.addEventListener('submit', function (evento) {

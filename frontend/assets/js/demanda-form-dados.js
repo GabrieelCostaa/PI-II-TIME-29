@@ -1,24 +1,29 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/demanda-form-dados.js
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
- * Descrição: GETs da tela de Cadastro/Edição de Demanda (cada integrante liga
- *            o GET das telas que fez). Preenche o seletor de Projeto
- *            (GET /projetos) e o de Responsável (GET /usuarios) e, no modo
- *            edição (demanda-form.html?id=N), carrega a demanda por
- *            GET /demandas/:id e preenche o formulário.
+ * Descrição: Dados e modo edição da tela de Cadastro/Edição de Demanda.
  *
- *            Este arquivo não envia nada: o cadastro (POST /demandas) é do
- *            Matheus Milanez, e gravar a edição depende de PUT /demandas/:id,
- *            que a API ainda não tem.
+ *            - Seletor de Projeto: GET /projetos (já recortado pelo perfil).
+ *            - Seletor de Responsável: GET /projetos/:id/membros do projeto
+ *              escolhido - só quem está vinculado ao projeto pode ser
+ *              responsável, e é a única lista que o Líder consegue consultar
+ *              (GET /usuarios é só do Administrador).
+ *            - Modo edição (demanda-form.html?id=N): carrega a demanda por
+ *              GET /demandas/:id, preenche o formulário e grava as alterações
+ *              (Reunião 5, item 3: edição, responsável, prioridade e prazo).
+ *
+ *            DIVISÃO COM demanda-form.js (Matheus Milanez): aquele arquivo faz
+ *            as validações em JavaScript e o envio. No modo edição ele entrega
+ *            os dados validados para `window.demandaEdicao.salvar`, definido
+ *            aqui. O cadastro (POST /demandas) continua todo dele.
+ *
+ *            Depende de api.js, sessao.js (com data-exigir-login) e formatos.js.
  */
 
 (function () {
   'use strict';
 
-  var ROTULOS_STATUS = {
-    ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', EM_REVISAO: 'Em revisão',
-    CONCLUIDA: 'Concluída', CANCELADA: 'Cancelada',
-  };
+  var idDemanda = new URLSearchParams(window.location.search).get('id');
 
   var formulario = document.getElementById('demanda-form');
   var campos = {
@@ -31,15 +36,22 @@
     prazo: document.getElementById('c-prazo'),
   };
 
+  /**
+   * Demanda carregada no modo edição. É com ela que o formulário é comparado
+   * para enviar só o que mudou; é trocada pela resposta da API a cada gravação.
+   */
+  var demandaOriginal = null;
+
   function mostrarErro(mensagem) {
     var areaErro = document.getElementById('erro');
     areaErro.textContent = mensagem;
     areaErro.hidden = false;
   }
 
-  /** Acrescenta uma <option> por item { id, nome }, depois da primeira opção fixa. */
-  function preencherSelecao(selecao, itens) {
-    itens.forEach(function (item) {
+  /** Troca as opções de um <select> pela opção fixa seguida dos itens { id, nome }. */
+  function preencherSelecao(selecao, rotuloDaOpcaoFixa, itens) {
+    selecao.textContent = '';
+    [{ id: '', nome: rotuloDaOpcaoFixa }].concat(itens).forEach(function (item) {
       var opcao = document.createElement('option');
       opcao.value = item.id;
       opcao.textContent = item.nome;
@@ -49,8 +61,8 @@
 
   /**
    * Seleciona um id no <select>, criando a opção se ela não veio da API. Sem
-   * isso, um Líder (que não pode chamar GET /usuarios) editando uma demanda que
-   * já tem responsável veria "Sem responsável" - o select cairia na 1ª opção.
+   * isso, uma demanda antiga cujo responsável saiu do projeto abriria como
+   * "Sem responsável" - e salvar qualquer outro campo removeria o responsável.
    */
   function selecionar(selecao, id, nome) {
     if (id === null) {
@@ -61,11 +73,29 @@
     var existe = Array.prototype.some.call(selecao.options, function (opcao) {
       return opcao.value === valor;
     });
-    if (!existe) preencherSelecao(selecao, [{ id: valor, nome: nome }]);
+    if (!existe) {
+      var opcao = document.createElement('option');
+      opcao.value = valor;
+      opcao.textContent = nome;
+      selecao.appendChild(opcao);
+    }
     selecao.value = valor;
   }
 
-  function carregarDemanda(demanda) {
+  /** Carrega no seletor de Responsável os membros do projeto (ou esvazia, sem projeto). */
+  function carregarResponsaveis(projetoId) {
+    if (!projetoId) {
+      preencherSelecao(campos.responsavel, 'Sem responsável', []);
+      return Promise.resolve();
+    }
+    return api.get('/projetos/' + projetoId + '/membros').then(function (membros) {
+      preencherSelecao(campos.responsavel, 'Sem responsável', membros);
+    });
+  }
+
+  function entrarNoModoEdicao(demanda) {
+    demandaOriginal = demanda;
+
     campos.titulo.value = demanda.titulo;
     campos.descricao.value = demanda.descricao || '';
     selecionar(campos.projeto, demanda.projetoId, demanda.projetoNome);
@@ -77,49 +107,106 @@
     document.title = 'Editar demanda #' + demanda.id + ' — Demandas TIME 29';
     document.getElementById('titulo-pagina').textContent = 'Editar demanda #' + demanda.id;
     document.getElementById('subtitulo-pagina').textContent =
-      'Status atual: ' + ROTULOS_STATUS[demanda.status] +
+      'Status atual: ' + formatos.ROTULOS_STATUS[demanda.status] +
       '. Mudanças de status são feitas na tela de detalhes.';
     document.getElementById('aviso-status').hidden = true;
     document.getElementById('botao-salvar').textContent = 'Salvar alterações';
+    document.getElementById('link-cancelar').href = 'demanda-detalhes.html?id=' + demanda.id;
 
-    // O projeto não muda depois do cadastro: PUT /demandas/:id edita só título,
-    // descrição, tipo e prazo (docs/API.md).
+    // A demanda não muda de projeto depois do cadastro (docs/API.md).
     campos.projeto.disabled = true;
+  }
 
-    // Sem PUT /demandas/:id, o envio nativo recarregaria a página sem o ?id e a
-    // pessoa perderia o que editou - avisa em vez de fingir que salvou.
-    formulario.addEventListener('submit', function (evento) {
-      evento.preventDefault();
-      document.getElementById('aviso-edicao').hidden = false;
+  /**
+   * Grava as alterações do modo edição. Cada grupo de campos tem a sua rota:
+   *   PUT   /demandas/:id               título, descrição, tipo e prazo
+   *   PATCH /demandas/:id/prioridade
+   *   PATCH /demandas/:id/responsavel
+   * Só vai o que mudou, e a API registra cada alteração no histórico (2.2.7).
+   * As rotas são chamadas em sequência: se uma for recusada, as seguintes não
+   * são enviadas e a mensagem da API volta para o formulário mostrar.
+   *
+   * @param dados os mesmos campos do cadastro, já validados por demanda-form.js
+   */
+  function salvarEdicao(dados) {
+    var caminho = '/demandas/' + demandaOriginal.id;
+    var edicao = {};
+    if (dados.titulo !== demandaOriginal.titulo) edicao.titulo = dados.titulo;
+    if (dados.descricao !== (demandaOriginal.descricao || '')) edicao.descricao = dados.descricao;
+    if (dados.tipo !== demandaOriginal.tipo) edicao.tipo = dados.tipo;
+    if (dados.prazoFinalizacao !== demandaOriginal.prazoFinalizacao) {
+      edicao.prazoFinalizacao = dados.prazoFinalizacao;
+    }
+
+    var envios = [];
+    if (Object.keys(edicao).length > 0) {
+      envios.push(function () {
+        return api.put(caminho, edicao);
+      });
+    }
+    if (dados.prioridade !== demandaOriginal.prioridade) {
+      envios.push(function () {
+        return api.patch(caminho + '/prioridade', { prioridade: dados.prioridade });
+      });
+    }
+    if (dados.responsavelId !== demandaOriginal.responsavelId) {
+      envios.push(function () {
+        return api.patch(caminho + '/responsavel', { responsavelId: dados.responsavelId });
+      });
+    }
+
+    var gravacao = envios.reduce(function (anterior, enviar) {
+      return anterior.then(enviar).then(function (atualizada) {
+        // Guarda o que a API já aceitou: se o envio seguinte falhar e a pessoa
+        // tentar de novo, este não é repetido.
+        demandaOriginal = atualizada;
+      });
+    }, Promise.resolve());
+
+    return gravacao.then(function () {
+      var destino = 'demanda-detalhes.html?id=' + demandaOriginal.id;
+      window.location.href = envios.length > 0 ? destino + '&salvo=1' : destino;
     });
   }
 
+  if (idDemanda) {
+    // demanda-form.js consulta este objeto para saber que a tela está em modo edição.
+    window.demandaEdicao = {
+      salvar: salvarEdicao,
+      prazoOriginal: function () {
+        return demandaOriginal ? demandaOriginal.prazoFinalizacao : null;
+      },
+    };
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    var usuario = usuarioAtual();
-    document.getElementById('usuario-nome').textContent = usuario ? usuario.nome : '';
-    document.getElementById('sair').addEventListener('click', function (evento) {
-      evento.preventDefault();
-      encerrarSessao();
+    campos.projeto.addEventListener('change', function () {
+      carregarResponsaveis(campos.projeto.value).catch(function (erro) {
+        mostrarErro(erro.message);
+      });
     });
 
-    var idDemanda = new URLSearchParams(window.location.search).get('id');
+    // Depois de um cadastro, form.reset() devolve o projeto para "Selecione o
+    // projeto": os responsáveis do projeto anterior deixam de valer.
+    formulario.addEventListener('reset', function () {
+      preencherSelecao(campos.responsavel, 'Sem responsável', []);
+    });
 
-    // GET /usuarios é exclusivo do Administrador (docs/API.md): para Líder e
-    // Membro volta 403 e o seletor fica só com "Sem responsável" - o
-    // responsável é opcional no cadastro (2.2.5).
-    var usuarios = api.get('/usuarios').catch(function () { return []; });
+    api
+      .get('/projetos')
+      .then(function (projetos) {
+        preencherSelecao(campos.projeto, 'Selecione o projeto', projetos);
+        if (!idDemanda) return undefined;
 
-    Promise.all([api.get('/projetos'), usuarios])
-      .then(function (respostas) {
-        preencherSelecao(campos.projeto, respostas[0]);
-        preencherSelecao(campos.responsavel, respostas[1]);
-        if (idDemanda) {
-          return api.get('/demandas/' + encodeURIComponent(idDemanda)).then(carregarDemanda);
-        }
+        return api.get('/demandas/' + encodeURIComponent(idDemanda)).then(function (demanda) {
+          return carregarResponsaveis(demanda.projetoId).then(function () {
+            entrarNoModoEdicao(demanda);
+          });
+        });
       })
       .catch(function (erro) {
-        // Pediu para editar uma demanda que não carregou (inexistente, fora do
-        // escopo do perfil): esconde o formulário para não parecer um cadastro novo.
+        // Pediu para editar uma demanda que não carregou (inexistente ou de um
+        // projeto sem acesso): esconde o formulário para não parecer um cadastro novo.
         if (idDemanda) formulario.hidden = true;
         mostrarErro(erro.message);
       });

@@ -19,7 +19,7 @@ Toda falha devolve o mesmo formato:
 |---|---|
 | 400 | dado inválido (ex.: prazo em feriado nacional) |
 | 401 | token ausente, inválido ou expirado |
-| 403 | o perfil não permite a ação |
+| 403 | o perfil não permite a ação, ou o recurso é de um projeto ao qual o usuário não está vinculado |
 | 404 | recurso inexistente |
 | 409 | conflito com o estado atual (transição inválida) |
 
@@ -63,9 +63,21 @@ Cadastrados previamente no banco (escopo 2.1), por isso só há leitura.
 ### `GET /projetos`
 Administrador recebe todos; Líder e Membro, apenas os projetos aos quais estão vinculados.
 
+### `GET /projetos/:id/membros`
+Quem está vinculado ao projeto — as pessoas que podem ser responsáveis por uma demanda
+dele. É a lista que as telas usam no seletor de responsável.
+
+```json
+[
+  { "id": 2, "nome": "Bruno Líder", "perfil": "LIDER_PROJETO" },
+  { "id": 4, "nome": "Diego Membro", "perfil": "MEMBRO_EQUIPE" }
+]
+```
+
+**403** para Líder e Membro que não participam do projeto.
+
 ### `GET /usuarios`
-Apenas Administrador (`VISUALIZAR_TODOS_USUARIOS`). Usado para preencher o seletor de
-responsável.
+Apenas Administrador (`VISUALIZAR_TODOS_USUARIOS`). Lista todos os usuários, sem a senha.
 
 ---
 
@@ -128,17 +140,46 @@ Perfis: Administrador, Líder.
 ```
 
 O status **não** é aceito no corpo: toda demanda nasce `ABERTA` (2.2.3).
-`responsavelId` pode ser `null` (2.2.5). Se `prazoFinalizacao` cair em feriado
-nacional, a requisição falha com **400**.
+`responsavelId` pode ser `null` (2.2.5); quando informado, precisa ser de alguém
+vinculado ao projeto (**400** se não for). `prazoFinalizacao` no passado ou em feriado
+nacional falha com **400**.
 
 **201** — a demanda criada. Um registro `CRIACAO` é gravado no histórico.
 
 ### `GET /demandas/:id`
-Detalhes completos da demanda.
+Detalhes completos da demanda — o mesmo formato devolvido por todas as rotas abaixo que
+alteram a demanda.
+
+```json
+{
+  "id": 1,
+  "projetoId": 1,
+  "projetoNome": "Portal do Aluno",
+  "titulo": "Corrigir erro ao exportar histórico em PDF",
+  "descricao": "O botão de exportar retorna erro 500...",
+  "tipo": "DEFEITO",
+  "prioridade": "CRITICA",
+  "status": "ABERTA",
+  "responsavelId": 4,
+  "responsavelNome": "Diego Membro",
+  "criadoPorId": 2,
+  "prazoFinalizacao": "2026-09-04",
+  "criadoEm": "2026-09-22 14:47:25",
+  "atualizadoEm": "2026-09-22 14:47:25"
+}
+```
+
+**404** se a demanda não existe; **403** se é de um projeto ao qual o usuário não está
+vinculado.
 
 ### `PUT /demandas/:id`
-Edita título, descrição, tipo e prazo. Perfis: Administrador, Líder.
-Cada campo alterado gera um registro no histórico.
+Edita título, descrição, tipo e prazo. Perfis: Administrador, Líder. Só os campos
+enviados são alterados, e cada campo alterado gera um registro no histórico. O prazo
+passa pelas mesmas validações do cadastro (data passada, feriado nacional).
+
+```json
+{ "titulo": "Corrigir exportação do histórico em PDF", "prazoFinalizacao": "2026-12-14" }
+```
 
 ### `PATCH /demandas/:id/status`
 
@@ -159,7 +200,9 @@ demanda atribuída a ele.
 ```json
 { "responsavelId": 4 }
 ```
-Perfis: Administrador, Líder. `null` remove o responsável.
+Perfis: Administrador, Líder. `null` remove o responsável. O responsável precisa estar
+vinculado ao projeto da demanda (**400** se não estiver) — senão a pessoa não enxergaria
+a demanda atribuída a ela.
 
 ### `PATCH /demandas/:id/prioridade`
 ```json
@@ -209,6 +252,8 @@ os registros são gravados pelos services, na mesma transação da alteração.
 [
   {
     "id": 12,
+    "demandaId": 1,
+    "usuarioId": 2,
     "usuarioNome": "Bruno Líder",
     "campo": "PRIORIDADE",
     "valorAnterior": "ALTA",
@@ -218,8 +263,11 @@ os registros são gravados pelos services, na mesma transação da alteração.
 ]
 ```
 
-O frontend monta a frase a partir desses campos: *"Bruno Líder alterou a prioridade da
-demanda de Alta para Crítica."*
+`campo` é um de: `CRIACAO`, `STATUS`, `RESPONSAVEL`, `PRIORIDADE`, `PRAZO_FINALIZACAO`,
+`TIPO`, `TITULO`, `DESCRICAO`, `CANCELAMENTO`.
+
+O frontend monta a frase a partir desses campos: *"Bruno Líder — Alterou a prioridade de
+Alta para Crítica."*
 
 ---
 
@@ -250,11 +298,14 @@ Membro, apenas dos seus projetos.
 ## Feriados (2.2.5)
 
 ### `GET /feriados/verificar?data=2026-09-07`
-Permite que a tela de cadastro avise sobre o feriado **antes** do envio do formulário.
+Informa se a data é feriado nacional, consultando a API externa.
 
 ```json
 { "data": "2026-09-07", "ehFeriado": true, "nome": "Independência do Brasil" }
 ```
+
+Em dia comum: `{ "data": "2026-09-08", "ehFeriado": false }`. **400** se a data não
+estiver no formato `AAAA-MM-DD`.
 
 A validação definitiva continua no backend, em `POST /demandas` e `PUT /demandas/:id`:
 esta rota é conveniência de interface, não a garantia da regra.

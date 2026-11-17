@@ -26,18 +26,29 @@ Duas regras que mantêm a unidade visual exigida pela Reunião 2 (item 4):
 
 ## Telas e responsáveis
 
-Cada tela é de autoria individual (escopo 4.5 e Reunião 2, item 8). Ao criar a sua,
-troque o cabeçalho de autoria pelo seu nome.
+Cada tela é de autoria individual (escopo 4.5 e Reunião 2, item 8) e traz o autor no
+cabeçalho do arquivo; quem altera o arquivo de outra pessoa se identifica como coautor.
 
-| Arquivo | Tela | Responsável |
-|---|---|---|
-| `demandas.html` | Listagem de Demandas | Henrique Monteiro (@HenriqueVMonteiro) |
-| `demanda-form.html` | Cadastro/Edição de Demanda | Henrique Monteiro (@HenriqueVMonteiro) |
+| Arquivo | Tela | Autor (cabeçalho do arquivo) | Script da tela |
+|---|---|---|---|
+| `index.html` | Login | Murilo Joaquim (@mu12348) | `login.js` |
+| `dashboard.html` | Dashboard | Matheus Kusuki (@matheuskusukii) | `dashboard.js` |
+| `demandas.html` | Listagem de Demandas | Henrique Monteiro (@HenriqueVMonteiro) | `demandas.js` |
+| `demanda-form.html` | Cadastro/Edição de Demanda | Henrique Monteiro (@HenriqueVMonteiro), com Matheus Milanez (@milanez8) | `demanda-form.js` (validações e cadastro) e `demanda-form-dados.js` (seletores e edição) |
+| `demanda-detalhes.html` | Detalhes da Demanda | Henrique Monteiro (@HenriqueVMonteiro) | `demanda-detalhes.js` |
 
-`index.html` (Login), `dashboard.html` (Dashboard) e `demanda-detalhes.html` (Detalhes
-da Demanda) estão em aberto para os três integrantes que entraram no grupo depois da
-Reunião 2 — ver a branch `sem-telas` e as issues #1, #2 e #3. O CSS que essas telas usam
-já existe em `components.css` ("Componentes da tela de Detalhes" e "Componentes do
-Dashboard" em `../docs/PADRAO-VISUAL.md`); falta só o HTML de cada uma.
+## Scripts compartilhados
 
-`_template.html` e os arquivos de `assets/` são artefatos compartilhados do grupo.
+Carregados nesta ordem, antes do script da tela:
+
+| Arquivo | O que faz |
+|---|---|
+| `assets/js/api.js` | cliente HTTP: URL da API, token no cabeçalho e mensagem de erro devolvida pelo backend |
+| `assets/js/sessao.js` | com `data-exigir-login`, manda para o Login quem não tem sessão válida; preenche o nome e o perfil no cabeçalho e liga o **Sair** |
+| `assets/js/formatos.js` | rótulos e badges de status, prioridade e tipo, e o formato das datas |
+
+Nenhuma tela guarda dado fixo no HTML: tudo vem da API. Quando a API recusa uma ação
+(400, 403, 404, 409) ou está fora do ar, a mensagem aparece na própria tela, no
+`.alerta--erro` ou junto do campo.
+
+`_template.html` e os arquivos de `assets/css/` são artefatos compartilhados do grupo.
