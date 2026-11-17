@@ -1,6 +1,9 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: frontend/assets/js/sessao.js
  * Autor: Murilo Joaquim (@mu12348)
+ * Coautor: Henrique Monteiro (@HenriqueVMonteiro) - nome do usuário e botão
+ *          "Sair" do cabeçalho passam a ser ligados aqui, uma vez, em vez de
+ *          repetidos no script de cada tela.
  * Descrição: Mantém o usuário autenticado ao navegar pelo sistema (Reunião 5,
  *            item 2.2 - Login). Depende de api.js (precisa vir carregado antes).
  *
@@ -10,11 +13,12 @@
  *                 manda para o login quem não tem sessão ou cujo token (JWT)
  *                 já venceu. Sem o atributo (tela de Login), o arquivo só
  *                 oferece as funções abaixo e não redireciona ninguém.
- *              2) CABEÇALHO: mostra o perfil ao lado do nome e esconde o link
- *                 "Nova demanda" para o Membro da Equipe, que não tem a
- *                 permissão CRIAR_DEMANDA (docs/API.md - POST /demandas).
- *                 Isto é só conveniência visual: quem barra de verdade é a API
- *                 (403), e as regras continuam todas no backend.
+ *              2) CABEÇALHO: escreve o nome do usuário, mostra o perfil ao lado,
+ *                 liga o "Sair" e esconde o link "Nova demanda" para o Membro
+ *                 da Equipe, que não tem a permissão CRIAR_DEMANDA
+ *                 (docs/API.md - POST /demandas). Esconder é só conveniência
+ *                 visual: quem barra de verdade é a API (403), e as regras
+ *                 continuam todas no backend.
  *              3) AVISO ÚNICO: guarda/lê o motivo do último logout forçado
  *                 (ex.: "Sua sessão expirou") para a tela de Login exibir.
  */
@@ -98,11 +102,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // A guarda acima já garantiu que existe sessão válida neste ponto.
     var usuario = usuarioAtual();
 
-    // Perfil logo depois do nome, usando o componente .badge do padrão visual.
+    // Nome e, logo depois, o perfil no componente .badge do padrão visual.
     var nome = document.getElementById('usuario-nome');
-    if (nome && usuario) {
+    if (nome) {
+      nome.textContent = usuario.nome;
       var etiqueta = document.createElement('span');
       etiqueta.className = 'badge badge--tipo';
       etiqueta.id = 'usuario-perfil';
@@ -110,10 +116,18 @@
       nome.insertAdjacentElement('afterend', etiqueta);
     }
 
-    // Membro da Equipe não cria demandas: não mostra o atalho.
-    if (usuario && usuario.perfil === 'MEMBRO_EQUIPE') {
-      var atalhos = document.querySelectorAll('.menu a[href^="demanda-form.html"]');
-      atalhos.forEach(function (link) {
+    var sair = document.getElementById('sair');
+    if (sair) {
+      sair.addEventListener('click', function (evento) {
+        evento.preventDefault();
+        encerrarSessao();
+      });
+    }
+
+    // Membro da Equipe não cria demandas: não mostra os atalhos de cadastro (o
+    // link do menu e o botão "Nova demanda" da Listagem).
+    if (usuario.perfil === 'MEMBRO_EQUIPE') {
+      document.querySelectorAll('a[href="demanda-form.html"]').forEach(function (link) {
         link.hidden = true;
       });
     }
