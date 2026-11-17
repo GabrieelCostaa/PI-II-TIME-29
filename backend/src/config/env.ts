@@ -30,6 +30,8 @@ export const env = {
     usuario: obrigatoria('DB_USER'),
     senha: obrigatoria('DB_PASSWORD'),
     nome: obrigatoria('DB_NAME'),
+    // Fuso aplicado a cada conexão (ver config/database.ts). Padrão: Brasília.
+    fuso: opcional('DB_TIMEZONE', '-03:00'),
   },
   jwt: {
     segredo: obrigatoria('JWT_SECRET'),
