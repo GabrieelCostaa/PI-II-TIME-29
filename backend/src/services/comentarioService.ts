@@ -18,6 +18,7 @@ export async function listarComentarios(
   usuario: UsuarioAutenticado,
   demandaId: number,
 ): Promise<Comentario[]> {
+  // 404 se a demanda não existe; 403 se o usuário não é do projeto dela.
   await carregarComAcesso(usuario, demandaId);
   return comentarioRepository.listarPorDemanda(demandaId);
 }
@@ -31,6 +32,7 @@ export async function comentar(
   if (!perfilPode(usuario.perfil, Acao.COMENTAR)) {
     throw new ErroPermissao('Seu perfil não permite comentar.');
   }
+  // 404 se a demanda não existe; 403 se o usuário não é do projeto dela.
   await carregarComAcesso(usuario, demandaId);
   return comentarioRepository.inserir(demandaId, usuario.id, texto);
 }

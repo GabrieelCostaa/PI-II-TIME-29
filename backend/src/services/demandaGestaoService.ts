@@ -33,7 +33,7 @@ import * as gestaoRepository from '../repositories/demandaGestaoRepository.js';
 import type { Alteracao, NovoRegistroHistorico } from '../repositories/demandaGestaoRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
 import { dataDoCalendarioValida } from '../utils/datas.js';
-import { ErroConflito, ErroNaoEncontrado, ErroPermissao, ErroValidacao } from '../utils/erros.js';
+import { ErroAplicacao, ErroConflito, ErroPermissao, ErroValidacao } from '../utils/erros.js';
 
 /** Campos editáveis em PUT /demandas/:id. `undefined` = campo não enviado. */
 export interface DadosEdicao {
@@ -71,7 +71,7 @@ export async function carregarComAcesso(
   demandaId: number,
 ): Promise<DemandaDetalhada> {
   const demanda = await gestaoRepository.buscarPorId(demandaId);
-  if (!demanda) throw new ErroNaoEncontrado('Demanda');
+  if (!demanda) throw demandaNaoEncontrada();
 
   if (!enxergaTodosOsProjetos(usuario.perfil)) {
     const vinculados = await projetoRepository.listarIdsVinculadosAoUsuario(usuario.id);
@@ -82,10 +82,15 @@ export async function carregarComAcesso(
   return demanda;
 }
 
+/** 404 com a concordância correta ("Demanda não encontrada.") - ErroNaoEncontrado escreveria "encontrado". */
+function demandaNaoEncontrada(): ErroAplicacao {
+  return new ErroAplicacao('Demanda não encontrada.', 404);
+}
+
 /** Relê a demanda depois de gravar, para devolver o estado final ao cliente. */
 async function relerDemanda(demandaId: number): Promise<DemandaDetalhada> {
   const atualizada = await gestaoRepository.buscarPorId(demandaId);
-  if (!atualizada) throw new ErroNaoEncontrado('Demanda');
+  if (!atualizada) throw demandaNaoEncontrada();
   return atualizada;
 }
 

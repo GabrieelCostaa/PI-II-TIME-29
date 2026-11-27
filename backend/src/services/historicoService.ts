@@ -20,6 +20,7 @@ export async function listarHistorico(
   if (!perfilPode(usuario.perfil, Acao.VISUALIZAR_HISTORICO)) {
     throw new ErroPermissao('Seu perfil não permite ver o histórico.');
   }
+  // 404 se a demanda não existe; 403 se o usuário não é do projeto dela.
   await carregarComAcesso(usuario, demandaId);
   return historicoRepository.listarPorDemanda(demandaId);
 }
