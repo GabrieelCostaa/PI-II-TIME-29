@@ -1,6 +1,7 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/repositories/projetoRepository.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Gabriel Costa (@GabrieelCostaa) - migração do MySQL para o Oracle.
  * Descrição: Acesso a `projetos` e ao vínculo `projeto_membros`. É esta última
  *            consulta que sustenta o recorte "apenas os projetos aos quais está
  *            vinculado" dos perfis Líder e Membro (escopo 2.1.2 e 2.1.3),
@@ -9,8 +10,7 @@
  *            vinculado ao projeto dela.
  */
 
-import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../config/database.js';
+import { consultar, consultarUm } from '../config/database.js';
 import type { PerfilUsuario } from '../domain/enums.js';
 
 export interface ProjetoResumo {
@@ -25,45 +25,28 @@ export interface MembroDoProjeto {
   perfil: PerfilUsuario;
 }
 
-interface LinhaProjetoResumo extends RowDataPacket {
-  id: number;
-  nome: string;
-}
-
-interface LinhaProjetoId extends RowDataPacket {
-  projeto_id: number;
-}
-
-interface LinhaMembro extends RowDataPacket {
-  id: number;
-  nome: string;
-  perfil: PerfilUsuario;
-}
-
 const SELECT_MEMBRO = `SELECT u.id, u.nome, u.perfil
      FROM projeto_membros pm
      JOIN usuarios u ON u.id = pm.usuario_id
-     WHERE pm.projeto_id = ? AND u.ativo = TRUE`;
+     WHERE pm.projeto_id = :1 AND u.ativo = 1`;
 
 /** GET /projetos para o Administrador (docs/API.md). */
 export async function listarTodos(): Promise<ProjetoResumo[]> {
-  const [linhas] = await pool.execute<LinhaProjetoResumo[]>(
-    'SELECT id, nome FROM projetos WHERE ativo = TRUE ORDER BY nome',
+  return consultar<ProjetoResumo>(
+    'SELECT id, nome FROM projetos WHERE ativo = 1 ORDER BY nome',
   );
-  return linhas;
 }
 
 /** GET /projetos para Líder/Membro: só os projetos aos quais estão vinculados. */
 export async function listarVinculadosAoUsuario(usuarioId: number): Promise<ProjetoResumo[]> {
-  const [linhas] = await pool.execute<LinhaProjetoResumo[]>(
+  return consultar<ProjetoResumo>(
     `SELECT p.id, p.nome
      FROM projetos p
      JOIN projeto_membros pm ON pm.projeto_id = p.id
-     WHERE pm.usuario_id = ? AND p.ativo = TRUE
+     WHERE pm.usuario_id = :1 AND p.ativo = 1
      ORDER BY p.nome`,
     [usuarioId],
   );
-  return linhas;
 }
 
 /**
@@ -71,19 +54,16 @@ export async function listarVinculadosAoUsuario(usuarioId: number): Promise<Proj
  * por demandaRepository e dashboardRepository para escopar Líder/Membro.
  */
 export async function listarIdsVinculadosAoUsuario(usuarioId: number): Promise<number[]> {
-  const [linhas] = await pool.execute<LinhaProjetoId[]>(
-    'SELECT projeto_id FROM projeto_membros WHERE usuario_id = ?',
+  const linhas = await consultar<{ projetoId: number }>(
+    'SELECT projeto_id FROM projeto_membros WHERE usuario_id = :1',
     [usuarioId],
   );
-  return linhas.map((linha) => linha.projeto_id);
+  return linhas.map((linha) => linha.projetoId);
 }
 
 /** GET /projetos/:id/membros - usuários ativos vinculados ao projeto. */
 export async function listarMembros(projetoId: number): Promise<MembroDoProjeto[]> {
-  const [linhas] = await pool.execute<LinhaMembro[]>(`${SELECT_MEMBRO} ORDER BY u.nome`, [
-    projetoId,
-  ]);
-  return linhas;
+  return consultar<MembroDoProjeto>(`${SELECT_MEMBRO} ORDER BY u.nome`, [projetoId]);
 }
 
 /**
@@ -96,9 +76,8 @@ export async function buscarMembro(
   projetoId: number,
   usuarioId: number,
 ): Promise<MembroDoProjeto | null> {
-  const [linhas] = await pool.execute<LinhaMembro[]>(`${SELECT_MEMBRO} AND u.id = ? LIMIT 1`, [
-    projetoId,
-    usuarioId,
-  ]);
-  return linhas[0] ?? null;
+  return consultarUm<MembroDoProjeto>(
+    `${SELECT_MEMBRO} AND u.id = :2 FETCH FIRST 1 ROWS ONLY`,
+    [projetoId, usuarioId],
+  );
 }

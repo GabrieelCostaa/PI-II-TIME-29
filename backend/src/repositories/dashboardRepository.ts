@@ -3,25 +3,20 @@
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
  * Coautor: Matheus Alves Kusuki de Almeida - RA 26007007 (@matheuskusukii) -
  *          janela de "próximas do prazo" configurável por ?dias (padrão 7).
+ * Coautor: Gabriel Costa (@GabrieelCostaa) - migração do MySQL para o Oracle.
  * Descrição: Consultas de agregação para GET /dashboard/resumo (escopo 2.4).
  *            Mesma regra de escopo por perfil de demandaRepository - quem
  *            decide "todos" ou a lista de ids é o service.
  */
 
-import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../config/database.js';
+import { consultar, consultarUm } from '../config/database.js';
 import { Prioridade, StatusDemanda, TipoDemanda } from '../domain/enums.js';
-import type { ResumoDashboard } from '../domain/tipos.js';
-import { paraDemandaDetalhada, type LinhaDemandaDetalhada } from './demandaRepository.js';
+import type { DemandaDetalhada, ResumoDashboard } from '../domain/tipos.js';
 
 /** Quantos dias à frente entram no bloco "próximas do prazo" (escopo 2.4). */
 const JANELA_PRAZO_DIAS = 7;
 
-interface LinhaTotal extends RowDataPacket {
-  total: number;
-}
-
-interface LinhaContagem extends RowDataPacket {
+interface LinhaContagem {
   chave: string;
   quantidade: number;
 }
@@ -55,29 +50,33 @@ export async function obterResumo(
     };
   }
 
+  // Binds nomeados (:proj0, :proj1...) em vez de posicionais: as consultas
+  // abaixo reaproveitam o mesmo conjunto de valores, e algumas acrescentam o
+  // bind da janela de dias - com nomes, acrescentar não desloca nada.
+  const idsProjeto = projetosPermitidos === 'todos' ? [] : projetosPermitidos;
+  const bindsProjeto = Object.fromEntries(idsProjeto.map((id, i) => [`proj${i}`, id]));
   const filtroProjeto =
     projetosPermitidos === 'todos'
       ? ''
-      : `WHERE d.projeto_id IN (${projetosPermitidos.map(() => '?').join(', ')})`;
-  const parametrosBase = projetosPermitidos === 'todos' ? [] : projetosPermitidos;
+      : `WHERE d.projeto_id IN (${idsProjeto.map((_, i) => `:proj${i}`).join(', ')})`;
 
-  const [linhasTotal] = await pool.execute<LinhaTotal[]>(
+  const totalLinha = await consultarUm<{ total: number }>(
     `SELECT COUNT(*) AS total FROM demandas d ${filtroProjeto}`,
-    parametrosBase,
+    bindsProjeto,
   );
 
-  const [linhasStatus] = await pool.execute<LinhaContagem[]>(
-    `SELECT d.status AS chave, COUNT(*) AS quantidade FROM demandas d ${filtroProjeto} GROUP BY d.status`,
-    parametrosBase,
-  );
-  const [linhasPrioridade] = await pool.execute<LinhaContagem[]>(
-    `SELECT d.prioridade AS chave, COUNT(*) AS quantidade FROM demandas d ${filtroProjeto} GROUP BY d.prioridade`,
-    parametrosBase,
-  );
-  const [linhasTipo] = await pool.execute<LinhaContagem[]>(
-    `SELECT d.tipo AS chave, COUNT(*) AS quantidade FROM demandas d ${filtroProjeto} GROUP BY d.tipo`,
-    parametrosBase,
-  );
+  const contar = (coluna: string) =>
+    consultar<LinhaContagem>(
+      `SELECT d.${coluna} AS chave, COUNT(*) AS quantidade
+         FROM demandas d ${filtroProjeto} GROUP BY d.${coluna}`,
+      bindsProjeto,
+    );
+
+  const [linhasStatus, linhasPrioridade, linhasTipo] = await Promise.all([
+    contar('status'),
+    contar('prioridade'),
+    contar('tipo'),
+  ]);
 
   // "Em aberto" para os dois blocos de urgência abaixo = nem concluída nem
   // cancelada (o dashboard.js estático que o Gabriel escreveu já documentava
@@ -88,38 +87,43 @@ export async function obterResumo(
     LEFT JOIN usuarios u ON u.id = d.responsavel_id
   `;
   const emAberto = "d.status NOT IN ('CONCLUIDA', 'CANCELADA')";
+  const colunas = `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome`;
 
   const condicaoCriticas = filtroProjeto
     ? `${filtroProjeto} AND d.prioridade = 'CRITICA' AND ${emAberto}`
     : `WHERE d.prioridade = 'CRITICA' AND ${emAberto}`;
-  const [linhasCriticas] = await pool.execute<LinhaDemandaDetalhada[]>(
-    `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
-     FROM demandas d ${juncaoDemanda}
+  // NULLS LAST joga as demandas sem prazo para o fim; no MySQL isso era
+  // "ORDER BY (prazo IS NULL) ASC".
+  const criticasEmAberto = await consultar<DemandaDetalhada>(
+    `${colunas} FROM demandas d ${juncaoDemanda}
      ${condicaoCriticas}
-     ORDER BY (d.prazo_finalizacao IS NULL) ASC, d.prazo_finalizacao ASC`,
-    parametrosBase,
+     ORDER BY d.prazo_finalizacao ASC NULLS LAST`,
+    bindsProjeto,
   );
 
   // Inclui prazos já vencidos (sem limite inferior): uma demanda atrasada é
   // mais urgente que uma que ainda vence dentro da janela - mesma regra do
   // dashboard.js estático (comentário "Inclui as já vencidas").
+  //
+  // TRUNC(SYSDATE) + :janelaDias substitui DATE_ADD(CURDATE(), INTERVAL ? DAY).
+  // TRUNC zera a hora, para que o limite seja o dia inteiro.
+  const limitePrazo = `d.prazo_finalizacao <= TRUNC(SYSDATE) + :janelaDias`;
   const condicaoProximas = filtroProjeto
-    ? `${filtroProjeto} AND ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND d.prazo_finalizacao <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`
-    : `WHERE ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND d.prazo_finalizacao <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`;
-  const [linhasProximas] = await pool.execute<LinhaDemandaDetalhada[]>(
-    `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
-     FROM demandas d ${juncaoDemanda}
+    ? `${filtroProjeto} AND ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND ${limitePrazo}`
+    : `WHERE ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND ${limitePrazo}`;
+  const proximasDoPrazo = await consultar<DemandaDetalhada>(
+    `${colunas} FROM demandas d ${juncaoDemanda}
      ${condicaoProximas}
      ORDER BY d.prazo_finalizacao ASC`,
-    [...parametrosBase, janelaDias],
+    { ...bindsProjeto, janelaDias },
   );
 
   return {
-    total: linhasTotal[0]?.total ?? 0,
+    total: totalLinha?.total ?? 0,
     porStatus: comZerosParaChavesFaltantes(linhasStatus, Object.values(StatusDemanda)),
     porPrioridade: comZerosParaChavesFaltantes(linhasPrioridade, Object.values(Prioridade)),
     porTipo: comZerosParaChavesFaltantes(linhasTipo, Object.values(TipoDemanda)),
-    criticasEmAberto: linhasCriticas.map(paraDemandaDetalhada),
-    proximasDoPrazo: linhasProximas.map(paraDemandaDetalhada),
+    criticasEmAberto,
+    proximasDoPrazo,
   };
 }

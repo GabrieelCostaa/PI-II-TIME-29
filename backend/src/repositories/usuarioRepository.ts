@@ -1,14 +1,14 @@
 /* PI-II-TIME-29 - Projeto Integrador II
  * Arquivo: backend/src/repositories/usuarioRepository.ts
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
+ * Coautor: Gabriel Costa (@GabrieelCostaa) - migração do MySQL para o Oracle.
  * Descrição: Acesso à tabela `usuarios`. Duas necessidades: o login precisa do
  *            hash da senha (buscarPorEmail); o seletor de responsável e a rota
  *            GET /usuarios (docs/API.md) precisam da lista sem o hash
  *            (listarTodos) - nunca devolvemos senha_hash para fora do login.
  */
 
-import type { RowDataPacket } from 'mysql2/promise';
-import { pool } from '../config/database.js';
+import { consultar, consultarUm } from '../config/database.js';
 import type { PerfilUsuario } from '../domain/enums.js';
 
 export interface UsuarioComSenha {
@@ -26,43 +26,27 @@ export interface UsuarioResumo {
   perfil: PerfilUsuario;
 }
 
-interface LinhaUsuarioComSenha extends RowDataPacket {
-  id: number;
-  nome: string;
-  email: string;
-  senha_hash: string;
-  perfil: PerfilUsuario;
+/** Como a linha chega do banco: `ativo` é NUMBER(1), 0 ou 1. */
+interface LinhaUsuarioComSenha extends Omit<UsuarioComSenha, 'ativo'> {
   ativo: number;
-}
-
-interface LinhaUsuarioResumo extends RowDataPacket {
-  id: number;
-  nome: string;
-  perfil: PerfilUsuario;
 }
 
 /** Usado só pelo login - é a única consulta que lê senha_hash. */
 export async function buscarPorEmail(email: string): Promise<UsuarioComSenha | null> {
-  const [linhas] = await pool.execute<LinhaUsuarioComSenha[]>(
-    'SELECT id, nome, email, senha_hash, perfil, ativo FROM usuarios WHERE email = ? LIMIT 1',
+  const linha = await consultarUm<LinhaUsuarioComSenha>(
+    `SELECT id, nome, email, senha_hash, perfil, ativo
+       FROM usuarios WHERE email = :1 FETCH FIRST 1 ROWS ONLY`,
     [email],
   );
-  const linha = linhas[0];
   if (!linha) return null;
-  return {
-    id: linha.id,
-    nome: linha.nome,
-    email: linha.email,
-    senhaHash: linha.senha_hash,
-    perfil: linha.perfil,
-    ativo: Boolean(linha.ativo),
-  };
+  // O Oracle não tem BOOLEAN nas versões anteriores à 23, e o projeto grava
+  // NUMBER(1): a conversão para boolean acontece aqui, na borda do banco.
+  return { ...linha, ativo: Boolean(linha.ativo) };
 }
 
 /** GET /usuarios (docs/API.md) - usado para preencher o seletor de responsável. */
 export async function listarTodos(): Promise<UsuarioResumo[]> {
-  const [linhas] = await pool.execute<LinhaUsuarioResumo[]>(
-    'SELECT id, nome, perfil FROM usuarios WHERE ativo = TRUE ORDER BY nome',
+  return consultar<UsuarioResumo>(
+    'SELECT id, nome, perfil FROM usuarios WHERE ativo = 1 ORDER BY nome',
   );
-  return linhas;
 }

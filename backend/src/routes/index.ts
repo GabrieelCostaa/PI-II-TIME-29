@@ -30,7 +30,7 @@ import { exigirPermissao } from '../middlewares/autorizacao.js';
 const rotas = Router();
 
 /**
- * Health check - confirma que a API subiu e que o MySQL está acessível.
+ * Health check - confirma que a API subiu e que o Oracle está acessível.
  * Útil na apresentação para a banca: um GET só já mostra o sistema de pé.
  */
 rotas.get('/health', async (_req, res) => {
