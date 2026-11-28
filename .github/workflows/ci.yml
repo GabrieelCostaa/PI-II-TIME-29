@@ -39,23 +39,53 @@ jobs:
     name: Banco - validar schema e seed
     runs-on: ubuntu-latest
     services:
-      mysql:
-        image: mysql:8.0
+      oracle:
+        image: gvenzl/oracle-free:23-slim
         env:
-          MYSQL_ROOT_PASSWORD: root
-        ports: ['3306:3306']
+          ORACLE_PASSWORD: oracle
+          APP_USER: pi2
+          APP_USER_PASSWORD: pi2
+        ports: ['1521:1521']
+        # O Oracle leva minutos para criar o banco na primeira subida; sem um
+        # start-period e um número de tentativas generosos, o job comecaria
+        # antes de o banco aceitar conexões.
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
-          --health-interval=10s --health-timeout=5s --health-retries=10
+          --health-cmd healthcheck.sh
+          --health-interval 10s --health-timeout 5s --health-retries 60
+          --health-start-period 300s
     steps:
       - uses: actions/checkout@v4
 
-      # Executa os scripts em um MySQL limpo: se algum erro de sintaxe ou de
+      # Executa os scripts num Oracle limpo: se algum erro de sintaxe ou de
       # chave estrangeira for introduzido, o CI falha antes do merge.
+      #
+      # O sqlplus roda DENTRO do container do serviço - a imagem já o traz, e
+      # assim o runner não precisa instalar o Oracle Instant Client.
       - name: Aplicar schema.sql e seed.sql
         run: |
-          mysql -h 127.0.0.1 -uroot -proot < database/schema.sql
-          mysql -h 127.0.0.1 -uroot -proot < database/seed.sql
+          set -euo pipefail
+          CID=$(docker ps --filter "ancestor=gvenzl/oracle-free:23-slim" --format '{{.ID}}' | head -1)
+          test -n "$CID" || { echo "Container do Oracle não encontrado"; exit 1; }
 
-      - name: Conferir as tabelas criadas
-        run: mysql -h 127.0.0.1 -uroot -proot -e "USE pi2_time29; SHOW TABLES; SELECT COUNT(*) AS demandas FROM demandas;"
+          docker cp database/schema.sql "$CID":/tmp/schema.sql
+          docker cp database/seed.sql   "$CID":/tmp/seed.sql
+
+          printf '%s\n' \
+            'WHENEVER SQLERROR EXIT FAILURE' \
+            'WHENEVER OSERROR EXIT FAILURE' \
+            '@/tmp/schema.sql' \
+            '@/tmp/seed.sql' \
+            'EXIT SUCCESS' \
+            | docker exec -i "$CID" sqlplus -s -L pi2/pi2@//localhost:1521/FREEPDB1
+
+      - name: Conferir as tabelas e a carga inicial
+        run: |
+          set -euo pipefail
+          CID=$(docker ps --filter "ancestor=gvenzl/oracle-free:23-slim" --format '{{.ID}}' | head -1)
+          printf '%s\n' \
+            'SET PAGESIZE 50 LINESIZE 120' \
+            "SELECT table_name FROM user_tables ORDER BY table_name;" \
+            "SELECT COUNT(*) AS demandas FROM demandas;" \
+            "SELECT COUNT(*) AS usuarios FROM usuarios;" \
+            'EXIT' \
+            | docker exec -i "$CID" sqlplus -s -L pi2/pi2@//localhost:1521/FREEPDB1
