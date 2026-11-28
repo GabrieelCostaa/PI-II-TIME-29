@@ -81,6 +81,14 @@ docker compose down -v && docker compose up -d
 A imagem usada (`gvenzl/oracle-free:23-slim`) tem build nativo para **ARM64**, então roda
 sem emulação nos Macs com Apple Silicon.
 
+> **Vindo da versão em MySQL?** O `docker compose down` não conhece mais o container
+> antigo, que fica rodando e ocupando a porta 3307. Remova-o uma vez:
+>
+> ```bash
+> docker rm -f pi2_time29_mysql
+> docker volume rm pi-ii-time-29_mysql_data
+> ```
+
 ### 3. Configurar a conexão e iniciar a API
 
 ```bash
