@@ -3,6 +3,7 @@
  * Autor: Henrique Monteiro (@HenriqueVMonteiro)
  * Coautor: Matheus Milanez (@milanez8) - acrescentou `projetoExiste` e
  *          `inserir` (POST /demandas, escopo 2.2.5).
+ * Coautor: Gabriel Costa (@GabrieelCostaa) - migração do MySQL para o Oracle.
  * Descrição: Consulta de demandas com os filtros, a busca e a ordenação da
  *            seção 2.3 do escopo, usada pela issue #15 (listagem e resumo do
  *            dashboard). O escopo do usuário (todos os projetos ou só os
@@ -12,8 +13,8 @@
  *            são gravados na mesma transação: ou entram os dois, ou nenhum.
  */
 
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { emTransacao, pool } from '../config/database.js';
+import oracledb from 'oracledb';
+import { consultar, consultarUm, emTransacao, executar } from '../config/database.js';
 import { CampoHistorico, StatusDemanda } from '../domain/enums.js';
 import type { Prioridade, TipoDemanda } from '../domain/enums.js';
 import type { DemandaDetalhada, FiltrosDemanda } from '../domain/tipos.js';
@@ -21,8 +22,11 @@ import type { DemandaDetalhada, FiltrosDemanda } from '../domain/tipos.js';
 /** Mapeia cada opção de ordenação do contrato (docs/API.md) para a expressão SQL real. */
 const EXPRESSAO_POR_ORDENACAO: Record<NonNullable<FiltrosDemanda['ordenarPor']>, string> = {
   // Ordena pelo NÍVEL da prioridade (Baixa < Média < Alta < Crítica), não por
-  // ordem alfabética - senão "Alta" viria antes de "Baixa".
-  prioridade: "FIELD(d.prioridade, 'BAIXA', 'MEDIA', 'ALTA', 'CRITICA')",
+  // ordem alfabética - senão "Alta" viria antes de "Baixa". No MySQL isto era
+  // FIELD(); no Oracle, um CASE.
+  prioridade: `CASE d.prioridade
+                 WHEN 'BAIXA' THEN 1 WHEN 'MEDIA' THEN 2
+                 WHEN 'ALTA' THEN 3 WHEN 'CRITICA' THEN 4 ELSE 0 END`,
   criadoEm: 'd.criado_em',
   prazoFinalizacao: 'd.prazo_finalizacao',
   status: 'd.status',
@@ -31,7 +35,11 @@ const EXPRESSAO_POR_ORDENACAO: Record<NonNullable<FiltrosDemanda['ordenarPor']>,
 /**
  * Leitura de uma demanda com os nomes do projeto e do responsável já
  * resolvidos. É a mesma em toda consulta (listagem, detalhes, releitura depois
- * de gravar), para que `paraDemandaDetalhada` receba sempre as mesmas colunas.
+ * de gravar), para que o resultado tenha sempre as mesmas colunas.
+ *
+ * As chaves chegam em camelCase: config/database.ts converte os nomes que o
+ * Oracle devolve em MAIÚSCULAS, então `projeto_nome` vira `projetoNome` e as
+ * linhas já casam com DemandaDetalhada - sem mapeamento manual.
  */
 export const SELECT_DEMANDA_DETALHADA = `SELECT d.*, p.nome AS projeto_nome, u.nome AS responsavel_nome
      FROM demandas d
@@ -41,67 +49,47 @@ export const SELECT_DEMANDA_DETALHADA = `SELECT d.*, p.nome AS projeto_nome, u.n
 const TAMANHO_PAGINA_PADRAO = 20;
 const TAMANHO_PAGINA_MAXIMO = 100;
 
-interface LinhaDemandaDetalhada extends RowDataPacket {
-  id: number;
-  projeto_id: number;
-  titulo: string;
-  descricao: string | null;
-  tipo: DemandaDetalhada['tipo'];
-  prioridade: DemandaDetalhada['prioridade'];
-  status: DemandaDetalhada['status'];
-  responsavel_id: number | null;
-  criado_por_id: number;
-  prazo_finalizacao: string | null;
-  criado_em: string;
-  atualizado_em: string;
-  projeto_nome: string;
-  responsavel_nome: string | null;
-}
+/**
+ * Monta os binds nomeados de uma consulta construída por partes.
+ *
+ * Os filtros são opcionais, então a lista de condições muda a cada chamada. Com
+ * binds nomeados (`:p0`, `:p1`...) o nome acompanha o valor, e não há risco de
+ * trocar a ordem dos parâmetros ao acrescentar um filtro no meio - que é o erro
+ * clássico dos binds posicionais.
+ */
+class Binds {
+  private readonly valores: Record<string, oracledb.BindParameter | unknown> = {};
 
-interface LinhaTotal extends RowDataPacket {
-  total: number;
-}
+  /** Registra o valor e devolve o nome do bind para usar no SQL. */
+  adicionar(valor: unknown): string {
+    const nome = `p${Object.keys(this.valores).length}`;
+    this.valores[nome] = valor;
+    return `:${nome}`;
+  }
 
-function paraDemandaDetalhada(linha: LinhaDemandaDetalhada): DemandaDetalhada {
-  return {
-    id: linha.id,
-    projetoId: linha.projeto_id,
-    titulo: linha.titulo,
-    descricao: linha.descricao,
-    tipo: linha.tipo,
-    prioridade: linha.prioridade,
-    status: linha.status,
-    responsavelId: linha.responsavel_id,
-    criadoPorId: linha.criado_por_id,
-    prazoFinalizacao: linha.prazo_finalizacao,
-    criadoEm: linha.criado_em,
-    atualizadoEm: linha.atualizado_em,
-    projetoNome: linha.projeto_nome,
-    responsavelNome: linha.responsavel_nome,
-  };
+  comExtras(extras: Record<string, unknown> = {}): oracledb.BindParameters {
+    return { ...this.valores, ...extras } as oracledb.BindParameters;
+  }
 }
 
 /**
- * Transforma o texto digitado pelo usuário numa expressão de busca em modo
- * booleano do FULLTEXT (escopo 2.3: busca por título ou descrição). Duas
- * etapas em uma função só porque a segunda só faz sentido depois da primeira:
+ * Transforma o texto digitado numa lista de termos para a busca (escopo 2.3:
+ * busca por título ou descrição).
  *
- * 1. remove os operadores do modo booleano (+ - " * ( ) < > ~ @) do termo -
- *    sem isso, uma aspa desbalanceada ou um "-" sozinho derruba a consulta
- *    inteira com erro de sintaxe do MySQL;
- * 2. transforma cada palavra restante num prefixo obrigatório ("erro pdf" vira
- *    "+erro* +pdf*"), para casar variações da palavra digitada.
+ * O MySQL usava FULLTEXT em modo booleano; o Oracle usa LIKE sobre UPPER()
+ * (ver o índice funcional em database/schema.sql). Cada palavra vira um termo
+ * que precisa aparecer no título OU na descrição - mantendo o "E" entre as
+ * palavras que o modo booleano fazia com "+palavra".
  *
- * Devolve string vazia quando não sobra nada buscável (ex.: usuário digitou só
- * pontuação) - o chamador usa isso para decidir se aplica o filtro ou não.
+ * `%` e `_` são escapados: sem isso, buscar por "100%" devolveria tudo, já que
+ * `%` é curinga no LIKE.
  */
-function paraExpressaoBuscaBooleana(busca: string): string {
-  const termoSanitizado = busca.replace(/[+\-"*()<>~@]/g, ' ').trim();
-  return termoSanitizado
+function paraTermosDeBusca(busca: string): string[] {
+  return busca
+    .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .map((palavra) => `+${palavra}*`)
-    .join(' ');
+    .map((palavra) => `%${palavra.toUpperCase().replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
 }
 
 interface ResultadoListagem {
@@ -119,54 +107,43 @@ export async function listar(
   projetosPermitidos: number[] | 'todos',
 ): Promise<ResultadoListagem> {
   const condicoes: string[] = [];
-  const parametros: Array<string | number> = [];
+  const binds = new Binds();
 
   if (projetosPermitidos !== 'todos') {
     // Vinculado a zero projetos: não há nada a listar. Sai antes de montar um
-    // "IN ()" vazio, que é erro de sintaxe no MySQL.
+    // "IN ()" vazio, que é erro de sintaxe.
     if (projetosPermitidos.length === 0) {
       return { itens: [], total: 0 };
     }
-    condicoes.push(`d.projeto_id IN (${projetosPermitidos.map(() => '?').join(', ')})`);
-    parametros.push(...projetosPermitidos);
+    const nomes = projetosPermitidos.map((id) => binds.adicionar(id));
+    condicoes.push(`d.projeto_id IN (${nomes.join(', ')})`);
   }
 
-  if (filtros.status) {
-    condicoes.push('d.status = ?');
-    parametros.push(filtros.status);
-  }
-  if (filtros.prioridade) {
-    condicoes.push('d.prioridade = ?');
-    parametros.push(filtros.prioridade);
-  }
-  if (filtros.tipo) {
-    condicoes.push('d.tipo = ?');
-    parametros.push(filtros.tipo);
-  }
+  if (filtros.status) condicoes.push(`d.status = ${binds.adicionar(filtros.status)}`);
+  if (filtros.prioridade) condicoes.push(`d.prioridade = ${binds.adicionar(filtros.prioridade)}`);
+  if (filtros.tipo) condicoes.push(`d.tipo = ${binds.adicionar(filtros.tipo)}`);
+
   if (filtros.semResponsavel) {
     condicoes.push('d.responsavel_id IS NULL');
   } else if (filtros.responsavelId) {
-    condicoes.push('d.responsavel_id = ?');
-    parametros.push(filtros.responsavelId);
+    condicoes.push(`d.responsavel_id = ${binds.adicionar(filtros.responsavelId)}`);
   }
-  if (filtros.projetoId) {
-    condicoes.push('d.projeto_id = ?');
-    parametros.push(filtros.projetoId);
-  }
+  if (filtros.projetoId) condicoes.push(`d.projeto_id = ${binds.adicionar(filtros.projetoId)}`);
 
-  const expressaoBusca = filtros.busca ? paraExpressaoBuscaBooleana(filtros.busca) : '';
-  if (expressaoBusca) {
-    condicoes.push('MATCH(d.titulo, d.descricao) AGAINST(? IN BOOLEAN MODE)');
-    parametros.push(expressaoBusca);
+  for (const termo of filtros.busca ? paraTermosDeBusca(filtros.busca) : []) {
+    const nome = binds.adicionar(termo);
+    condicoes.push(
+      `(UPPER(d.titulo) LIKE ${nome} ESCAPE '\\' OR UPPER(d.descricao) LIKE ${nome} ESCAPE '\\')`,
+    );
   }
 
   const onde = condicoes.length > 0 ? `WHERE ${condicoes.join(' AND ')}` : '';
 
-  const [linhasTotal] = await pool.execute<LinhaTotal[]>(
+  const totalLinha = await consultarUm<{ total: number }>(
     `SELECT COUNT(*) AS total FROM demandas d ${onde}`,
-    parametros,
+    binds.comExtras(),
   );
-  const total = linhasTotal[0]?.total ?? 0;
+  const total = totalLinha?.total ?? 0;
 
   const ordenarPor = EXPRESSAO_POR_ORDENACAO[filtros.ordenarPor ?? 'criadoEm'];
   const ordem = filtros.ordem === 'asc' ? 'ASC' : 'DESC';
@@ -180,16 +157,18 @@ export async function listar(
   // ordenarPor/ordem nunca vêm direto da query string aqui: o controller já
   // validou contra a lista fixa de FiltrosDemanda antes de chegar neste ponto,
   // então interpolar essas duas expressões (não dá pra parametrizar nome de
-  // coluna com "?") é seguro - não sobra caminho para injeção de SQL.
-  const [linhas] = await pool.execute<LinhaDemandaDetalhada[]>(
+  // coluna com bind) é seguro - não sobra caminho para injeção de SQL.
+  //
+  // A paginação usa OFFSET/FETCH NEXT, que substitui o LIMIT do MySQL.
+  const itens = await consultar<DemandaDetalhada>(
     `${SELECT_DEMANDA_DETALHADA}
      ${onde}
      ORDER BY ${ordenarPor} ${ordem}
-     LIMIT ? OFFSET ?`,
-    [...parametros, tamanhoPagina, offset],
+     OFFSET :offset ROWS FETCH NEXT :limite ROWS ONLY`,
+    binds.comExtras({ offset, limite: tamanhoPagina }),
   );
 
-  return { itens: linhas.map(paraDemandaDetalhada), total };
+  return { itens, total };
 }
 
 // ---------------------------------------------------------------------------
@@ -208,62 +187,66 @@ export interface NovaDemanda {
   criadoPorId: number;
 }
 
-interface LinhaId extends RowDataPacket {
-  id: number;
-}
-
 /** true se existe um projeto ativo com esse id. */
 export async function projetoExiste(projetoId: number): Promise<boolean> {
-  const [linhas] = await pool.execute<LinhaId[]>(
-    'SELECT id FROM projetos WHERE id = ? AND ativo = TRUE LIMIT 1',
+  const linha = await consultarUm<{ id: number }>(
+    'SELECT id FROM projetos WHERE id = :1 AND ativo = 1 FETCH FIRST 1 ROWS ONLY',
     [projetoId],
   );
-  return linhas.length > 0;
+  return linha !== null;
 }
 
 /**
  * Grava a demanda e o registro CRIACAO do histórico.
  * Status (ABERTA), criado_em e atualizado_em NÃO são parâmetros: o status vem do
- * valor fixo abaixo e as datas do DEFAULT do MySQL, então nada que o cliente
+ * valor fixo abaixo e as datas do DEFAULT do banco, então nada que o cliente
  * enviar consegue alterá-los (escopo 2.2.3).
  */
 export async function inserir(dados: NovaDemanda): Promise<DemandaDetalhada> {
   return emTransacao(async (conexao) => {
-    const [resultado] = await conexao.execute<ResultSetHeader>(
+    const resultado = await executar(
       `INSERT INTO demandas
          (projeto_id, titulo, descricao, tipo, prioridade, status,
           responsavel_id, criado_por_id, prazo_finalizacao)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        dados.projetoId,
-        dados.titulo,
-        dados.descricao,
-        dados.tipo,
-        dados.prioridade,
-        StatusDemanda.ABERTA,
-        dados.responsavelId,
-        dados.criadoPorId,
-        dados.prazoFinalizacao,
-      ],
+       VALUES (:projetoId, :titulo, :descricao, :tipo, :prioridade, :status,
+               :responsavelId, :criadoPorId, :prazoFinalizacao)
+       RETURNING id INTO :id`,
+      {
+        projetoId: dados.projetoId,
+        titulo: dados.titulo,
+        descricao: dados.descricao,
+        tipo: dados.tipo,
+        prioridade: dados.prioridade,
+        status: StatusDemanda.ABERTA,
+        responsavelId: dados.responsavelId,
+        criadoPorId: dados.criadoPorId,
+        prazoFinalizacao: dados.prazoFinalizacao,
+        // RETURNING ... INTO substitui o insertId do MySQL.
+        id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+      },
+      conexao,
     );
-    const demandaId = resultado.insertId;
+    const demandaId = (resultado.outBinds as { id: number[] }).id[0];
 
-    await conexao.execute(
+    await executar(
       `INSERT INTO historico_demanda (demanda_id, usuario_id, campo, valor_anterior, valor_novo)
-       VALUES (?, ?, ?, NULL, ?)`,
-      [demandaId, dados.criadoPorId, CampoHistorico.CRIACAO, dados.titulo],
+       VALUES (:demandaId, :usuarioId, :campo, NULL, :valorNovo)`,
+      {
+        demandaId,
+        usuarioId: dados.criadoPorId,
+        campo: CampoHistorico.CRIACAO,
+        valorNovo: dados.titulo,
+      },
+      conexao,
     );
 
-    // Lê a demanda de volta no mesmo formato da listagem (reaproveita o mapeamento acima).
-    const [linhas] = await conexao.execute<LinhaDemandaDetalhada[]>(
-      `${SELECT_DEMANDA_DETALHADA} WHERE d.id = ?`,
+    // Lê a demanda de volta no mesmo formato da listagem.
+    const demanda = await consultarUm<DemandaDetalhada>(
+      `${SELECT_DEMANDA_DETALHADA} WHERE d.id = :1`,
       [demandaId],
+      conexao,
     );
-    const linha = linhas[0];
-    if (!linha) throw new Error('Demanda criada não pôde ser lida de volta.');
-    return paraDemandaDetalhada(linha);
+    if (!demanda) throw new Error('Demanda criada não pôde ser lida de volta.');
+    return demanda;
   });
 }
-
-export { paraDemandaDetalhada };
-export type { LinhaDemandaDetalhada };

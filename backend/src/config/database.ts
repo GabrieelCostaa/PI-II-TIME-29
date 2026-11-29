@@ -58,12 +58,15 @@ function formatarDataHora(valor: Date): string {
  */
 oracledb.fetchTypeHandler = (metadados) => {
   const tipo = metadados.dbType?.num;
-  if (tipo === oracledb.DB_TYPE_DATE.num) {
-    return { converter: (valor: Date | null) => (valor === null ? null : formatarData(valor)) };
-  }
-  if (tipo === oracledb.DB_TYPE_TIMESTAMP.num) {
-    return { converter: (valor: Date | null) => (valor === null ? null : formatarDataHora(valor)) };
-  }
+  // A assinatura de `converter` no driver é genérica (<T>(arg: T | null) => any),
+  // por isso o parâmetro chega como unknown e o Date é confirmado aqui dentro.
+  const comoTexto = (formatar: (data: Date) => string) => ({
+    converter: <T,>(valor: T | null): string | null =>
+      valor instanceof Date ? formatar(valor) : null,
+  });
+
+  if (tipo === oracledb.DB_TYPE_DATE.num) return comoTexto(formatarData);
+  if (tipo === oracledb.DB_TYPE_TIMESTAMP.num) return comoTexto(formatarDataHora);
   return undefined;
 };
 

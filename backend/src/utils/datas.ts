@@ -3,7 +3,7 @@
  * Autor: Matheus Kusuki (@matheuskusukii)
  * Descrição: Utilitário de datas. Garante que um texto 'AAAA-MM-DD' é uma data
  *            REAL do calendário - o formato sozinho aceitaria '2026-02-31', e o
- *            MySQL recusaria a gravação com um erro 500 em vez de um 400 claro.
+ *            banco recusaria a gravação com um erro 500 em vez de um 400 claro.
  */
 
 /** true se o texto está no formato AAAA-MM-DD e existe no calendário. */

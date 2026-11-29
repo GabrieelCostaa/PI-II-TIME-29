@@ -16,7 +16,7 @@ async function iniciar(): Promise<void> {
   // Docker" sem confundir com um defeito na API.
   if (!(await bancoEstaAcessivel())) {
     console.warn(
-      '[aviso] Não foi possível conectar ao MySQL. ' +
+      '[aviso] Não foi possível conectar ao Oracle. ' +
         'Confira se o Docker está em execução: docker compose up -d',
     );
   }
