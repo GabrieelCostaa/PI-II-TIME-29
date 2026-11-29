@@ -1,32 +1,49 @@
 # PI-II-TIME-29 - Projeto Integrador II
 # Arquivo: docker-compose.yml
 # Autor: Gabriel Costa (@GabrieelCostaa)
-# Descrição: Sobe o MySQL 8 do projeto já com o schema e a carga inicial aplicados.
-#            Os arquivos de database/ são executados em ordem alfabética na PRIMEIRA
-#            subida do container (quando o volume ainda está vazio).
+# Descrição: Sobe o Oracle Database Free do projeto, já com o schema e a carga
+#            inicial aplicados (escopo, seção 3 - Requisitos de ambiente).
+#
+#            A imagem gvenzl/oracle-free tem build nativo linux/arm64, então roda
+#            sem emulação nos Macs com Apple Silicon.
+#
+#            ATENÇÃO: a PRIMEIRA subida demora vários minutos - o Oracle precisa
+#            criar o banco antes de aceitar conexões. Acompanhe com:
+#              docker compose logs -f oracle
+#            A mensagem "DATABASE IS READY TO USE!" indica que terminou.
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: pi2_time29_mysql
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: pi2_time29_oracle
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: pi2_time29
-      MYSQL_USER: pi2
-      MYSQL_PASSWORD: pi2
+      # Senha de SYS e SYSTEM. Só vale na primeira subida.
+      ORACLE_PASSWORD: oracle
+      # Cria o usuário/schema da aplicação dentro do PDB FREEPDB1.
+      APP_USER: pi2
+      APP_USER_PASSWORD: pi2
     ports:
-      # 3307 no host para não conflitar com um MySQL já instalado localmente
-      - "3307:3306"
+      # 1521 é a porta padrão do Oracle. O serviço do PDB é FREEPDB1.
+      - "1521:1521"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - oracle_data:/opt/oracle/oradata
+      # Os .sql ficam FORA de /container-entrypoint-initdb.d de propósito: o
+      # container executaria cada um como SYS, conectado ao CDB, e as tabelas
+      # nasceriam no schema errado. Quem os aplica é o 01-aplicar-sql.sh abaixo,
+      # que conecta como o usuário pi2 no PDB.
+      - ./database/schema.sql:/sql/schema.sql:ro
+      - ./database/seed.sql:/sql/seed.sql:ro
+      - ./database/docker-init.sh:/container-entrypoint-initdb.d/01-aplicar-sql.sh:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      # Script que acompanha a imagem; responde ok só depois que o banco aceita conexões.
+      test: ["CMD", "healthcheck.sh"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 30
+      # A criação do banco na primeira subida leva minutos: sem este start_period
+      # generoso o container seria marcado como "unhealthy" antes de ficar pronto.
+      start_period: 300s
 
 volumes:
-  mysql_data:
+  oracle_data:
