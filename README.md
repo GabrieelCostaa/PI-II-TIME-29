@@ -28,7 +28,7 @@ Prof. Dr. Luã Muriana e Profa. Dra. Silvia Cristina de Matos Soares.
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript |
 | Backend | Node.js 22 LTS, TypeScript, Express |
-| Banco de dados | MySQL 8 |
+| Banco de dados | Oracle Database Free 23 |
 | API externa | [BrasilAPI](https://brasilapi.com.br) — feriados nacionais |
 | Versionamento | Git, GitHub, GitHub Projects |
 | IDE | Visual Studio Code / JetBrains WebStorm |
@@ -36,8 +36,7 @@ Prof. Dr. Luã Muriana e Profa. Dra. Silvia Cristina de Matos Soares.
 ## Pré-requisitos
 
 - [Node.js 22 LTS](https://nodejs.org) — o arquivo `.nvmrc` fixa a versão
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — para subir o MySQL
-  (ou um MySQL 8 instalado na máquina — ver o passo 2)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — para subir o Oracle
 - [Git](https://git-scm.com)
 
 ## Como executar
@@ -51,28 +50,44 @@ cd PI-II-TIME-29
 
 ### 2. Criar o banco de dados
 
-O banco é o **MySQL 8**. A estrutura está em `database/schema.sql` e os dados de teste
-(usuários, projetos e demandas) em `database/seed.sql`.
+O banco é o **Oracle Database Free 23**. A estrutura está em `database/schema.sql` e os
+dados de teste (usuários, projetos e demandas) em `database/seed.sql`.
 
-**Opção A — Docker (recomendada).** Com o **Docker Desktop aberto**:
+Com o **Docker Desktop aberto**:
 
 ```bash
 docker compose up -d
 ```
 
-O MySQL sobe na porta **3307** do host e os dois scripts são executados sozinhos na
-primeira subida. Confira com `docker compose ps` (deve aparecer `healthy`). Para apagar
-tudo e recriar o banco do zero: `docker compose down -v && docker compose up -d`.
+> ⏳ **A primeira subida demora vários minutos.** O Oracle precisa criar o banco antes de
+> aceitar conexões — é esperado, não travou. Acompanhe com:
+>
+> ```bash
+> docker compose logs -f oracle
+> ```
+>
+> Espere pela linha **`DATABASE IS READY TO USE!`**. As subidas seguintes são rápidas.
 
-**Opção B — MySQL 8 instalado na máquina.** Execute os scripts nesta ordem:
+O Oracle fica na porta **1521**, com o serviço **FREEPDB1**, e os dois scripts são
+aplicados sozinhos na primeira subida pelo `database/docker-init.sh`. Confira com
+`docker compose ps` (deve aparecer `healthy`).
+
+Para apagar tudo e recriar o banco do zero:
 
 ```bash
-mysql -u root -p < database/schema.sql   # cria o banco pi2_time29 e as tabelas
-mysql -u root -p < database/seed.sql     # insere os dados de teste
+docker compose down -v && docker compose up -d
 ```
 
-Nesse caso, ajuste `DB_PORT` (normalmente `3306`), `DB_USER` e `DB_PASSWORD` no `.env`
-do passo 3.
+A imagem usada (`gvenzl/oracle-free:23-slim`) tem build nativo para **ARM64**, então roda
+sem emulação nos Macs com Apple Silicon.
+
+> **Vindo da versão em MySQL?** O `docker compose down` não conhece mais o container
+> antigo, que fica rodando e ocupando a porta 3307. Remova-o uma vez:
+>
+> ```bash
+> docker rm -f pi2_time29_mysql
+> docker volume rm pi-ii-time-29_mysql_data
+> ```
 
 ### 3. Configurar a conexão e iniciar a API
 
@@ -89,9 +104,8 @@ O `.env` já vem pronto para o banco do Docker. O que cada variável faz:
 | Variável | Padrão | Para que serve |
 |---|---|---|
 | `PORT` | `3000` | porta em que a API escuta |
-| `DB_HOST`, `DB_PORT` | `localhost`, `3307` | endereço do MySQL (`3307` é a porta do Docker) |
+| `DB_CONNECT_STRING` | `localhost:1521/FREEPDB1` | endereço e serviço do Oracle |
 | `DB_USER`, `DB_PASSWORD` | `pi2`, `pi2` | usuário criado pelo `docker-compose.yml` |
-| `DB_NAME` | `pi2_time29` | nome do banco criado por `schema.sql` |
 | `DB_TIMEZONE` | `-03:00` | fuso das datas e horários gravados (Brasília) |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | — , `8h` | assinatura e validade do token de login |
 | `FERIADOS_API_URL` | BrasilAPI | API externa de feriados nacionais |

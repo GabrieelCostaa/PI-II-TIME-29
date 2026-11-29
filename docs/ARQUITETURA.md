@@ -11,7 +11,7 @@ Três partes independentes, conforme os requisitos de ambiente do escopo (seçã
 ```
   Navegador                    API                       Banco
 ┌───────────────┐        ┌──────────────────┐      ┌──────────────┐
-│  HTML/CSS/JS  │  HTTP  │ Node 22 LTS      │ SQL  │  MySQL 8     │
+│  HTML/CSS/JS  │  HTTP  │ Node 22 LTS      │ SQL  │  Oracle 23   │
 │  (frontend/)  │ ─────► │ TypeScript       │ ───► │ (Docker)     │
 │               │  JSON  │ Express          │      │              │
 └───────────────┘        └────────┬─────────┘      └──────────────┘
@@ -32,7 +32,7 @@ pelo navegador — para que a regra do prazo não possa ser burlada pelo cliente
 Uma requisição atravessa sempre a mesma sequência:
 
 ```
-rota → middleware → controller → service → repository → MySQL
+rota → middleware → controller → service → repository → Oracle
 ```
 
 | Camada | Responsabilidade | O que NÃO pode fazer |
@@ -84,6 +84,46 @@ A proibição é estrutural, não uma convenção: não há rota `DELETE` na API
 função de exclusão nos repositórios, e `api.js` no frontend não expõe `api.delete`.
 Cancelar é uma transição de status como qualquer outra — e fica registrada no
 histórico.
+
+## O banco é Oracle (e por que isso mudou no meio do projeto)
+
+O escopo (seção 3) aceita **MySQL ou Oracle**, e o projeto nasceu em MySQL 8. Em
+**17/11/2026** a orientação confirmou que a entrega precisa ser em **Oracle**, e o banco
+foi migrado por inteiro — schema, carga inicial, driver e os sete repositórios.
+
+Quem olhar o histórico do Git vai ver uma migração de banco perto do fim do projeto;
+foi este o motivo.
+
+Três decisões da migração que vale conhecer:
+
+### Thin mode: ninguém instala Oracle Client
+
+O `node-oracledb` 26 roda em *Thin mode*, em JavaScript puro. **Não é preciso instalar o
+Oracle Instant Client** em nenhuma máquina da equipe nem no CI — o que costuma ser a
+parte mais penosa de trabalhar com Oracle.
+
+A imagem `gvenzl/oracle-free:23-slim` tem build nativo `linux/arm64`, então roda sem
+emulação nos Macs com Apple Silicon.
+
+### As chaves das linhas são convertidas num ponto único
+
+O Oracle devolve os nomes de coluna em **MAIÚSCULAS**: `criado_em` chega como
+`CRIADO_EM`. [`config/database.ts`](../backend/src/config/database.ts) converte para
+`criadoEm` antes de a linha chegar ao repositório.
+
+Isso é mais que conveniência. Se cada repositório fizesse o seu mapeamento,
+um esquecimento deixaria `linha.criadoEm` como `undefined` e o campo sumiria da resposta
+da API **sem erro nenhum** — a falha aparece só quando alguém olha a tela. Converter num
+lugar só elimina essa classe inteira de defeito.
+
+### Datas e horários
+
+As colunas usam `DEFAULT LOCALTIMESTAMP`, que respeita o fuso da sessão, e a API fixa
+`-03:00` ao abrir cada conexão. O container roda em UTC: sem isso, um comentário feito às
+10h seria gravado como 13h, e a hora do comentário é exigência do escopo (2.2.6).
+
+Na leitura, `DATE` e `TIMESTAMP` voltam como texto (`2026-12-10` e
+`2026-12-10 14:30:00`), no formato que o [`API.md`](API.md) publica.
 
 ## API externa de feriados
 
