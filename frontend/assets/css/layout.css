@@ -143,9 +143,13 @@
     padding: var(--esp-3) var(--esp-4);
   }
 
+  /* O menu desce para uma linha própria. flex-basis (e não só width) é o que
+     garante isso: a regra .menu acima usa flex: 1, que zera a base flexível e
+     faria o menu dividir a linha com o nome do usuário, cortando os links. */
   .menu {
     order: 3;
     width: 100%;
+    flex-basis: 100%;
     overflow-x: auto;
   }
 }

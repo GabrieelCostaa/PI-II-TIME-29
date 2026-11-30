@@ -76,8 +76,8 @@ oracledb.fetchTypeHandler = (metadados) => {
  * O fuso: o container do Oracle roda em UTC. Sem fixar -03:00, um comentário
  * feito às 10:00 em Campinas seria gravado e exibido como 13:00 - e a data e o
  * horário do comentário são exigência do escopo (2.2.6). O mesmo vale para
- * TRUNC(SYSDATE) nas consultas do Dashboard, que depois das 21h já contaria o
- * dia seguinte.
+ * TRUNC(CURRENT_DATE) nas consultas do Dashboard, que depois das 21h já
+ * contaria o dia seguinte. (SYSDATE não serve: ele ignora o fuso da sessão.)
  *
  * Os formatos NLS: valem para o caminho inverso, quando um texto vira data. Um
  * INSERT que recebe o prazo como '2026-12-10' depende de NLS_DATE_FORMAT para

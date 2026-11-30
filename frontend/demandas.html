@@ -121,14 +121,20 @@
 
       <div class="campo">
         <label class="campo__rotulo" for="f-ordenar">Ordenar por</label>
-        <!-- As quatro ordenações previstas em 2.3, cada uma já com a direção
-             que faz sentido por padrão (ex.: prazo mais próximo primeiro). -->
+        <!-- As quatro ordenações previstas em 2.3, nas duas direções.
+             Clicar num cabeçalho da tabela alterna a direção e escreve o valor
+             AQUI (demandas.js); por isso cada combinação campo:direção precisa
+             existir como opção - um valor sem <option> deixaria o seletor vazio
+             e a listagem perderia a ordenação. -->
         <select class="campo__selecao" id="f-ordenar" name="ordenar">
           <option value="prioridade:desc" selected>Prioridade (mais urgente)</option>
+          <option value="prioridade:asc">Prioridade (menos urgente)</option>
           <option value="criadoEm:desc">Data de criação (mais recente)</option>
           <option value="criadoEm:asc">Data de criação (mais antiga)</option>
           <option value="prazoFinalizacao:asc">Prazo de finalização (mais próximo)</option>
-          <option value="status:asc">Status</option>
+          <option value="prazoFinalizacao:desc">Prazo de finalização (mais distante)</option>
+          <option value="status:asc">Status (A-Z)</option>
+          <option value="status:desc">Status (Z-A)</option>
         </select>
       </div>
 
