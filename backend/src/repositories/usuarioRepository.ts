@@ -36,11 +36,17 @@ interface LinhaUsuarioComSenha extends Omit<UsuarioComSenha, 'ativo'> {
   ativo: number;
 }
 
-/** Usado só pelo login - é a única consulta que lê senha_hash. */
+/**
+ * Usado só pelo login - é a única consulta que lê senha_hash.
+ *
+ * A comparação ignora maiúsculas e minúsculas ("Admin@Time29.com" entra como
+ * "admin@time29.com"). No MySQL isso era o comportamento padrão da coluna; no
+ * Oracle a comparação com = diferencia, por isso o LOWER dos dois lados.
+ */
 export async function buscarPorEmail(email: string): Promise<UsuarioComSenha | null> {
   const linha = await consultarUm<LinhaUsuarioComSenha>(
     `SELECT id, nome, email, senha_hash, perfil, ativo
-       FROM usuarios WHERE email = :1 FETCH FIRST 1 ROWS ONLY`,
+       FROM usuarios WHERE LOWER(email) = LOWER(:1) FETCH FIRST 1 ROWS ONLY`,
     [email],
   );
   if (!linha) return null;
