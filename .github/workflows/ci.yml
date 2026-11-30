@@ -89,3 +89,40 @@ jobs:
             "SELECT COUNT(*) AS usuarios FROM usuarios;" \
             'EXIT' \
             | docker exec -i "$CID" sqlplus -s -L pi2/pi2@//localhost:1521/FREEPDB1
+
+  # Testes automatizados da API (card #73): sobem a API de verdade contra um
+  # Oracle de verdade. O apoio dos testes (backend/tests/apoio.ts) cria o
+  # usuário pi2_teste e aplica schema.sql e seed.sql com o sqlplus de dentro do
+  # container do serviço - o mesmo caminho do job "banco" acima.
+  testes:
+    name: Testes automatizados da API
+    runs-on: ubuntu-latest
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim
+        env:
+          ORACLE_PASSWORD: oracle
+          APP_USER: pi2
+          APP_USER_PASSWORD: pi2
+        ports: ['1521:1521']
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s --health-timeout 5s --health-retries 60
+          --health-start-period 300s
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: backend
+        run: npm ci
+
+      - name: Rodar os testes
+        working-directory: backend
+        run: npm test

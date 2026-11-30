@@ -4,7 +4,7 @@
     "Arquivo: backend/package.json",
     "Autor: Gabriel Costa (@GabrieelCostaa)",
     "Descrição: Dependências e comandos da API. JSON não aceita comentários; a chave \"//\" é a convenção do npm para isso e é ignorada por ele.",
-    "Comandos: \"npm run dev\" (desenvolvimento, recarrega ao salvar), \"npm run build\" (compila src/ para dist/), \"npm start\" (executa dist/), \"npm run typecheck\" (só confere os tipos)."
+    "Comandos: \"npm run dev\" (desenvolvimento, recarrega ao salvar), \"npm run build\" (compila src/ para dist/), \"npm start\" (executa dist/), \"npm run typecheck\" (só confere os tipos), \"npm test\" (testes automatizados; exige o Oracle do Docker rodando)."
   ],
   "name": "pi-ii-time-29-backend",
   "version": "0.1.0",
@@ -18,7 +18,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
