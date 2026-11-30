@@ -109,9 +109,7 @@
   function desenharAcoes() {
     areaAcoes.textContent = '';
 
-    // A API recusa (409) a edição de demanda concluída, então o botão nem
-    // aparece nesse caso - em vez de levar a um formulário que daria erro.
-    if (ehGestor && demanda.status !== 'CONCLUIDA') {
+    if (ehGestor) {
       var editar = document.createElement('a');
       editar.href = 'demanda-form.html?id=' + demanda.id;
       editar.className = 'botao botao--secundario';
