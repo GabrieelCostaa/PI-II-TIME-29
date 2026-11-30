@@ -98,7 +98,13 @@ function aoAbrirConexao(
     .catch((erro: Error) => callback(erro));
 }
 
-let poolCriado: oracledb.Pool | undefined;
+/**
+ * Guarda a PROMESSA de criação do pool, e não o pool pronto. Se várias
+ * requisições chegarem juntas antes de o pool existir, todas esperam a mesma
+ * criação - guardando só o pool pronto, cada uma criaria um pool próprio, e as
+ * conexões dos que ficassem para trás nunca seriam fechadas.
+ */
+let poolEmCriacao: Promise<oracledb.Pool> | undefined;
 
 /**
  * Pool de conexões, criado na primeira vez que for usado.
@@ -106,25 +112,32 @@ let poolCriado: oracledb.Pool | undefined;
  * A criação é assíncrona no node-oracledb, diferente do mysql2 - por isso ela
  * acontece aqui, sob demanda, e não no carregamento do módulo.
  */
-export async function obterPool(): Promise<oracledb.Pool> {
-  if (!poolCriado) {
-    poolCriado = await oracledb.createPool({
-      user: env.banco.usuario,
-      password: env.banco.senha,
-      connectString: env.banco.connectString,
-      poolMin: 1,
-      poolMax: 10,
-      sessionCallback: aoAbrirConexao,
-    });
+export function obterPool(): Promise<oracledb.Pool> {
+  if (!poolEmCriacao) {
+    poolEmCriacao = oracledb
+      .createPool({
+        user: env.banco.usuario,
+        password: env.banco.senha,
+        connectString: env.banco.connectString,
+        poolMin: 1,
+        poolMax: 10,
+        sessionCallback: aoAbrirConexao,
+      })
+      .catch((erro: unknown) => {
+        // Se o banco estava fora do ar, a próxima chamada tenta de novo.
+        poolEmCriacao = undefined;
+        throw erro;
+      });
   }
-  return poolCriado;
+  return poolEmCriacao;
 }
 
 /** Fecha o pool. Usado ao encerrar o processo e no fim dos testes. */
 export async function fecharPool(): Promise<void> {
-  if (poolCriado) {
-    await poolCriado.close(10);
-    poolCriado = undefined;
+  if (poolEmCriacao) {
+    const pool = await poolEmCriacao;
+    poolEmCriacao = undefined;
+    await pool.close(10);
   }
 }
 
