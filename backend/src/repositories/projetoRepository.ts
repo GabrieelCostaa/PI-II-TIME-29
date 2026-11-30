@@ -13,6 +13,7 @@
 import { consultar, consultarUm } from '../config/database.js';
 import type { PerfilUsuario } from '../domain/enums.js';
 
+/** Projeto com apenas os campos que os seletores das telas precisam. */
 export interface ProjetoResumo {
   id: number;
   nome: string;

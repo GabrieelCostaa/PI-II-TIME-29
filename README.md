@@ -1,7 +1,7 @@
 # PI-II-TIME-29 — Sistema de Acompanhamento de Demandas de Desenvolvimento
 
 Projeto Integrador II · Curso de Engenharia de Software · Pontifícia Universidade
-Católica de Campinas · 2026
+Católica de Campinas · 2º semestre de 2026
 
 Aplicação web para organizar as demandas de desenvolvimento de uma equipe de software:
 tarefas, defeitos, melhorias e documentação. Cada demanda pertence a um projeto, tem
@@ -19,8 +19,11 @@ preservados.
 | Matheus Kusuki | *26007007* |[@matheuskusukii](https://github.com/matheuskusukii)| Login, projetos, Dashboard |
 | Matheus Milanez | *26002584* |[@milanez8](https://github.com/milanez8)| Cadastro/Edição de Demanda |
 
-Orientação: Prof. José Guilherme Picolo, Profa. Dra. Renata Arantes,
-Prof. Dr. Luã Muriana e Profa. Dra. Silvia Cristina de Matos Soares.
+**Professora orientadora:** Profa. Dra. Renata Arantes
+([@RenataArantes](https://github.com/RenataArantes))
+
+Documento de Visão elaborado por Prof. José Guilherme Picolo, Profa. Dra. Renata
+Arantes, Prof. Dr. Luã Muriana e Profa. Dra. Silvia Cristina de Matos Soares.
 
 ## Tecnologias
 
@@ -113,6 +116,10 @@ O `.env` já vem pronto para o banco do Docker. O que cada variável faz:
 A API fica em `http://localhost:3000/api`.
 Verifique com: `curl http://localhost:3000/api/health` → `{"api":"ok","banco":"ok"}`
 
+> **A porta 3000 precisa estar livre**, porque é nela que as telas procuram a API
+> (`frontend/assets/js/api.js`). Se a API não subir com `EADDRINUSE`, descubra quem
+> está usando a porta com `lsof -i :3000` e encerre esse processo ou container.
+
 ### 4. Abrir o frontend
 
 O frontend é estático, sem build. Com a API rodando, abra **`frontend/index.html`**
@@ -174,7 +181,7 @@ PI-II-TIME-29/
 | [Padrão visual](docs/PADRAO-VISUAL.md) | cores, tipografia e componentes do grupo |
 | [Fluxo Git](docs/GIT-WORKFLOW.md) | branches, commits, autoria e tag de release |
 | [Apontamento de esforço](docs/APONTAMENTO-ESFORCO.md) | como registrar as horas no GitHub Projects |
-| [Reunião 2](docs/reunioes/reuniao-02.md) | escopo e checklist da etapa atual |
+| [Reunião 2](docs/reunioes/reuniao-02.md) | registro da etapa de telas em HTML/CSS |
 | [Documento de Visão](docs/escopo/Documento_Escopo_PI_II.pdf) | escopo oficial da disciplina |
 
 ## Funcionalidades
@@ -228,10 +235,11 @@ atualizar um card.
 
 ## Contribuindo (equipe)
 
-1. Crie uma branch a partir de `develop`: `feature/<assunto>-<seu-nome>`
+1. Crie uma branch a partir da `main`: `feature/<assunto>-<seu-nome>`
 2. Coloque seu nome no cabeçalho de autoria de todo arquivo que criar
 3. Faça commits próprios, com mensagens que descrevam o que mudou
-4. Abra um Pull Request para `develop` e peça revisão de um colega
+4. Abra um Pull Request para a `main` e peça revisão de um colega — o CI precisa
+   passar antes do merge
 5. Atualize o card no GitHub Projects, incluindo o **tempo gasto**
 
 Detalhes em [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md).

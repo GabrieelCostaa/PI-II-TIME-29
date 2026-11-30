@@ -8,6 +8,10 @@ import type { NextFunction, Request, Response } from 'express';
 import { idObrigatorio } from '../middlewares/validacao.js';
 import * as historicoService from '../services/historicoService.js';
 
+/**
+ * GET /demandas/:id/historico - registros de alteração da demanda, já com a frase
+ * pronta para exibir (escopo 2.2.7).
+ */
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = idObrigatorio(req.params.id, 'id');

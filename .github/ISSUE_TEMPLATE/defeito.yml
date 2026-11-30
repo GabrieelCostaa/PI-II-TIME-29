@@ -1,3 +1,9 @@
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: .github/ISSUE_TEMPLATE/defeito.yml
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Formulário para registrar um defeito encontrado no sistema, com os
+#            passos para reproduzir e o comportamento esperado - assim quem for
+#            corrigir não precisa adivinhar como o erro aconteceu.
 name: Defeito
 description: Registra um problema encontrado no sistema
 title: "[Defeito] "

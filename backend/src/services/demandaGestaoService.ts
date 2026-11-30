@@ -49,6 +49,10 @@ export interface DadosEdicao {
 /** O histórico guarda até 255 caracteres (VARCHAR(255) em schema.sql). */
 const LIMITE_HISTORICO = 255;
 
+/**
+ * Corta textos longos (ex.: uma descrição inteira) para caberem na coluna do
+ * histórico, marcando o corte com reticências.
+ */
 function paraHistorico(texto: string | null): string | null {
   if (texto === null) return null;
   return texto.length > LIMITE_HISTORICO ? `${texto.slice(0, LIMITE_HISTORICO - 1)}…` : texto;

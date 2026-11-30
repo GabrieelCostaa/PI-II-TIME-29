@@ -13,6 +13,10 @@ import * as dashboardRepository from '../repositories/dashboardRepository.js';
 import * as projetoRepository from '../repositories/projetoRepository.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 
+/**
+ * Indicadores do Dashboard (escopo 2.4) recortados pelo perfil: o Administrador vê
+ * todos os projetos; os demais, só aqueles a que estão vinculados.
+ */
 export async function obterResumo(
   usuario: UsuarioAutenticado,
   janelaDias?: number,

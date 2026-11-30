@@ -1,4 +1,9 @@
-# Padroniza a formatação entre VS Code e WebStorm (escopo 3 - IDEs aceitas)
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: .editorconfig
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Padroniza a formatação (codificação, indentação, fim de linha)
+#            entre VS Code e WebStorm, as duas IDEs aceitas pelo escopo (seção 3),
+#            para que o mesmo arquivo não mude de formato conforme quem o edita.
 root = true
 
 [*]

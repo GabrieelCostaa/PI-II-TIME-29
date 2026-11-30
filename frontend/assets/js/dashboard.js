@@ -122,6 +122,10 @@
     });
   }
 
+  /**
+   * Preenche os cartões de contagem, as barras por prioridade/tipo e as duas listas de
+   * urgência com os números devolvidos por GET /dashboard/resumo.
+   */
   function desenharResumo(resumo) {
     document.getElementById('total').textContent = resumo.total;
     document.getElementById('qtd-aberta').textContent = resumo.porStatus.ABERTA || 0;
@@ -166,6 +170,10 @@
     );
   }
 
+  /**
+   * Exibe na tela a mensagem de erro da API (ex.: sessão expirada), em vez de deixá-la
+   * só no console.
+   */
   function mostrarErro(mensagem) {
     var areaErro = document.getElementById('erro');
     areaErro.textContent = mensagem;

@@ -12,6 +12,7 @@ import { env } from '../config/env.js';
 import type { PerfilUsuario } from '../domain/enums.js';
 import { ErroAutenticacao } from '../utils/erros.js';
 
+/** Dados do usuário que viajam dentro do token JWT e ficam disponíveis em req.usuario. */
 export interface UsuarioAutenticado {
   id: number;
   nome: string;
@@ -28,6 +29,11 @@ declare global {
   }
 }
 
+/**
+ * Middleware que exige o token "Bearer" no cabeçalho Authorization. Se for válido,
+ * guarda o usuário em req.usuario e segue; se faltar, estiver adulterado ou expirado,
+ * responde 401.
+ */
 export function autenticar(req: Request, _res: Response, next: NextFunction): void {
   const cabecalho = req.header('Authorization');
   if (!cabecalho?.startsWith('Bearer ')) {

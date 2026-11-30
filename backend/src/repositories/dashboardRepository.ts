@@ -16,6 +16,10 @@ import type { DemandaDetalhada, ResumoDashboard } from '../domain/tipos.js';
 /** Quantos dias à frente entram no bloco "próximas do prazo" (escopo 2.4). */
 const JANELA_PRAZO_DIAS = 7;
 
+/**
+ * Uma linha das contagens agrupadas: o valor do grupo (ex.: "ABERTA") e quantas
+ * demandas há nele.
+ */
 interface LinhaContagem {
   chave: string;
   quantidade: number;
@@ -65,6 +69,10 @@ export async function obterResumo(
     bindsProjeto,
   );
 
+  /**
+   * Conta as demandas agrupadas por uma coluna (status, prioridade ou tipo). O nome da
+   * coluna vem só das três chamadas abaixo, nunca do usuário.
+   */
   const contar = (coluna: string) =>
     consultar<LinhaContagem>(
       `SELECT d.${coluna} AS chave, COUNT(*) AS quantidade
@@ -105,9 +113,14 @@ export async function obterResumo(
   // mais urgente que uma que ainda vence dentro da janela - mesma regra do
   // dashboard.js estático (comentário "Inclui as já vencidas").
   //
-  // TRUNC(SYSDATE) + :janelaDias substitui DATE_ADD(CURDATE(), INTERVAL ? DAY).
+  // TRUNC(CURRENT_DATE) + :janelaDias substitui DATE_ADD(CURDATE(), INTERVAL ? DAY).
   // TRUNC zera a hora, para que o limite seja o dia inteiro.
-  const limitePrazo = `d.prazo_finalizacao <= TRUNC(SYSDATE) + :janelaDias`;
+  //
+  // CURRENT_DATE, e não SYSDATE: SYSDATE é o relógio do servidor do Oracle
+  // (UTC no container) e ignora o fuso da sessão. Entre 21h e meia-noite em
+  // Brasília ele já estaria no dia seguinte, deslocando a janela em um dia.
+  // CURRENT_DATE usa o fuso da sessão, fixado em -03:00 (config/database.ts).
+  const limitePrazo = `d.prazo_finalizacao <= TRUNC(CURRENT_DATE) + :janelaDias`;
   const condicaoProximas = filtroProjeto
     ? `${filtroProjeto} AND ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND ${limitePrazo}`
     : `WHERE ${emAberto} AND d.prazo_finalizacao IS NOT NULL AND ${limitePrazo}`;

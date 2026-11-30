@@ -9,6 +9,11 @@ import type { NextFunction, Request, Response } from 'express';
 import { textoObrigatorio } from '../middlewares/validacao.js';
 import * as authService from '../services/authService.js';
 
+/**
+ * POST /auth/login - confere se e-mail e senha vieram no corpo (400 se faltar) e
+ * devolve o token e os dados públicos do usuário. Credencial errada vira 401 no
+ * authService.
+ */
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const email = textoObrigatorio(req.body?.email, 'email');

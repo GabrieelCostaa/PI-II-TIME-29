@@ -12,22 +12,28 @@ exige que cada integrante demonstre a própria contribuição.
 
 ```
 main                       versão estável — só recebe merge via Pull Request
- └── develop               integração do trabalho de todos
-      ├── feature/tela-login-gabriel
-      ├── feature/tela-listagem-henrique
-      └── feature/api-demandas-<seu-nome>
+ ├── feature/tela-login-gabriel
+ ├── feature/tela-listagem-henrique
+ └── feature/api-demandas-<seu-nome>
 ```
+
+> **Como foi na prática.** Até as telas da Reunião 2, o trabalho passava pela branch
+> `develop` antes da `main`. A partir da Reunião 3, cada branch de funcionalidade
+> passou a abrir o Pull Request direto para a `main`, com o CI verificando a
+> compilação e o banco antes do merge — um degrau a menos, com a mesma garantia de
+> "integrar somente após verificação" (escopo 4.2). A `develop` ficou como registro
+> dessa primeira fase.
 
 Nomeação: `feature/<assunto>-<seu-primeiro-nome>`. O nome no final deixa a autoria
 visível já na lista de branches — que é um dos itens a apresentar na Reunião 2.
 
 ```bash
-git checkout develop
-git pull origin develop
+git checkout main
+git pull origin main
 git checkout -b feature/tela-dashboard-gabriel
 ```
 
-Ao terminar, abra um Pull Request de `feature/...` para `develop`.
+Ao terminar, abra um Pull Request de `feature/...` para a `main`.
 
 ## Commits
 

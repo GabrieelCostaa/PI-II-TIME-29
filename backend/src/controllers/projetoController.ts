@@ -8,6 +8,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { idObrigatorio } from '../middlewares/validacao.js';
 import * as projetoService from '../services/projetoService.js';
 
+/** GET /projetos - projetos que o usuário logado enxerga (todos, para o Administrador). */
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const projetos = await projetoService.listarProjetos(req.usuario!);
@@ -17,6 +18,10 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
   }
 }
 
+/**
+ * GET /projetos/:id/membros - integrantes do projeto, usados no seletor de responsável
+ * do cadastro.
+ */
 export async function listarMembros(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const projetoId = idObrigatorio(req.params.id, 'id');

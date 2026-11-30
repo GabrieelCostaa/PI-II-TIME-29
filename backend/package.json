@@ -1,4 +1,11 @@
 {
+  "//": [
+    "PI-II-TIME-29 - Projeto Integrador II",
+    "Arquivo: backend/package.json",
+    "Autor: Gabriel Costa (@GabrieelCostaa)",
+    "Descrição: Dependências e comandos da API. JSON não aceita comentários; a chave \"//\" é a convenção do npm para isso e é ignorada por ele.",
+    "Comandos: \"npm run dev\" (desenvolvimento, recarrega ao salvar), \"npm run build\" (compila src/ para dist/), \"npm start\" (executa dist/), \"npm run typecheck\" (só confere os tipos)."
+  ],
   "name": "pi-ii-time-29-backend",
   "version": "0.1.0",
   "description": "API do Sistema de Acompanhamento de Demandas de Desenvolvimento - PI-II-TIME-29",

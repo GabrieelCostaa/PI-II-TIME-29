@@ -14,6 +14,11 @@ export function rotaNaoEncontrada(_req: Request, _res: Response, next: NextFunct
   next(new ErroNaoEncontrado('Rota não encontrada.'));
 }
 
+/**
+ * Último middleware da cadeia: converte os erros lançados nas camadas de baixo na
+ * resposta JSON padrão { erro }, com o código HTTP de cada tipo de erro (400, 401,
+ * 403, 404, 409). Erros inesperados viram 500 sem expor detalhes internos.
+ */
 export function tratadorErros(
   erro: Error,
   _req: Request,

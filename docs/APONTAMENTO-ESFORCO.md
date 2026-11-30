@@ -51,7 +51,7 @@ trabalho.
 | **A fazer** | tem responsável e vai começar |
 | **Em andamento** | alguém está trabalhando nela agora |
 | **Em revisão** | Pull Request aberto, aguardando revisão do colega |
-| **Concluído** | mergeada em `develop` e funcionando |
+| **Concluído** | mergeada na `main` e funcionando |
 
 ## Como apontar as horas
 

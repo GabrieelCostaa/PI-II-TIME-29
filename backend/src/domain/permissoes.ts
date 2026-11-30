@@ -66,6 +66,10 @@ const PERMISSOES: Record<PerfilUsuario, readonly Acao[]> = {
   ],
 };
 
+/**
+ * Responde se um perfil tem permissão para uma ação, consultando a tabela PERMISSOES
+ * acima.
+ */
 export function perfilPode(perfil: PerfilUsuario, acao: Acao): boolean {
   return PERMISSOES[perfil].includes(acao);
 }

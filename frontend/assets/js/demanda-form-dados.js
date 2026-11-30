@@ -42,6 +42,7 @@
    */
   var demandaOriginal = null;
 
+  /** Exibe no topo do formulário a mensagem de erro devolvida pela API. */
   function mostrarErro(mensagem) {
     var areaErro = document.getElementById('erro');
     areaErro.textContent = mensagem;
@@ -93,6 +94,10 @@
     });
   }
 
+  /**
+   * Preenche o formulário com a demanda existente (?id= na URL) e guarda os valores
+   * originais, para enviar depois só o que o usuário mudou.
+   */
   function entrarNoModoEdicao(demanda) {
     demandaOriginal = demanda;
 

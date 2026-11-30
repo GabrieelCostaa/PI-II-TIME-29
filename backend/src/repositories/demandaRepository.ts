@@ -92,6 +92,10 @@ function paraTermosDeBusca(busca: string): string[] {
     .map((palavra) => `%${palavra.toUpperCase().replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
 }
 
+/**
+ * Página de resultados da listagem e o total de demandas que atendem aos filtros (para
+ * o contador da tela).
+ */
 interface ResultadoListagem {
   itens: DemandaDetalhada[];
   total: number;

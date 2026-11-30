@@ -11,6 +11,10 @@ import * as comentarioService from '../services/comentarioService.js';
 
 const TEXTO_MAX = 2000;
 
+/**
+ * GET /demandas/:id/comentarios - comentários da demanda, do mais antigo ao mais
+ * recente.
+ */
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = idObrigatorio(req.params.id, 'id');
@@ -20,6 +24,11 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
   }
 }
 
+/**
+ * POST /demandas/:id/comentarios - valida o texto (obrigatório e com tamanho máximo) e
+ * registra o comentário em nome do usuário logado. Data e hora são preenchidas pelo
+ * banco (escopo 2.2.6).
+ */
 export async function criar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = idObrigatorio(req.params.id, 'id');

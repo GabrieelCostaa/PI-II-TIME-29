@@ -11,6 +11,11 @@ import { consultarFeriado } from '../integrations/feriadosApi.js';
 import { dataDoCalendarioValida } from '../utils/datas.js';
 import { ErroValidacao } from '../utils/erros.js';
 
+/**
+ * GET /feriados/verificar?data=AAAA-MM-DD - informa se a data é feriado nacional,
+ * usando a API externa. A tela de cadastro usa para avisar antes de enviar o
+ * formulário.
+ */
 export async function verificar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     // A data vem na URL: /feriados/verificar?data=2026-12-25

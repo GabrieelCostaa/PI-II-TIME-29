@@ -8,6 +8,10 @@ import { criarApp } from './app.js';
 import { env } from './config/env.js';
 import { bancoEstaAcessivel } from './config/database.js';
 
+/**
+ * Ponto de entrada: confere a conexão com o banco, abre a porta da API e fecha o pool
+ * de conexões quando o processo é encerrado.
+ */
 async function iniciar(): Promise<void> {
   const app = criarApp();
 

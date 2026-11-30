@@ -11,6 +11,11 @@ import express from 'express';
 import rotas from './routes/index.js';
 import { rotaNaoEncontrada, tratadorErros } from './middlewares/tratadorErros.js';
 
+/**
+ * Monta a aplicação Express: CORS, leitura de JSON, rotas em /api e, por último, o
+ * tratamento de rota inexistente e de erros. Fica separada do server.ts para que os
+ * testes possam subir a API sem abrir a porta padrão.
+ */
 export function criarApp(): express.Express {
   const app = express();
 
