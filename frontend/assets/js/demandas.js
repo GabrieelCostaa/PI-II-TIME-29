@@ -30,6 +30,7 @@
   var areaErro = document.getElementById('erro');
   var cabecalhosOrdenaveis = document.querySelectorAll('.th--ordenavel');
 
+  /** Exibe na tela a mensagem de erro da API (ex.: sessão expirada ou API fora do ar). */
   function mostrarErro(mensagem) {
     areaErro.textContent = mensagem;
     areaErro.hidden = false;
@@ -114,6 +115,10 @@
     });
   }
 
+  /**
+   * Preenche a tabela com as demandas devolvidas e atualiza o contador; sem
+   * resultados, mostra o aviso de lista vazia.
+   */
   function desenharResultado(resposta) {
     corpoTabela.textContent = '';
     resposta.itens.forEach(function (demanda) {
@@ -133,6 +138,10 @@
     );
   }
 
+  /**
+   * Envia os filtros, a busca e a ordenação escolhidos para GET /demandas e redesenha
+   * a tabela.
+   */
   function buscarDemandas() {
     areaErro.hidden = true;
     atualizarSetaDeOrdenacao();

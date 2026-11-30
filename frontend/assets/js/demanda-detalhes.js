@@ -77,12 +77,17 @@
     areaErro.hidden = false;
   }
 
+  /**
+   * Mostra a mensagem de confirmação de uma ação (ex.: "Comentário registrado.") e
+   * esconde o erro anterior.
+   */
   function mostrarSucesso(mensagem) {
     areaErro.hidden = true;
     areaSucesso.textContent = mensagem;
     areaSucesso.hidden = false;
   }
 
+  /** Esconde as mensagens de erro e de sucesso antes de uma nova ação. */
   function limparMensagens() {
     areaErro.hidden = true;
     areaSucesso.hidden = true;
@@ -135,6 +140,10 @@
     botaoCancelar.hidden = !(ehGestor && emAberto);
   }
 
+  /**
+   * Cria um item da linha do "Ciclo de vida" (ex.: Em revisão), com a classe que
+   * indica se é a etapa atual, já passada ou futura.
+   */
   function criarEtapa(rotulo, classe) {
     var etapa = document.createElement('li');
     etapa.className = classe;
@@ -169,6 +178,11 @@
     }
   }
 
+  /**
+   * Preenche a tela com os dados da demanda: título, etiquetas de
+   * status/prioridade/tipo, descrição, informações laterais, ciclo de vida e botões de
+   * ação.
+   */
   function desenharDemanda() {
     document.title = 'Demanda #' + demanda.id + ' — Demandas TIME 29';
     escrever('trilha-atual', '#' + demanda.id);
@@ -247,6 +261,7 @@
     });
   }
 
+  /** Monta a lista de comentários (autor, data/hora e texto) e atualiza o contador. */
   function desenharComentarios(comentarios) {
     escrever('contador-comentarios', '(' + comentarios.length + ')');
     preencherLinhaTempo(
@@ -300,6 +315,10 @@
     return 'Alterou ' + NOMES_DOS_CAMPOS[registro.campo] + ' de ' + de + ' para ' + para + '.';
   }
 
+  /**
+   * Monta a lista do histórico de alterações, transformando cada registro numa frase
+   * legível.
+   */
   function desenharHistorico(registros) {
     preencherLinhaTempo(
       listaHistorico,
@@ -315,10 +334,12 @@
     );
   }
 
+  /** Busca os comentários na API e desenha a lista. */
   function carregarComentarios() {
     return api.get(caminho + '/comentarios').then(desenharComentarios);
   }
 
+  /** Busca o histórico na API e desenha a lista. */
   function carregarHistorico() {
     return api.get(caminho + '/historico').then(desenharHistorico);
   }

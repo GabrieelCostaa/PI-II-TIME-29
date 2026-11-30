@@ -10,6 +10,7 @@ import * as usuarioRepository from '../repositories/usuarioRepository.js';
 import { ErroPermissao } from '../utils/erros.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 
+/** Lista todos os usuários - permitido apenas ao Administrador (escopo 2.1.1). */
 export async function listarUsuarios(usuario: UsuarioAutenticado) {
   if (!perfilPode(usuario.perfil, Acao.VISUALIZAR_TODOS_USUARIOS)) {
     throw new ErroPermissao('Apenas o Administrador pode listar todos os usuários.');

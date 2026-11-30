@@ -8,6 +8,10 @@
 
 import 'dotenv/config';
 
+/**
+ * Lê uma variável que a API não consegue funcionar sem (ex.: senha do banco). Se
+ * faltar, interrompe a inicialização com uma mensagem dizendo o que fazer.
+ */
 function obrigatoria(chave: string): string {
   const valor = process.env[chave];
   if (!valor) {
@@ -18,6 +22,10 @@ function obrigatoria(chave: string): string {
   return valor;
 }
 
+/**
+ * Lê uma variável que tem valor padrão razoável; usa o padrão quando ela não foi
+ * definida no .env.
+ */
 function opcional(chave: string, padrao: string): string {
   return process.env[chave] ?? padrao;
 }

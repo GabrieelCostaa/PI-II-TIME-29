@@ -14,6 +14,7 @@ import type {
   TipoDemanda,
 } from './enums.js';
 
+/** Usuário como é devolvido pela API - sem o hash da senha. */
 export interface Usuario {
   id: number;
   nome: string;
@@ -23,6 +24,7 @@ export interface Usuario {
   criadoEm: string;
 }
 
+/** Projeto ao qual as demandas pertencem (cadastrado previamente no banco, escopo 2.1). */
 export interface Projeto {
   id: number;
   nome: string;
@@ -53,6 +55,10 @@ export interface DemandaDetalhada extends Demanda {
   responsavelNome: string | null;
 }
 
+/**
+ * Comentário de uma demanda, com o nome do autor já resolvido e a data/hora do
+ * registro (escopo 2.2.6).
+ */
 export interface Comentario {
   id: number;
   demandaId: number;
@@ -62,6 +68,10 @@ export interface Comentario {
   criadoEm: string;
 }
 
+/**
+ * Uma linha do histórico de alterações: qual campo mudou, de que valor para qual, e
+ * quem alterou (escopo 2.2.7).
+ */
 export interface RegistroHistorico {
   id: number;
   demandaId: number;

@@ -22,6 +22,7 @@ import { ErroPermissao, ErroValidacao } from '../utils/erros.js';
 import { validarPrazo } from './prazoService.js';
 import { usuarioAcessaProjeto } from './projetoService.js';
 
+/** Listagem de demandas (escopo 2.2.9) limitada aos projetos que o usuário pode ver. */
 export async function listarDemandas(usuario: UsuarioAutenticado, filtros: FiltrosDemanda) {
   const projetosPermitidos = enxergaTodosOsProjetos(usuario.perfil)
     ? ('todos' as const)
@@ -37,6 +38,11 @@ export async function listarDemandas(usuario: UsuarioAutenticado, filtros: Filtr
 /** Dados do cadastro depois da validação de formato feita pelo controller. */
 export type DadosCadastroDemanda = Omit<NovaDemanda, 'criadoPorId'>;
 
+/**
+ * Cadastra a demanda depois de conferir as regras de negócio: perfil com permissão,
+ * acesso ao projeto, responsável integrante do projeto e prazo válido (nem passado,
+ * nem feriado). O status inicial é sempre Aberta (escopo 2.2.3).
+ */
 export async function criarDemanda(
   usuario: UsuarioAutenticado,
   dados: DadosCadastroDemanda,

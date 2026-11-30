@@ -19,18 +19,31 @@ import { ErroValidacao } from '../utils/erros.js';
 
 const OPCOES_ORDENACAO = ['prioridade', 'criadoEm', 'prazoFinalizacao', 'status'] as const;
 
+/**
+ * Aceita só os campos de ordenação previstos no contrato da API; qualquer outro valor
+ * é ignorado e vale a ordenação padrão. Isso impede que texto da URL chegue ao ORDER
+ * BY do SQL.
+ */
 function paraOrdenacao(valor: unknown): FiltrosDemanda['ordenarPor'] {
   return typeof valor === 'string' && (OPCOES_ORDENACAO as readonly string[]).includes(valor)
     ? (valor as FiltrosDemanda['ordenarPor'])
     : undefined;
 }
 
+/**
+ * Converte um parâmetro da URL (ex.: ?pagina=2) em inteiro positivo, ou undefined se
+ * não for um.
+ */
 function paraNumeroPositivo(valor: unknown): number | undefined {
   if (valor === undefined) return undefined;
   const numero = Number(valor);
   return Number.isInteger(numero) && numero > 0 ? numero : undefined;
 }
 
+/**
+ * GET /demandas - lê os filtros, a busca, a ordenação e a paginação da URL (escopo
+ * 2.3), valida cada um e devolve { total, pagina, itens }.
+ */
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const query = req.query;
@@ -76,6 +89,11 @@ function opcional(valor: unknown): unknown {
   return valor === undefined || valor === null || valor === '' ? null : valor;
 }
 
+/**
+ * POST /demandas - valida o formato de cada campo do cadastro e repassa ao
+ * demandaService, que aplica as regras de negócio (projeto, responsável, feriado).
+ * Responde 201 com a demanda criada.
+ */
 export async function criar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const corpo: Record<string, unknown> = req.body ?? {};

@@ -1,3 +1,10 @@
+<!-- PI-II-TIME-29 - Projeto Integrador II
+     Arquivo: .github/pull_request_template.md
+     Autor: Gabriel Costa (@GabrieelCostaa)
+     Descrição: Modelo preenchido automaticamente em todo Pull Request, para que
+                cada integração na main diga o que mudou, qual card atende e como
+                foi verificada (escopo 4.2: integrar somente após verificação). -->
+
 ## O que este PR faz
 
 

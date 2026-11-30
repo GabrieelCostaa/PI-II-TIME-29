@@ -13,6 +13,10 @@
 import { env } from '../config/env.js';
 import { ErroValidacao } from '../utils/erros.js';
 
+/**
+ * Formato de cada feriado devolvido pela BrasilAPI (os nomes dos campos vêm em inglês
+ * da própria API).
+ */
 interface FeriadoBrasilApi {
   date: string;   // 'AAAA-MM-DD'
   name: string;   // ex.: 'Independência do Brasil'
@@ -26,6 +30,10 @@ interface FeriadoBrasilApi {
  */
 const cachePorAno = new Map<number, Map<string, string>>();
 
+/**
+ * Busca os feriados de um ano na BrasilAPI, ou devolve do cache se o ano já foi
+ * consultado.
+ */
 async function carregarFeriadosDoAno(ano: number): Promise<Map<string, string>> {
   const emCache = cachePorAno.get(ano);
   if (emCache) return emCache;
@@ -43,6 +51,10 @@ async function carregarFeriadosDoAno(ano: number): Promise<Map<string, string>> 
   return mapa;
 }
 
+/**
+ * Resposta da consulta: se a data é feriado e, quando for, o nome dele (usado na
+ * mensagem de erro).
+ */
 export interface ResultadoFeriado {
   ehFeriado: boolean;
   nome?: string;

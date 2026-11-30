@@ -117,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     alertaErro.hidden = false;
   }
 
+  /** Apaga os avisos gerais de erro e de sucesso do formulário. */
   function limparMensagensGerais() {
     alertaErro.hidden = true;
     alertaErro.textContent = "";
@@ -144,6 +145,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  /**
+   * Descrição obrigatória e com tamanho máximo (Reunião 3: campos obrigatórios e
+   * limite de caracteres).
+   */
   function validarDescricao() {
     const valor = campos.descricao.value.trim();
     if (valor.length === 0) {
@@ -158,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  /** Toda demanda precisa estar vinculada a um projeto (escopo 2.2). */
   function validarProjeto() {
     if (campos.projeto.value === "") {
       marcarInvalido(campos.projeto, "Selecione o projeto ao qual esta demanda pertence.");
@@ -167,6 +173,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  /**
+   * Aceita só os quatro tipos do escopo 2.2.1, mesmo que alguém altere o HTML da
+   * página.
+   */
   function validarTipo() {
     if (!TIPOS_VALIDOS.includes(campos.tipo.value)) {
       marcarInvalido(campos.tipo, "Selecione um tipo de demanda válido.");
@@ -176,6 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  /** Aceita só as quatro prioridades do escopo 2.2.2. */
   function validarPrioridade() {
     if (!PRIORIDADES_VALIDAS.includes(campos.prioridade.value)) {
       marcarInvalido(campos.prioridade, "Selecione uma prioridade válida.");
@@ -185,6 +196,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
+  /**
+   * Prazo opcional; se informado, precisa ser data válida e não pode estar no passado.
+   * A checagem de feriado é feita pela API externa.
+   */
   function validarPrazo() {
     const valor = campos.prazo.value; // "" quando vazio - o campo é opcional (2.2.5)
     // Na edição, um prazo que não foi alterado não é revalidado (o servidor também

@@ -1,3 +1,10 @@
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: .gitignore
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Arquivos que o Git não deve versionar: dependências instaladas,
+#            código compilado, configurações locais e, principalmente, o .env
+#            com senhas e segredos.
+
 # Dependências
 node_modules/
 # Build

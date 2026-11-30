@@ -13,6 +13,10 @@ import * as usuarioRepository from '../repositories/usuarioRepository.js';
 import { ErroAutenticacao } from '../utils/erros.js';
 import type { UsuarioAutenticado } from '../middlewares/autenticacao.js';
 
+/**
+ * O que o login devolve: o token para as próximas requisições e os dados públicos do
+ * usuário.
+ */
 export interface ResultadoLogin {
   token: string;
   usuario: UsuarioAutenticado;
@@ -25,6 +29,10 @@ export interface ResultadoLogin {
  */
 const MENSAGEM_CREDENCIAIS_INVALIDAS = 'E-mail ou senha inválidos.';
 
+/**
+ * Confere e-mail e senha (comparando com o hash bcrypt guardado no banco) e, se
+ * estiverem certos e o usuário estiver ativo, gera o token JWT.
+ */
 export async function autenticar(email: string, senha: string): Promise<ResultadoLogin> {
   const usuario = await usuarioRepository.buscarPorEmail(email);
   if (!usuario || !usuario.ativo) {

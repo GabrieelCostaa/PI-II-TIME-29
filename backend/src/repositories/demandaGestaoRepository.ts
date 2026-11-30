@@ -65,6 +65,10 @@ export async function buscarPorId(id: number): Promise<DemandaDetalhada | null> 
   return consultarUm<DemandaDetalhada>(`${SELECT_DEMANDA_DETALHADA} WHERE d.id = :1`, [id]);
 }
 
+/**
+ * O que uma alteração de demanda precisa: quais colunas mudam e quais registros de
+ * histórico gravar junto, na mesma transação.
+ */
 interface ParametrosAlteracao {
   demandaId: number;
   usuarioId: number;

@@ -11,6 +11,10 @@
 import { consultar, consultarUm } from '../config/database.js';
 import type { PerfilUsuario } from '../domain/enums.js';
 
+/**
+ * Usuário com o hash da senha. Usado SOMENTE no login (authService) - nunca é
+ * devolvido pela API.
+ */
 export interface UsuarioComSenha {
   id: number;
   nome: string;
@@ -20,6 +24,7 @@ export interface UsuarioComSenha {
   ativo: boolean;
 }
 
+/** Usuário sem dados sensíveis, para listagens e seletores. */
 export interface UsuarioResumo {
   id: number;
   nome: string;

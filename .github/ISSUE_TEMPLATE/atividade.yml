@@ -1,3 +1,9 @@
+# PI-II-TIME-29 - Projeto Integrador II
+# Arquivo: .github/ISSUE_TEMPLATE/atividade.yml
+# Autor: Gabriel Costa (@GabrieelCostaa)
+# Descrição: Formulário para abrir uma atividade (card) no GitHub Projects com os
+#            campos que a Reunião 2, item 6, exige: responsável, status, tempo
+#            efetivamente gasto e observações. Usado no botão "New issue".
 name: Atividade do projeto
 description: Registra uma atividade no GitHub Projects (Reunião 2, item 6)
 title: "[Atividade] "

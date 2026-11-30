@@ -1,12 +1,22 @@
+/* PI-II-TIME-29 - Projeto Integrador II
+ * Arquivo: backend/tsconfig.json
+ * Autor: Gabriel Costa (@GabrieelCostaa)
+ * Descrição: Configuração do compilador TypeScript da API. O código de src/ é
+ *            compilado para dist/, que é o que o "npm start" executa.
+ */
 {
   "compilerOptions": {
+    // Versão do JavaScript gerado: a do Node 22 LTS, sem conversões desnecessárias.
     "target": "ES2023",
+    // Sistema de módulos do Node (exige a extensão .js nos imports).
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2023"],
     "outDir": "dist",
     "rootDir": "src",
+    // Checagens rígidas de tipo: pega null/undefined esquecidos antes de rodar.
     "strict": true,
+    // Acesso por índice (lista[0]) pode ser undefined e precisa ser tratado.
     "noUncheckedIndexedAccess": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
